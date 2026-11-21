@@ -1,0 +1,10 @@
+hot_hold: 30            # warm pie at the table: reheat if baked earlier
+steps:
+  assemble:    {duration: [15, 25], class: baking}
+  bake_hot:    {duration: [25, 25], class: baking, chef: start_end,
+                oven: {temp: [390, 410]}, after: [assemble]}
+  bake:        {duration: [45, 45], class: baking, chef: start_end,
+                oven: {temp: [365, 385]},
+                after: [{step: bake_hot, max_lag: 0}]}   # straight after, no gap
+  reheat:      {duration: [10, 15], class: baking, chef: start_end, optional: true,
+                oven: {temp: [300, 375]}, after: [bake]}

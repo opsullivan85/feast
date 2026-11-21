@@ -1,0 +1,7 @@
+hot_hold: 30
+steps:
+  glaze:         {duration: [10, 15], class: gathering}
+  heat:          {duration: [115, 125], class: baking, chef: start_end,
+                  oven: {slots: 2, temp: [250, 300]}, after: [glaze]}
+  rest:          {duration: [10, 15], chef: none, after: [heat]}
+  carve:         {duration: [8, 12],  class: chopping, after: [rest]}

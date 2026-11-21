@@ -1,0 +1,14 @@
+# Our kitchen: slow old gas oven (3 racks), 4 burners, a broiler.
+# Deg F per minute for the oven dial; measure yours!
+oven:
+  slots: 3
+  temp_range: [150, 500]
+  ambient: 70
+  ramp: {up: 10, down: 4}
+burners:
+  - {name: large,  size: large}
+  - {name: medium, size: medium}
+  - {name: small1, size: small}
+  - {name: small2, size: small}
+pools:
+  broiler: 1

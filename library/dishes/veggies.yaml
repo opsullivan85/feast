@@ -1,0 +1,11 @@
+hot_hold: 30
+steps:
+  chop_carrots:  {duration: [8, 12],  class: chopping}
+  chop_onion:    {duration: [5, 8],   class: chopping}
+  chop_potatoes: {duration: [10, 15], class: chopping}
+  season:        {duration: [5, 10],  class: gathering}
+  roast:         {duration: [55, 65], class: baking, chef: start_end,
+                  oven: {temp: [350, 400]},
+                  after: [chop_carrots, chop_onion, chop_potatoes, season]}
+  reheat:        {duration: [10, 15], class: baking, chef: start_end, optional: true,
+                  oven: {temp: [300, 375]}, after: [roast]}

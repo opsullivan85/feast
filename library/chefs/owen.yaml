@@ -1,0 +1,4 @@
+# Preferences are keyed on a step's `class` (see library/README.md). Positive = likes,
+# negative = avoids. They only steer *who* does a step, never whether a schedule exists.
+name: Owen
+preferences: {chopping: 2, stove: 2, gathering: -1}

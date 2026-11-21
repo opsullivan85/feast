@@ -1,0 +1,10 @@
+hot_hold: 30
+steps:
+  grate_cheese:  {duration: [8, 10],  class: chopping}
+  boil_pasta:    {duration: [10, 14], class: stove, burner: large}
+  cheese_sauce:  {duration: [12, 18], class: stove, burner: medium, after: [grate_cheese]}
+  bake:          {duration: [25, 35], class: baking, chef: start_end,
+                  oven: {temp: [340, 360]},
+                  after: [{step: boil_pasta, max_lag: 15}, {step: cheese_sauce, max_lag: 15}]}
+  reheat:        {duration: [10, 15], class: baking, chef: start_end, optional: true,
+                  oven: {temp: [300, 375]}, after: [bake]}

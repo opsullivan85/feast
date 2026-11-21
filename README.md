@@ -6,39 +6,46 @@ finds a schedule with [OR-Tools CP-SAT](https://developers.google.com/optimizati
 everything is ready at serving time.
 
     uv sync
-    uv run feast solve examples/friendsgiving.yaml --out out          # color
-    uv run feast solve examples/friendsgiving.yaml --out out --bw     # printer friendly (hatched)
-    uv run feast solve examples/friendsgiving.yaml --chef-planning after   # fast mode
+    uv run feast solve meals/friendsgiving.yaml --out out          # color
+    uv run feast solve meals/friendsgiving.yaml --out out --bw     # printer friendly (hatched)
+    uv run feast solve meals/friendsgiving.yaml --chef-planning after   # fast mode
     uv run pytest && uv run ruff check . && uv run mypy src
 
 Outputs in `out/`: `schedule.json`, `checklist.txt` (per-chef to-do list), `schedule.pdf`
 (page 1: oven dial + Gantt, page 2: chef lanes, page 3: resource timeline - what is in each
 oven rack / on each burner / under the broiler; US Letter landscape) and `schedule.png`.
 
-## Problem file
+## Meal files and the library
+
+A meal is a tiny file: this kitchen, these chefs, these dishes. The definitions live in
+`library/` (see `library/README.md`), so you rarely touch them:
 
 ```yaml
+# meals/friendsgiving.yaml
+name: Friendsgiving 2026
 serve_at: "19:00"
 earliest_start: "14:00"
-tick_minutes: 5              # solver time resolution
-chef_planning: joint         # joint (default): plan who-does-what together with timing;
-                             # after: timing first, then assign chefs (fast, less coherent)
+kitchen: home
+chefs: [owen, selina]
+dishes: [ham, pie, veggies, mac_and_cheese, biscuits]
+# optional: tick_minutes, chef_planning, weights: {...}
+```
 
-kitchen:
-  chefs:    [{name: A, preferences: {chopping: 2}}, {name: B}]   # preference per step `class`
-  oven:     {slots: 3, ramp: {up: 10, down: 4}}                  # deg F / min
-  burners:  [{name: big, size: large}, {name: s1, size: small}]
-  pools:    {broiler: 1}                                         # any other limited equipment
+    uv run feast library                       # what is available (kitchens, chefs, dishes)
+    kitchen: {from: home, oven: {slots: 2}}    # tweak a library kitchen / chef in place
+    dishes:  [ham, {pie: {hot_hold: 0}}]       # override a library dish by name
 
-dishes:
-  veggies:
-    hot_hold: 30             # must have been heated within 30 min of serving
-    steps:
-      chop:   {duration: [8, 12], class: chopping}               # chef: active (default)
-      roast:  {duration: [55, 65], chef: start_end,              # chef only at start & end
-               oven: {temp: [350, 400]}, after: [chop]}
-      reheat: {duration: [10, 15], chef: start_end, optional: true,
-               oven: {temp: [300, 375]}, after: [roast]}
+Everything can also be written inline (no library needed). A dish in the library:
+
+```yaml
+# library/dishes/veggies.yaml
+hot_hold: 30             # must have been heated within 30 min of serving
+steps:
+  chop:   {duration: [8, 12], class: chopping}               # chef: active (default)
+  roast:  {duration: [55, 65], chef: start_end,              # chef only at start & end
+           oven: {temp: [350, 400]}, after: [chop]}
+  reheat: {duration: [10, 15], chef: start_end, optional: true,
+           oven: {temp: [300, 375]}, after: [roast]}
 ```
 
 | step field | meaning |

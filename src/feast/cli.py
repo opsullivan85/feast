@@ -21,9 +21,23 @@ def _main() -> None:
     """Declarative kitchen scheduler."""
 
 
+@app.command("library")
+def library_cmd(
+    library: Annotated[Path | None, typer.Option(help="library directory")] = None,
+) -> None:
+    """List the kitchens, chefs and dishes available to meal files."""
+    from feast.spec.compose import KINDS, available, library_roots
+
+    roots = library_roots(Path("meals") / "x.yaml", library)
+    for kind in KINDS:
+        names = available(roots, kind)
+        typer.echo(f"{KINDS[kind]}: " + (", ".join(names) if names else "(none)"))
+
+
 @app.command("solve")
 def solve_cmd(
-    problem_file: Annotated[Path, typer.Argument(help="YAML problem definition")],
+    problem_file: Annotated[Path, typer.Argument(help="meal YAML (see meals/)")],
+    library: Annotated[Path | None, typer.Option(help="library directory")] = None,
     out: Annotated[Path, typer.Option(help="output directory")] = Path("out"),
     bw: Annotated[bool, typer.Option(help="black & white output for printing")] = False,
     time_limit: Annotated[float, typer.Option(help="solver time limit (s)")] = 30.0,
@@ -35,7 +49,7 @@ def solve_cmd(
 ) -> None:
     """Solve a problem file; write schedule.json, checklist.txt and a 3-page schedule.pdf + PNGs."""
     try:
-        problem = load_problem(problem_file)
+        problem = load_problem(problem_file, library)
     except ProblemError as e:
         typer.secho(f"Invalid problem file:\n{e}", fg="red", err=True)
         raise typer.Exit(2) from e

@@ -7,7 +7,7 @@ from feast.solver import solve
 from feast.spec import load_problem
 from feast.verify import assert_valid
 
-EXAMPLE = Path(__file__).parent.parent / "examples" / "friendsgiving.yaml"
+EXAMPLE = Path(__file__).parent.parent / "meals" / "friendsgiving.yaml"
 
 
 @pytest.fixture(scope="module")

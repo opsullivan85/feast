@@ -8,6 +8,7 @@ from feast.schedule import Placement, Schedule
 from feast.solver.context import Ctx, build_step_vars
 from feast.solver.grid import Grid
 from feast.solver.objective import add_objective_terms
+from feast.solver.oven import add_oven_temperature
 from feast.solver.precedence import add_precedence
 from feast.solver.resources import add_resources
 from feast.spec.schema import Problem
@@ -25,6 +26,7 @@ def solve(
     ctx = Ctx(problem, grid, model, build_step_vars(problem, grid, model))
     add_precedence(ctx)
     add_resources(ctx)
+    add_oven_temperature(ctx)  # before objectives: they use its 'oven on' literals
     add_objective_terms(ctx)
     model.Minimize(sum(sum(terms) for terms in ctx.costs.values()))
 
@@ -75,7 +77,18 @@ def _extract(ctx: Ctx, solver: cp_model.CpSolver, status: str) -> Schedule:
         serve_at=ctx.problem.serve_at,
         tick=g.tick,
         placements=placements,
+        oven_trajectory=_trajectory(ctx, solver),
         skipped_optional=skipped,
         status=status,
         objective=breakdown,
     )
+
+
+def _trajectory(ctx: Ctx, solver: cp_model.CpSolver) -> list[tuple[int, int]]:
+    """Dial value at the start of each tick (plus the last value held until serving)."""
+    if not ctx.oven_temps:
+        return []
+    g = ctx.grid
+    pts = [(g.minute(t), solver.Value(v)) for t, v in enumerate(ctx.oven_temps)]
+    pts.append((g.minute(g.n_ticks), pts[-1][1]))
+    return pts

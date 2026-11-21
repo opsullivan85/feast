@@ -90,7 +90,7 @@ def test_start_end_chef_frees_the_chef_in_the_middle():
             "t": {f"t{i}": {"duration": 20} for i in range(2)},
         },
         chefs=1,
-        oven={"slots": 3},
+        oven={"slots": 3, "ambient": 300},  # already hot: no preheat needed
         start="18:00",
         serve="19:00",
     )

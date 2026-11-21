@@ -33,6 +33,7 @@ class Ctx:
     # Cost terms (already integer-scaled) by objective component name.
     costs: dict[str, list[cp_model.LinearExpr]] = field(default_factory=dict)
     oven_temps: list[cp_model.IntVar] = field(default_factory=list)
+    oven_hot: list[cp_model.IntVar] = field(default_factory=list)  # literal: dial above ambient
 
     COST_SCALE = 10
 

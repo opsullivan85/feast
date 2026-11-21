@@ -1,0 +1,80 @@
+"""The oven's dial: one shared temperature per tick.
+
+* every step running in the oven needs the dial inside its window for its whole duration;
+* the dial can only move as fast as the oven's ramp rates allow, starting from ambient;
+* movement is penalised (total degrees moved, and direction reversals), which gives the
+  "mostly rising / mostly falling" profile that suits a slow gas oven.
+
+The dial value of tick t applies to the whole tick; ticks spent ramping are therefore ticks in
+which steps whose window is not yet reached cannot be running.
+"""
+
+from __future__ import annotations
+
+from ortools.sat.python import cp_model
+
+from feast.solver.context import Ctx
+
+
+def add_oven_temperature(ctx: Ctx) -> None:
+    oven = ctx.problem.kitchen.oven
+    users = [sv for sv in ctx.steps.values() if sv.spec.oven]
+    if oven is None or not users:
+        return
+    m, g, w = ctx.model, ctx.grid, ctx.problem.weights
+    n = g.n_ticks
+    amb = 5 * round(oven.ambient / 5)
+    domain = cp_model.Domain.FromValues(list(range(amb, oven.temp_range[1] + 1, 5)))
+    temps = [m.NewIntVarFromDomain(domain, f"T{t}") for t in range(n)]
+    ctx.oven_temps = temps
+    up, down = int(oven.ramp.up * g.tick), int(oven.ramp.down * g.tick)
+
+    # Steps pin the dial while they run.
+    for sv in users:
+        lo, hi = sv.spec.oven.temp  # type: ignore[union-attr]
+        for t in range(n):
+            started = m.NewBoolVar(f"{sv.name}.st{t}")
+            not_ended = m.NewBoolVar(f"{sv.name}.ne{t}")
+            m.Add(sv.start <= t).OnlyEnforceIf(started)
+            m.Add(sv.start > t).OnlyEnforceIf(started.Not())
+            m.Add(sv.end > t).OnlyEnforceIf(not_ended)
+            m.Add(sv.end <= t).OnlyEnforceIf(not_ended.Not())
+            running = [started, not_ended, sv.present]
+            m.Add(temps[t] >= lo).OnlyEnforceIf(running)
+            m.Add(temps[t] <= hi).OnlyEnforceIf(running)
+
+    # Ramp limits, movement cost, reversal cost.
+    prev: cp_model.LinearExprT = amb
+    last_up: cp_model.LinearExprT = 0  # 1 if the last non-zero move was upward
+    last_down: cp_model.LinearExprT = 0
+    for t in range(n):
+        delta = temps[t] - prev
+        m.Add(delta <= up)
+        m.Add(delta >= -down)
+        mag = m.NewIntVar(0, max(up, down), f"mag{t}")
+        m.AddAbsEquality(mag, delta)
+        ctx.add_cost("temp_variation", w.temp_variation, mag)
+
+        rising, falling = m.NewBoolVar(f"rise{t}"), m.NewBoolVar(f"fall{t}")
+        m.Add(delta > 0).OnlyEnforceIf(rising)
+        m.Add(delta <= 0).OnlyEnforceIf(rising.Not())
+        m.Add(delta < 0).OnlyEnforceIf(falling)
+        m.Add(delta >= 0).OnlyEnforceIf(falling.Not())
+        reversal = m.NewBoolVar(f"rev{t}")
+        m.Add(reversal >= rising + last_down - 1)
+        m.Add(reversal >= falling + last_up - 1)
+        ctx.add_cost("temp_reversal", w.temp_reversal, reversal)
+
+        new_up, new_down = m.NewBoolVar(f"lu{t}"), m.NewBoolVar(f"ld{t}")
+        m.Add(new_up == 1).OnlyEnforceIf(rising)
+        m.Add(new_down == 0).OnlyEnforceIf(rising)
+        m.Add(new_down == 1).OnlyEnforceIf(falling)
+        m.Add(new_up == 0).OnlyEnforceIf(falling)
+        steady = [rising.Not(), falling.Not()]
+        m.Add(new_up == last_up).OnlyEnforceIf(steady)
+        m.Add(new_down == last_down).OnlyEnforceIf(steady)
+        prev, last_up, last_down = temps[t], new_up, new_down
+
+        hot = m.NewBoolVar(f"hot{t}")
+        m.Add(temps[t] <= amb).OnlyEnforceIf(hot.Not())
+        ctx.oven_hot.append(hot)

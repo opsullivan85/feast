@@ -22,7 +22,8 @@ class Placement:
     end: int
     attention: Attention
     heat: bool
-    chef: str | None = None
+    chef: str | None = None  # main chef
+    helpers: tuple[str, ...] = ()  # anyone else who covers part of a start_end step
     burner: str | None = None
     oven_slots: int = 0
     oven_temp_range: tuple[int, int] | None = None  # what the step tolerates

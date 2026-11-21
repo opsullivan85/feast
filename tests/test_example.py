@@ -1,0 +1,58 @@
+from pathlib import Path
+
+import pytest
+
+from feast.render import checklist, plot_chefs, plot_gantt
+from feast.solver import solve
+from feast.spec import load_problem
+from feast.verify import assert_valid
+
+EXAMPLE = Path(__file__).parent.parent / "examples" / "friendsgiving.yaml"
+
+
+@pytest.fixture(scope="module")
+def solved():
+    problem = load_problem(EXAMPLE)
+    return problem, solve(problem, time_limit=60)
+
+
+def test_friendsgiving_schedule_is_valid(solved):
+    problem, schedule = solved
+    assert schedule.status in ("OPTIMAL", "FEASIBLE")
+    assert_valid(problem, schedule)
+
+
+def test_friendsgiving_everything_done_by_serve_time(solved):
+    problem, schedule = solved
+    assert max(p.end for p in schedule.placements) <= problem.serve_at
+
+
+def test_renderers_smoke(solved):
+    _, schedule = solved
+    for bw in (False, True):
+        assert plot_gantt(schedule, bw=bw) and plot_chefs(schedule, bw=bw)
+    text = checklist(schedule)
+    assert "OVEN" in text and "OWEN" in text and "FRIEND" in text
+
+
+def test_json_roundtrip_is_valid_json(solved):
+    import json
+
+    assert json.loads(solved[1].to_json())["name"] == "Friendsgiving 2026"
+
+
+def test_verifier_catches_tampering(solved):
+    from dataclasses import replace
+
+    problem, schedule = solved
+    # pull the ham's heating step back 2 hours: breaks its predecessor lag and the oven dial
+    bad = [
+        replace(p, start=p.start - 120, end=p.end - 120)
+        if (p.dish, p.step) == ("ham", "heat")
+        else p
+        for p in schedule.placements
+    ]
+    errs = __import__("feast.verify", fromlist=["verify"]).verify(
+        problem, replace(schedule, placements=bad)
+    )
+    assert any("ham: heat" in e for e in errs)

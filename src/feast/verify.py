@@ -64,6 +64,15 @@ def verify(problem: Problem, s: Schedule) -> list[str]:
         if busy > len(k.chefs):
             errs.append(f"{t}: {busy} chef-blocks but only {len(k.chefs)} chefs")
 
+    for t in range(s.earliest_start, s.serve_at, tick):
+        seen: set[tuple[str, str]] = set()
+        for p in s.placements:
+            if p.start <= t < p.end:
+                for lane in p.lanes:
+                    if lane in seen:
+                        errs.append(f"{t}: {lane} holds two things at once")
+                    seen.add(lane)
+
     # --- burner size, oven temperature windows ----------------------------------------------
     sized = {b.name: b.size for b in k.burners}
     for p in s.placements:

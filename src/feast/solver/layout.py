@@ -32,7 +32,9 @@ def assign_layout(problem: Problem, schedule: Schedule) -> Schedule:
             lanes[i] += [("Oven", names[u]) for u in units]
 
     if k.burners:
-        burner_names = tuple(f"{b.name} ({b.size.value})" for b in k.burners)
+        burner_names = tuple(
+            b.name if b.name == b.size.value else f"{b.name} ({b.size.value})" for b in k.burners
+        )
         layout.append(("Burners", burner_names))
         by_name = dict(zip((b.name for b in k.burners), burner_names, strict=True))
         for i, p in enumerate(schedule.placements):

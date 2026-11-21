@@ -1,0 +1,90 @@
+"""Load a YAML file into a validated :class:`Problem`, with cross-reference checks."""
+
+from __future__ import annotations
+
+from graphlib import CycleError, TopologicalSorter
+from pathlib import Path
+from typing import Any
+
+import yaml
+from pydantic import ValidationError
+
+from feast.spec.schema import Problem
+
+
+class ProblemError(ValueError):
+    """The problem file is malformed or internally inconsistent."""
+
+
+def load_problem(path: str | Path) -> Problem:
+    with open(path) as f:
+        return parse_problem(yaml.safe_load(f))
+
+
+def parse_problem(data: Any) -> Problem:
+    try:
+        problem = Problem.model_validate(data)
+    except ValidationError as e:
+        raise ProblemError(str(e)) from e
+    _check(problem)
+    return problem
+
+
+def _check(p: Problem) -> None:
+    errs: list[str] = []
+    k = p.kitchen
+    if p.earliest_start >= p.serve_at:
+        errs.append("earliest_start must be before serve_at")
+    if (p.serve_at - p.earliest_start) % p.tick_minutes:
+        errs.append("serve_at - earliest_start must be a multiple of tick_minutes")
+    if len({c.name for c in k.chefs}) != len(k.chefs):
+        errs.append("duplicate chef names")
+    if len({b.name for b in k.burners}) != len(k.burners):
+        errs.append("duplicate burner names")
+    for d_name, dish in p.dishes.items():
+        graph: dict[str, set[str]] = {}
+        for s_name, s in dish.steps.items():
+            where = f"{d_name}.{s_name}"
+            graph[s_name] = {e.step for e in s.after}
+            for e in s.after:
+                if e.step not in dish.steps:
+                    errs.append(f"{where}: unknown predecessor '{e.step}'")
+                elif e.step == s_name:
+                    errs.append(f"{where}: depends on itself")
+                elif dish.steps[e.step].optional:
+                    errs.append(f"{where}: cannot depend on optional step '{e.step}'")
+            if s.optional and not s.after:
+                errs.append(f"{where}: optional step needs at least one 'after' predecessor")
+            if s.oven is not None:
+                if k.oven is None:
+                    errs.append(f"{where}: needs the oven but the kitchen has none")
+                else:
+                    lo, hi = k.oven.temp_range
+                    if (
+                        s.oven.temp[0] > s.oven.temp[1]
+                        or s.oven.temp[0] < lo
+                        or s.oven.temp[1] > hi
+                    ):
+                        errs.append(f"{where}: oven temp {s.oven.temp} outside oven range {lo, hi}")
+                    if s.oven.slots > k.oven.slots:
+                        errs.append(
+                            f"{where}: needs {s.oven.slots} oven slots, oven has {k.oven.slots}"
+                        )
+            if s.burner is not None and not any(b.size.rank >= s.burner.rank for b in k.burners):
+                errs.append(f"{where}: no burner of size {s.burner.value} or larger")
+            for pool, n in s.uses.items():
+                if pool not in k.pools:
+                    errs.append(f"{where}: unknown resource pool '{pool}'")
+                elif n > k.pools[pool]:
+                    errs.append(f"{where}: needs {n} of '{pool}', kitchen has {k.pools[pool]}")
+            lo_d, hi_d = s.duration
+            if hi_d < p.tick_minutes:
+                errs.append(f"{where}: duration {s.duration} is shorter than one tick")
+        try:
+            TopologicalSorter(graph).prepare()
+        except CycleError as e:
+            errs.append(f"{d_name}: dependency cycle {e.args[1]}")
+        if dish.hot_hold is not None and not any(s.heats for s in dish.steps.values()):
+            errs.append(f"{d_name}: hot_hold set but no step heats the dish")
+    if errs:
+        raise ProblemError("\n".join(errs))

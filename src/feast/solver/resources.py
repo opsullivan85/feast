@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from ortools.sat.python import cp_model
 
-from feast.solver.context import Ctx, StepVars
+from feast.solver.context import ChefBlock, Ctx, StepVars
 from feast.spec.schema import Attention
 
 
@@ -16,22 +16,25 @@ def add_resources(ctx: Ctx) -> None:
 
 
 def _chefs(ctx: Ctx) -> None:
-    """Pass 1 only counts heads: who exactly does what is decided in the assignment pass."""
+    """Capacity: never more chefs needed at once than the kitchen has. Also records the chef
+    blocks so the joint planner (or the assignment pass) can decide who covers each."""
     m = ctx.model
-    intervals, demands = [], []
     for sv in ctx.steps.values():
         att = sv.spec.chef
         if att is Attention.none:
             continue
+        lo, hi = sv.size_range
+        mid = (lo + hi) // 2
         if att is Attention.active:
-            intervals.append(sv.interval)
-            demands.append(1)
+            ctx.chef_blocks.append(
+                ChefBlock(sv, "whole", sv.start, sv.size, sv.end, sv.present, sv.interval, mid)
+            )
             continue
         # start_end: needed for the first tick and (if the step is longer than 1 tick) the last.
         head = m.NewOptionalFixedSizeIntervalVar(sv.start, 1, sv.present, f"{sv.name}.head")
-        intervals.append(head)
-        demands.append(1)
-        lo, hi = sv.size_range
+        ctx.chef_blocks.append(
+            ChefBlock(sv, "head", sv.start, 1, sv.start + 1, sv.present, head, 1)
+        )
         if hi < 2:
             continue
         if lo >= 2:
@@ -45,10 +48,13 @@ def _chefs(ctx: Ctx) -> None:
             m.AddBoolOr([sv.present.Not(), big.Not(), tail_present])
             m.AddImplication(tail_present, sv.present)
         tail = m.NewOptionalFixedSizeIntervalVar(sv.end - 1, 1, tail_present, f"{sv.name}.tail_iv")
-        intervals.append(tail)
-        demands.append(1)
-    if intervals:
-        m.AddCumulative(intervals, demands, len(ctx.problem.kitchen.chefs))
+        ctx.chef_blocks.append(ChefBlock(sv, "tail", sv.end - 1, 1, sv.end, tail_present, tail, 1))
+    if ctx.chef_blocks:
+        m.AddCumulative(
+            [b.interval for b in ctx.chef_blocks],
+            [1] * len(ctx.chef_blocks),
+            len(ctx.problem.kitchen.chefs),
+        )
 
 
 def _oven_slots(ctx: Ctx) -> None:

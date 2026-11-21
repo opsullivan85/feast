@@ -70,6 +70,7 @@ class Schedule:
     # Resource layout for display: (group, lanes) e.g. ("Oven", ("rack 1", "rack 2", ...)).
     layout: tuple[tuple[str, tuple[str, ...]], ...] = ()
     status: str = "OPTIMAL"
+    notes: list[str] = field(default_factory=list)
     objective: dict[str, float] = field(default_factory=dict)  # cost breakdown
 
     def dial_during(self, start: int, end: int) -> tuple[int, int] | None:

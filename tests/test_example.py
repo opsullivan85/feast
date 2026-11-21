@@ -13,7 +13,7 @@ EXAMPLE = Path(__file__).parent.parent / "examples" / "friendsgiving.yaml"
 @pytest.fixture(scope="module")
 def solved():
     problem = load_problem(EXAMPLE)
-    return problem, solve(problem, time_limit=60)
+    return problem, solve(problem, time_limit=15)
 
 
 def test_friendsgiving_schedule_is_valid(solved):

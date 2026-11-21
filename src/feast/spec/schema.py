@@ -8,7 +8,7 @@ exactly n) or ``[lo, hi]``.
 from __future__ import annotations
 
 from enum import StrEnum
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from pydantic import (
     BaseModel,
@@ -161,10 +161,12 @@ class Weights(_Model):
     span: float = 1  # per tick between first start and serving
     freshness: float = 1  # per tick between a dish's last heating and serving
     duration_deviation: float = 1  # per tick a step strays from its range midpoint
-    # Chef assignment (pass 2), in "preference points": a chef preference of weight w earns
-    # w points per minute spent on a step of that class.
+    # Chef costs. A chef preference of weight w on a step class is worth w * chef_preference per
+    # tick spent on it, so e.g. a liked 4-tick chop earns 2 * 1 * 4 = 8 cost units back.
+    chef_preference: float = 1
     chef_switch_class: float = 15  # per change of task type (chopping -> frying) for a chef
     chef_switch_dish: float = 10  # per change of dish for a chef
+    chef_balance: float = 0.2  # per tick of the busiest chef's workload (tie-break)
 
 
 class Problem(_Model):
@@ -172,6 +174,10 @@ class Problem(_Model):
     serve_at: Clock
     earliest_start: Clock
     tick_minutes: int = Field(5, ge=1)
+    # "joint": who does what is planned together with timing, so the solver can line up same-type
+    # and same-dish work for one person (best results, slower). "after": timing first, then
+    # assign chefs to the fixed schedule (fast; switching can only be reduced by reshuffling).
+    chef_planning: Literal["joint", "after"] = "joint"
     kitchen: Kitchen
     dishes: dict[str, Dish] = Field(min_length=1)
     weights: Weights = Weights()

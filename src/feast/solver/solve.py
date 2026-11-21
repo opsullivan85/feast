@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from ortools.sat.python import cp_model
 
 from feast.schedule import Placement, Schedule
 from feast.solver.assign import assign_chefs
+from feast.solver.chef_joint import add_chef_plan
 from feast.solver.context import Ctx, build_step_vars
 from feast.solver.grid import Grid
 from feast.solver.layout import assign_layout
@@ -28,7 +31,9 @@ def solve(
     seed: int = 0,
     assign: bool = True,
 ) -> Schedule:
-    """Pass 1 (timing, oven, burners), pass 2 (which chef), pass 3 (which rack/burner)."""
+    """Pass 1 (timing, oven, burners, and - when ``chef_planning == "joint"`` - which chef),
+    pass 2 (which chef, for ``"after"``), pass 3 (which rack/burner)."""
+    joint = problem.chef_planning == "joint"
     grid = Grid.of(problem)
     model = cp_model.CpModel()
     ctx = Ctx(problem, grid, model, build_step_vars(problem, grid, model))
@@ -36,6 +41,8 @@ def solve(
     add_resources(ctx)
     add_oven_temperature(ctx)  # before objectives: they use its 'oven on' literals
     add_objective_terms(ctx)
+    if joint:
+        add_chef_plan(ctx)
     model.Minimize(sum(sum(terms) for terms in ctx.costs.values()))
 
     solver = cp_model.CpSolver()
@@ -43,6 +50,12 @@ def solve(
     solver.parameters.num_workers = workers
     solver.parameters.random_seed = seed
     status = solver.Solve(model)
+    if status == cp_model.UNKNOWN and joint:
+        # The richer joint model found nothing in time: fall back to the cheaper two-step plan.
+        fallback = problem.model_copy(update={"chef_planning": "after"})
+        result = solve(fallback, time_limit=time_limit, workers=workers, seed=seed, assign=assign)
+        note = "joint chef planning timed out; chefs were assigned after timing"
+        return replace(result, notes=[*result.notes, note])
     if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
         raise Infeasible(
             f"no feasible schedule ({solver.StatusName(status)}). Try an earlier earliest_start, "
@@ -51,7 +64,9 @@ def solve(
     schedule = _extract(ctx, solver, "OPTIMAL" if status == cp_model.OPTIMAL else "FEASIBLE")
     if not assign:
         return schedule
-    return assign_layout(problem, assign_chefs(problem, schedule))
+    if not joint:
+        schedule = assign_chefs(problem, schedule)
+    return assign_layout(problem, schedule)
 
 
 def _extract(ctx: Ctx, solver: cp_model.CpSolver, status: str) -> Schedule:
@@ -63,6 +78,13 @@ def _extract(ctx: Ctx, solver: cp_model.CpSolver, status: str) -> Schedule:
             skipped.append(f"{sv.dish}: {sv.name}")
             continue
         burner = next((b for b, lit in sv.burner_choice.items() if solver.Value(lit)), None)
+        names = tuple(
+            ctx.problem.kitchen.chefs[
+                next(c for c, lit in blk.chef.items() if solver.Value(lit))
+            ].name
+            for blk in ctx.chef_blocks
+            if blk.sv is sv and blk.chef and solver.Value(blk.present)
+        )
         placements.append(
             Placement(
                 dish=sv.dish,
@@ -73,6 +95,8 @@ def _extract(ctx: Ctx, solver: cp_model.CpSolver, status: str) -> Schedule:
                 attention=sv.spec.chef,
                 heat=sv.spec.heats,
                 burner=burner,
+                chef=names[0] if names else None,
+                block_chefs=names,
                 oven_slots=sv.spec.oven.slots if sv.spec.oven else 0,
                 oven_temp_range=sv.spec.oven.temp if sv.spec.oven else None,
             )

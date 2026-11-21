@@ -25,6 +25,21 @@ class StepVars:
 
 
 @dataclass
+class ChefBlock:
+    """A span of time in which one chef is physically tied up by a step."""
+
+    sv: StepVars
+    kind: str  # "whole" (active step), "head" (start of start_end) or "tail" (its end)
+    start: cp_model.LinearExprT
+    size: cp_model.LinearExprT
+    end: cp_model.LinearExprT
+    present: cp_model.IntVar  # literal
+    interval: cp_model.IntervalVar
+    ticks: int  # nominal length, used to weigh preferences and workload
+    chef: dict[int, cp_model.IntVar] = field(default_factory=dict)  # chef index -> literal
+
+
+@dataclass
 class Ctx:
     problem: Problem
     grid: Grid
@@ -32,6 +47,7 @@ class Ctx:
     steps: dict[tuple[str, str], StepVars]
     # Cost terms (already integer-scaled) by objective component name.
     costs: dict[str, list[cp_model.LinearExpr]] = field(default_factory=dict)
+    chef_blocks: list[ChefBlock] = field(default_factory=list)
     oven_temps: list[cp_model.IntVar] = field(default_factory=list)
     oven_hot: list[cp_model.IntVar] = field(default_factory=list)  # literal: dial above ambient
 
@@ -39,7 +55,7 @@ class Ctx:
 
     def add_cost(self, name: str, weight: float, expr: cp_model.LinearExpr) -> None:
         w = round(weight * self.COST_SCALE)
-        if w:
+        if w:  # (a negative weight is a reward)
             self.costs.setdefault(name, []).append(w * expr)
 
 

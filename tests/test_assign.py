@@ -159,3 +159,42 @@ def test_dish_switching_is_penalised_too():
         ),
     )
     assert sum(v["dish"] for v in out.chef_switches().values()) == 0  # each chef stays on a dish
+
+
+def test_joint_planning_lines_work_up_by_task_type():
+    # Four 20-min tasks, free to move within a 40-min window, two chefs. The only way to get
+    # zero task-type switches is to schedule both chops together and both stirs together,
+    # i.e. the *timing* has to cooperate. Only joint planning can do that.
+    steps = {
+        k: {"duration": 20, "class": c}
+        for k, c in [
+            ("chop_a", "chopping"),
+            ("stir_a", "stove"),
+            ("chop_b", "chopping"),
+            ("stir_b", "stove"),
+        ]
+    }
+    p = make({}, {}, steps).model_copy(update={"earliest_start": 18 * 60 + 20})
+    s = solve(p)
+    assert sum(v["class"] for v in s.chef_switches().values()) == 0
+    from feast.verify import assert_valid
+
+    assert_valid(p, s)
+
+
+def test_after_mode_still_works_and_is_valid():
+    steps = {f"c{i}": {"duration": 20, "class": "x"} for i in range(4)}
+    p = make({"x": 2}, {"x": 2}, steps).model_copy(
+        update={"chef_planning": "after", "earliest_start": 18 * 60 + 20}
+    )
+    s = solve(p)
+    assert {x.chef for x in s.placements} == {"A", "B"}
+
+
+def test_joint_planning_respects_preferences():
+    steps = {
+        "chop": {"duration": 30, "class": "chopping"},
+        "gather": {"duration": 30, "class": "gathering"},
+    }
+    s = solve(make({"chopping": 3, "gathering": -3}, {"gathering": 3, "chopping": -3}, steps))
+    assert {p.step: p.chef for p in s.placements} == {"chop": "A", "gather": "B"}

@@ -11,7 +11,7 @@ kitchen:
     # never whether a schedule exists.
     - name: Owen
       preferences: {chopping: 2, stove: 2, gathering: -1}
-    - name: Friend
+    - name: Selina
       preferences: {gathering: 2, baking: 1, chopping: -1}
   oven:
     slots: 3

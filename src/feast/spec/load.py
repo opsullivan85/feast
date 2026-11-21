@@ -9,16 +9,18 @@ from typing import Any
 import yaml
 from pydantic import ValidationError
 
+from feast.spec.compose import compose, library_roots
+from feast.spec.errors import ProblemError
 from feast.spec.schema import Problem
 
 
-class ProblemError(ValueError):
-    """The problem file is malformed or internally inconsistent."""
-
-
-def load_problem(path: str | Path) -> Problem:
+def load_problem(path: str | Path, library: str | Path | None = None) -> Problem:
+    """Load a problem file. References to kitchens / chefs / dishes are resolved from the
+    library (see :mod:`feast.spec.compose`); a fully inline file works too."""
+    path = Path(path)
     with open(path) as f:
-        return parse_problem(yaml.safe_load(f))
+        data = yaml.safe_load(f)
+    return parse_problem(compose(data, library_roots(path, library)))
 
 
 def parse_problem(data: Any) -> Problem:

@@ -1,6 +1,7 @@
 """Declarative problem specification (what the user writes in YAML)."""
 
-from feast.spec.load import ProblemError, load_problem, parse_problem
+from feast.spec.errors import ProblemError
+from feast.spec.load import load_problem, parse_problem
 from feast.spec.schema import (
     Attention,
     Burner,

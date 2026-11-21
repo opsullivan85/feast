@@ -9,12 +9,12 @@ infeasible.
 A step with two blocks (``start_end``: start it, come back to finish it) is *not* forced onto a
 single chef - that would break the guarantee - but sticking with the same chef earns a bonus.
 
-Objective, in "points" (a preference of weight w earns w points per minute on that class):
-  + chef preferences
+Objective, in the same cost units as the other weights (see ``Weights``):
+  + chef preferences (``chef_preference`` per tick on a liked class)
   + continuity bonus for the same chef starting and finishing a step
   - context switches: each time a chef moves from one block to their next block of a different
     task type (``class``) or a different dish
-  - (tiny) the busiest chef's total minutes, as a load-balancing tie-break
+  - ``chef_balance`` per tick of the busiest chef's attended time (even workload)
 """
 
 from __future__ import annotations
@@ -26,8 +26,8 @@ from ortools.sat.python import cp_model
 from feast.schedule import Placement, Schedule
 from feast.spec.schema import Problem
 
-SCALE = 10  # points -> integer objective units
-CONTINUITY_BONUS = 3  # points
+SCALE = 10  # cost units -> integers
+CONTINUITY_BONUS = 3  # cost units
 
 
 def assign_chefs(problem: Problem, schedule: Schedule, *, time_limit: float = 10.0) -> Schedule:
@@ -55,10 +55,12 @@ def assign_chefs(problem: Problem, schedule: Schedule, *, time_limit: float = 10
     for j, (i, _, s, e) in enumerate(jobs):
         m.AddExactlyOne(y[j, c] for c in range(n))
         cls = schedule.placements[i].step_class
+        ticks = (e - s) // schedule.tick
         for c, chef in enumerate(chefs):
             per_chef[c].append(m.NewOptionalIntervalVar(s, e - s, e, y[j, c], f"iv{j}.{c}"))
-            gain.append(round(chef.preferences.get(cls, 0.0) * SCALE) * (e - s) * y[j, c])
-            load[c] = load[c] + (e - s) * y[j, c]
+            pref = chef.preferences.get(cls, 0.0) * w.chef_preference
+            gain.append(round(pref * SCALE) * ticks * y[j, c])
+            load[c] = load[c] + ticks * y[j, c]
     for ivs in per_chef:
         m.AddNoOverlap(ivs)
 
@@ -95,10 +97,10 @@ def assign_chefs(problem: Problem, schedule: Schedule, *, time_limit: float = 10
                 m.Add(consecutive >= y[a, c] + y[b, c] - 1 - between)
                 cost.append(price * consecutive)
 
-    busiest = m.NewIntVar(0, sum(e - s for _, _, s, e in jobs), "busiest")
+    busiest = m.NewIntVar(0, sum((e - s) // schedule.tick for _, _, s, e in jobs), "busiest")
     for c in range(n):
         m.Add(busiest >= load[c])
-    m.Maximize(sum(gain) - sum(cost) - busiest)
+    m.Maximize(sum(gain) - sum(cost) - round(w.chef_balance * SCALE) * busiest)
 
     solver = cp_model.CpSolver()
     solver.parameters.max_time_in_seconds = time_limit

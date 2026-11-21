@@ -166,7 +166,10 @@ class Weights(_Model):
     chef_preference: float = 1
     chef_switch_class: float = 15  # per change of task type (chopping -> frying) for a chef
     chef_switch_dish: float = 10  # per change of dish for a chef
-    chef_balance: float = 0.2  # per tick of the busiest chef's workload (tie-break)
+    # Evenness of workload: cost per tick of the busiest chef's attended time. Total work is
+    # fixed, so this pushes toward an even split; raise it to share work more strictly, lower
+    # it to let preferences/switching concentrate work on one person.
+    chef_balance: float = 3
 
 
 class Problem(_Model):

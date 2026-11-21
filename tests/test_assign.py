@@ -1,3 +1,5 @@
+import pytest
+
 from feast.solver import solve
 from feast.spec import parse_problem
 
@@ -198,3 +200,17 @@ def test_joint_planning_respects_preferences():
     }
     s = solve(make({"chopping": 3, "gathering": -3}, {"gathering": 3, "chopping": -3}, steps))
     assert {p.step: p.chef for p in s.placements} == {"chop": "A", "gather": "B"}
+
+
+def _attended(s, chef):
+    return sum(e - b for b, e, _ in s.chef_sequence(chef))
+
+
+@pytest.mark.parametrize("mode", ["joint", "after"])
+def test_work_is_shared_even_when_one_chef_likes_everything(mode):
+    # A loves every task (+3), B is neutral. Plenty of time, so A *could* do it all alone.
+    steps = {f"t{i}": {"duration": 20, "class": "chopping"} for i in range(6)}
+    p = make({"chopping": 3}, {}, steps).model_copy(update={"chef_planning": mode})
+    s = solve(p, time_limit=10)
+    a, b = _attended(s, "A"), _attended(s, "B")
+    assert abs(a - b) <= 20, (a, b)  # within one task of an even split

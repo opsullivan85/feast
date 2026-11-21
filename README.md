@@ -73,7 +73,8 @@ time between last heating and serving, overall span.
 Chefs: each chef block (a whole `active` step, or the start / end of a `start_end` step) is
 assigned to a chef. Every chef follows a single route through their blocks; each hop costs
 `chef_switch_class` if the task type (`class`) changes and `chef_switch_dish` if the dish changes
-(plus `chef_preference` rewards and a tiny `chef_balance` term). In `joint` mode the solver can
+(plus `chef_preference` rewards and `chef_balance`, a cost per tick of the busiest chef's attended
+time that pushes toward an even split; raise it to share work more strictly). In `joint` mode the solver can
 also *move* tasks to make a chef's day coherent; on the Friendsgiving example this cut task-type
 switches from 13 to ~4 and dish switches from 21 to ~9 versus assigning chefs after the fact.
 Joint mode keeps searching until `--time-limit`; ~10-30 s is plenty for a meal this size.

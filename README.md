@@ -59,6 +59,27 @@ steps:
 | `optional` | only scheduled if needed (e.g. to satisfy `hot_hold`) |
 | `class` | kind of work; chef preferences are keyed on it |
 
+## Calibrating the default weights
+
+`scripts/calibrate_weights.py` solves many generated meals (seeded random combinations of library
+kitchens / chefs / dishes, screened to be cookable, plus a few named ones) and grades each
+schedule against a rubric: valid, evenly shared work, nobody idle, calm oven dial, focused chefs,
+few reheats. Quality measurements live in `feast.metrics`.
+
+    uv run python scripts/calibrate_weights.py                        # grade the defaults
+    uv run python scripts/calibrate_weights.py --scale chef_balance=2 # try a different weight
+    uv run python scripts/calibrate_weights.py --sweep chef_balance,optional_step --factors 0.5,2,4
+
+Each run takes several minutes (the solver is given `--time-limit` seconds per scenario).
+
+The shipped defaults come from this: on two independent sets of ~30 scenarios (1-4 chefs, 1-6
+racks, 3-11 dishes) the defaults score 97-99% on the rubric, i.e. valid schedules, evenly shared
+work, a calm oven and few reheats. Weight changes of 2x in either direction moved the score by
+only a few points, so the defaults sit in a flat, forgiving region. The sweep did show that
+`chef_balance` above ~10 evens out work further and `optional_step` above ~60 trades reheats for
+a busier oven dial. Results are noisy (the solver is time-limited and parallel), so judge changes
+over many scenarios rather than one.
+
 ## Design
 
 ```

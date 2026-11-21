@@ -155,7 +155,7 @@ class Dish(_Model):
 class Weights(_Model):
     """Soft-objective weights. All are costs per unit (lower total = better)."""
 
-    optional_step: float = 40  # per optional step used (e.g. a reheat)
+    optional_step: float = 60  # per optional step used (e.g. a reheat)
     temp_reversal: float = 60  # per oven up/down direction change
     temp_variation: float = 0.2  # per degree F of oven dial movement
     span: float = 1  # per tick between first start and serving
@@ -169,7 +169,7 @@ class Weights(_Model):
     # Evenness of workload: cost per tick of the busiest chef's attended time. Total work is
     # fixed, so this pushes toward an even split; raise it to share work more strictly, lower
     # it to let preferences/switching concentrate work on one person.
-    chef_balance: float = 3
+    chef_balance: float = 10
 
 
 class Problem(_Model):

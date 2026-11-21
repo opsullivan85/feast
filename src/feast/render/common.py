@@ -54,3 +54,18 @@ def _hm(minutes: int) -> str:
 
 def serve_line(ax: Axes, schedule: Schedule, pal: Palette) -> None:
     ax.axvline(schedule.serve_at, color=pal.accent, ls="--", lw=1.2)
+
+
+def draw_oven_dial(ax: Axes, schedule: Schedule) -> None:
+    pts = schedule.oven_trajectory
+    ax.plot(*zip(*pts, strict=True), color="black", lw=2)
+    ax.set_ylabel("Oven dial (°F)")
+    ax.set_title("Oven temperature")
+    # Label each plateau (2+ consecutive equal readings) once, where it begins.
+    labeled = None
+    for k in range(len(pts) - 1):
+        (x0, y0), (_, y1) = pts[k], pts[k + 1]
+        if y0 == y1 and y0 != labeled:
+            ax.annotate(f"{y0}°", (x0, y0), textcoords="offset points", xytext=(4, 4), fontsize=8)
+            labeled = y0
+    ax.grid(alpha=0.3)

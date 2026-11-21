@@ -6,7 +6,6 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
-from matplotlib.axes import Axes  # noqa: E402
 from matplotlib.figure import Figure  # noqa: E402
 
 from feast.render.common import (  # noqa: E402
@@ -14,6 +13,7 @@ from feast.render.common import (  # noqa: E402
     MARGIN_PAD,
     Palette,
     dishes_in_order,
+    draw_oven_dial,
     serve_line,
     style_time_axis,
 )
@@ -34,7 +34,7 @@ def plot_gantt(schedule: Schedule, *, bw: bool = False) -> Figure:
     )
     ax_g = axes[-1][0]
     if has_oven:
-        _oven_panel(axes[0][0], schedule)
+        draw_oven_dial(axes[0][0], schedule)
 
     rows = [p for d in dishes for p in schedule.by_dish(d)]
     for i, p in enumerate(reversed(rows)):
@@ -56,18 +56,3 @@ def plot_gantt(schedule: Schedule, *, bw: bool = False) -> Figure:
     ax_g.set_xlabel("Time (PM)")
     fig.tight_layout(pad=MARGIN_PAD)
     return fig
-
-
-def _oven_panel(ax: Axes, schedule: Schedule) -> None:
-    pts = schedule.oven_trajectory
-    ax.plot(*zip(*pts, strict=True), color="black", lw=2)
-    ax.set_ylabel("Oven dial (°F)")
-    ax.set_title("Oven temperature")
-    # Label each plateau (2+ consecutive equal readings) once, where it begins.
-    labeled = None
-    for k in range(len(pts) - 1):
-        (x0, y0), (_, y1) = pts[k], pts[k + 1]
-        if y0 == y1 and y0 != labeled:
-            ax.annotate(f"{y0}°", (x0, y0), textcoords="offset points", xytext=(4, 4), fontsize=8)
-            labeled = y0
-    ax.grid(alpha=0.3)

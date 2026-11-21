@@ -26,6 +26,8 @@ class Placement:
     chef: str | None = None  # main chef
     # Who covers each attended block, aligned with chef_blocks() (a start_end step has two).
     block_chefs: tuple[str, ...] = ()
+    # Physical places occupied while running: (group, lane), e.g. ("Oven", "rack 2").
+    lanes: tuple[tuple[str, str], ...] = ()
     burner: str | None = None
     oven_slots: int = 0
     oven_temp_range: tuple[int, int] | None = None  # what the step tolerates
@@ -65,8 +67,15 @@ class Schedule:
     # (minute, dial temperature in F) at the *start* of each tick, plus a final point at serve.
     oven_trajectory: list[tuple[int, int]] = field(default_factory=list)
     skipped_optional: list[str] = field(default_factory=list)  # "dish: step"
+    # Resource layout for display: (group, lanes) e.g. ("Oven", ("rack 1", "rack 2", ...)).
+    layout: tuple[tuple[str, tuple[str, ...]], ...] = ()
     status: str = "OPTIMAL"
     objective: dict[str, float] = field(default_factory=dict)  # cost breakdown
+
+    def dial_during(self, start: int, end: int) -> tuple[int, int] | None:
+        """(min, max) oven dial reading over [start, end), or None without an oven."""
+        temps = [t for m, t in self.oven_trajectory if start <= m < end]
+        return (min(temps), max(temps)) if temps else None
 
     def by_dish(self, dish: str) -> list[Placement]:
         return sorted((p for p in self.placements if p.dish == dish), key=lambda p: p.start)

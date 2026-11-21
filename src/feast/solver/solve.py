@@ -8,6 +8,7 @@ from feast.schedule import Placement, Schedule
 from feast.solver.assign import assign_chefs
 from feast.solver.context import Ctx, build_step_vars
 from feast.solver.grid import Grid
+from feast.solver.layout import assign_layout
 from feast.solver.objective import add_objective_terms
 from feast.solver.oven import add_oven_temperature
 from feast.solver.precedence import add_precedence
@@ -27,7 +28,7 @@ def solve(
     seed: int = 0,
     assign: bool = True,
 ) -> Schedule:
-    """Pass 1 (timing, oven, burners) then pass 2 (which chef does what)."""
+    """Pass 1 (timing, oven, burners), pass 2 (which chef), pass 3 (which rack/burner)."""
     grid = Grid.of(problem)
     model = cp_model.CpModel()
     ctx = Ctx(problem, grid, model, build_step_vars(problem, grid, model))
@@ -48,7 +49,9 @@ def solve(
             "wider temperature/duration ranges, more chefs, or fewer required steps."
         )
     schedule = _extract(ctx, solver, "OPTIMAL" if status == cp_model.OPTIMAL else "FEASIBLE")
-    return assign_chefs(problem, schedule) if assign else schedule
+    if not assign:
+        return schedule
+    return assign_layout(problem, assign_chefs(problem, schedule))
 
 
 def _extract(ctx: Ctx, solver: cp_model.CpSolver, status: str) -> Schedule:

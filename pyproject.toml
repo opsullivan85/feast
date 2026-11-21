@@ -27,6 +27,7 @@ packages = ["src/feast"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning:importlib._bootstrap"]
 
 [tool.ruff]
 line-length = 100

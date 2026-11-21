@@ -1,0 +1,4 @@
+steps:
+  boil:     {duration: [10, 14], class: stove, burner: small, heat: false}
+  cool:     {duration: [15, 25], chef: none, after: [boil]}
+  peel_fill: {duration: [15, 20], class: mixing, after: [cool]}

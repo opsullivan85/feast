@@ -92,3 +92,22 @@ def test_unknown_field_is_an_error():
     d["dishes"]["veg"]["steps"]["chop"]["typo"] = 1
     with pytest.raises(ProblemError):
         parse_problem(d)
+
+
+def test_back_to_back_oven_steps_must_be_reachable_by_the_dial():
+    d = base()
+    d["kitchen"]["oven"] = {"slots": 3, "ramp": {"up": 10, "down": 4}}  # cools 20F per 5-min tick
+    steps = d["dishes"]["veg"]["steps"]
+    steps["roast"]["oven"] = {"temp": [400, 400]}
+    steps["finish"] = {
+        "duration": 20,
+        "oven": {"temp": [330, 330]},
+        "after": [{"step": "roast", "max_lag": 0}],
+    }
+    with pytest.raises(ProblemError, match="cool 70F"):
+        parse_problem(d)
+    steps["finish"]["oven"] = {"temp": [385, 385]}  # 15F drop: fine
+    parse_problem(d)
+    steps["finish"]["after"] = [{"step": "roast"}]  # no max_lag: free to wait for the dial
+    steps["finish"]["oven"] = {"temp": [330, 330]}
+    parse_problem(d)

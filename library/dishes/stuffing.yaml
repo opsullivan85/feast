@@ -1,0 +1,11 @@
+hot_hold: 30
+steps:
+  chop_celery: {duration: [8, 12], class: chopping}
+  chop_onion:  {duration: [5, 8], class: chopping}
+  saute:       {duration: [12, 18], class: stove, burner: medium,
+                after: [chop_celery, chop_onion]}
+  mix:         {duration: [8, 12], class: mixing, after: [saute]}
+  bake:        {duration: [35, 45], class: baking, chef: start_end,
+                oven: {temp: [325, 375]}, after: [mix]}
+  reheat:      {duration: [10, 15], class: baking, chef: start_end, optional: true,
+                oven: {temp: [300, 375]}, after: [bake]}

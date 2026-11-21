@@ -79,6 +79,27 @@ def _check(p: Problem) -> None:
                     errs.append(f"{where}: unknown resource pool '{pool}'")
                 elif n > k.pools[pool]:
                     errs.append(f"{where}: needs {n} of '{pool}', kitchen has {k.pools[pool]}")
+            if k.oven is not None and s.oven is not None:
+                for e in s.after:
+                    pred = dish.steps.get(e.step)
+                    if pred is None or pred.oven is None or e.max_lag is None:
+                        continue
+                    # back-to-back oven steps: the dial must be able to get from one window to
+                    # the other in the time allowed (one tick between steps, plus any lag)
+                    room = p.tick_minutes + e.max_lag
+                    drop = pred.oven.temp[0] - s.oven.temp[1]
+                    rise = s.oven.temp[0] - pred.oven.temp[1]
+                    if drop > k.oven.ramp.down * room:
+                        errs.append(
+                            f"{where}: after '{e.step}' the oven must cool {drop}F within "
+                            f"{room} min but only manages {k.oven.ramp.down * room:g}F "
+                            "(widen the temperature windows or allow a larger max_lag)"
+                        )
+                    if rise > k.oven.ramp.up * room:
+                        errs.append(
+                            f"{where}: after '{e.step}' the oven must heat {rise}F within "
+                            f"{room} min but only manages {k.oven.ramp.up * room:g}F"
+                        )
             lo_d, hi_d = s.duration
             if hi_d < p.tick_minutes:
                 errs.append(f"{where}: duration {s.duration} is shorter than one tick")

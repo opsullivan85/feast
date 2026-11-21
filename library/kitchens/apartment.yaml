@@ -1,0 +1,11 @@
+# Small apartment: 2-rack oven, 3 burners, broiler.
+oven:
+  slots: 2
+  temp_range: [150, 500]
+  ramp: {up: 12, down: 5}
+burners:
+  - {name: large, size: large}
+  - {name: small1, size: small}
+  - {name: small2, size: small}
+pools:
+  broiler: 1

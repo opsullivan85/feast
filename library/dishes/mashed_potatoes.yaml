@@ -1,0 +1,7 @@
+hot_hold: 40
+steps:
+  peel_chop: {duration: [12, 18], class: chopping}
+  boil:      {duration: [20, 30], class: stove, chef: start_end, burner: large,
+              after: [peel_chop]}
+  mash:      {duration: [8, 12], class: mixing, after: [{step: boil, max_lag: 10}]}
+  reheat:    {duration: [8, 12], class: stove, burner: small, optional: true, after: [mash]}

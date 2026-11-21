@@ -1,0 +1,14 @@
+# Catering kitchen: 6 racks, quick recovery, 6 burners, two broilers.
+oven:
+  slots: 6
+  temp_range: [150, 500]
+  ramp: {up: 20, down: 10}
+burners:
+  - {name: large1, size: large}
+  - {name: large2, size: large}
+  - {name: medium1, size: medium}
+  - {name: medium2, size: medium}
+  - {name: small1, size: small}
+  - {name: small2, size: small}
+pools:
+  broiler: 2

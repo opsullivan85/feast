@@ -1,0 +1,7 @@
+hot_hold: 25
+steps:
+  roux:    {duration: [8, 12], class: stove, burner: medium}
+  simmer:  {duration: [12, 18], class: stove, chef: start_end, burner: medium,
+            after: [{step: roux, max_lag: 5}]}
+  reheat:  {duration: [5, 8], class: stove, chef: start_end, burner: small, optional: true,
+            after: [simmer]}

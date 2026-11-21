@@ -1,0 +1,14 @@
+# Served warm: reheats if it was baked long before dinner.
+hot_hold: 40
+steps:
+  crust:     {duration: [15, 20], class: baking}
+  peel_chop: {duration: [15, 20], class: chopping}
+  toss:      {duration: [4, 6], class: gathering, after: [peel_chop]}
+  assemble:  {duration: [8, 12], class: baking, after: [crust, toss]}
+  bake_hot:  {duration: [20, 20], class: baking, chef: start_end,
+              oven: {temp: [400, 430]}, after: [assemble]}
+  bake:      {duration: [40, 50], class: baking, chef: start_end,
+              oven: {temp: [360, 390]}, after: [{step: bake_hot, max_lag: 0}]}
+  cool:      {duration: [15, 30], chef: none, after: [bake]}
+  reheat:    {duration: [10, 15], class: baking, chef: start_end, optional: true,
+              oven: {temp: [300, 375]}, after: [cool]}

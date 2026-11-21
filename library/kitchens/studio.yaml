@@ -1,0 +1,8 @@
+# Toaster-oven studio: one rack (fast, but small and max 450F), 2 burners, no broiler.
+oven:
+  slots: 1
+  temp_range: [150, 450]
+  ramp: {up: 18, down: 8}
+burners:
+  - {name: medium, size: medium}
+  - {name: small, size: small}

@@ -1,0 +1,9 @@
+# Served at room temperature: bake whenever convenient (heat: false = no freshness cost).
+steps:
+  crust:    {duration: [15, 20], class: baking}
+  filling:  {duration: [8, 12], class: mixing}
+  bake_hot: {duration: [15, 15], class: baking, chef: start_end, heat: false,
+             oven: {temp: [400, 425]}, after: [crust, filling]}
+  bake:     {duration: [40, 50], class: baking, chef: start_end, heat: false,
+             oven: {temp: [360, 380]}, after: [{step: bake_hot, max_lag: 0}]}
+  cool:     {duration: [60, 120], chef: none, after: [bake]}

@@ -1,0 +1,41 @@
+[project]
+name = "feast"
+version = "0.1.0"
+description = "Declarative multi-resource kitchen scheduler (CP-SAT) for big meals"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "ortools>=9.10",
+    "pydantic>=2.6",
+    "pyyaml>=6.0",
+    "matplotlib>=3.8",
+    "typer>=0.12",
+]
+
+[project.scripts]
+feast = "feast.cli:app"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.5", "mypy>=1.10", "types-pyyaml"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/feast"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+plugins = ["pydantic.mypy"]

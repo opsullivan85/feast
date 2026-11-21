@@ -7,7 +7,8 @@ everything is ready at serving time.
 
     uv sync
     uv run feast solve examples/friendsgiving.yaml --out out          # color
-    uv run feast solve examples/friendsgiving.yaml --out out --bw     # printer friendly
+    uv run feast solve examples/friendsgiving.yaml --out out --bw     # printer friendly (hatched)
+    uv run feast solve examples/friendsgiving.yaml --chef-planning after   # fast mode
     uv run pytest && uv run ruff check . && uv run mypy src
 
 Outputs in `out/`: `schedule.json`, `checklist.txt` (per-chef to-do list), `schedule.pdf`
@@ -20,6 +21,8 @@ oven rack / on each burner / under the broiler; US Letter landscape) and `schedu
 serve_at: "19:00"
 earliest_start: "14:00"
 tick_minutes: 5              # solver time resolution
+chef_planning: joint         # joint (default): plan who-does-what together with timing;
+                             # after: timing first, then assign chefs (fast, less coherent)
 
 kitchen:
   chefs:    [{name: A, preferences: {chopping: 2}}, {name: B}]   # preference per step `class`
@@ -54,7 +57,8 @@ dishes:
 ```
 spec/     pydantic models + YAML loader + cross-reference validation   (the declarative input)
 solver/   pass 1: timing, oven dial, burners, capacities, objectives   (CP-SAT)
-          pass 2: which chef does what, by preference                  (never affects feasibility)
+                    + (joint mode) which chef does what, with context-switch costs
+          pass 2: ("after" mode only) which chef does what             (never affects feasibility)
           pass 3: which oven rack / burner / pool unit each step uses  (display layout)
 schedule  plain result dataclasses, JSON-serialisable
 render/   gantt, chef lanes, checklist - consume a Schedule, know nothing about the solver
@@ -65,6 +69,14 @@ Oven model: one dial value per tick, ramp-limited from ambient (so preheating em
 constraints). A step running in the oven needs the dial inside its window for its whole
 duration. Soft costs (see `weights`): total dial movement, direction reversals, optional steps,
 time between last heating and serving, overall span.
+
+Chefs: each chef block (a whole `active` step, or the start / end of a `start_end` step) is
+assigned to a chef. Every chef follows a single route through their blocks; each hop costs
+`chef_switch_class` if the task type (`class`) changes and `chef_switch_dish` if the dish changes
+(plus `chef_preference` rewards and a tiny `chef_balance` term). In `joint` mode the solver can
+also *move* tasks to make a chef's day coherent; on the Friendsgiving example this cut task-type
+switches from 13 to ~4 and dish switches from 21 to ~9 versus assigning chefs after the fact.
+Joint mode keeps searching until `--time-limit`; ~10-30 s is plenty for a meal this size.
 
 Known simplifications: the dial value applies to a whole tick; no door-open temperature drop;
 chefs are interchangeable except for preferences; cleaning is not modeled.

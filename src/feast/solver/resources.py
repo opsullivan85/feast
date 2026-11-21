@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from ortools.sat.python import cp_model
+
 from feast.solver.context import Ctx, StepVars
 from feast.spec.schema import Attention
 
@@ -54,13 +56,17 @@ def _oven_slots(ctx: Ctx) -> None:
     users = [sv for sv in ctx.steps.values() if sv.spec.oven]
     if oven and users:
         ctx.model.AddCumulative(
-            [sv.interval for sv in users], [sv.spec.oven.slots for sv in users], oven.slots
+            [sv.interval for sv in users],
+            [sv.spec.oven.slots for sv in users if sv.spec.oven],
+            oven.slots,
         )
 
 
 def _burners(ctx: Ctx) -> None:
     m = ctx.model
-    per_burner: dict[str, list] = {b.name: [] for b in ctx.problem.kitchen.burners}
+    per_burner: dict[str, list[cp_model.IntervalVar]] = {
+        b.name: [] for b in ctx.problem.kitchen.burners
+    }
     for sv in ctx.steps.values():
         need = sv.spec.burner
         if need is None:

@@ -40,3 +40,12 @@ select = ["E", "F", "I", "UP", "B"]
 python_version = "3.11"
 strict = true
 plugins = ["pydantic.mypy"]
+
+# OR-Tools' type stubs only declare the snake_case API; we use the (still supported) CamelCase one.
+[[tool.mypy.overrides]]
+module = "feast.solver.*"
+disable_error_code = ["attr-defined"]
+
+[[tool.mypy.overrides]]
+module = ["ortools.*", "matplotlib.*"]
+ignore_missing_imports = true

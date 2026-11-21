@@ -5,7 +5,6 @@ from __future__ import annotations
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.axes import Axes  # noqa: E402
 
 from feast.schedule import Schedule  # noqa: E402
@@ -55,7 +54,3 @@ def _hm(minutes: int) -> str:
 
 def serve_line(ax: Axes, schedule: Schedule, pal: Palette) -> None:
     ax.axvline(schedule.serve_at, color=pal.accent, ls="--", lw=1.2)
-
-
-def new_page() -> tuple[plt.Figure, tuple[float, float]]:
-    return plt.figure(figsize=LETTER_LANDSCAPE), LETTER_LANDSCAPE

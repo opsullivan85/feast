@@ -6,6 +6,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.axes import Axes  # noqa: E402
 from matplotlib.figure import Figure  # noqa: E402
 
 from feast.render.common import (  # noqa: E402
@@ -57,7 +58,7 @@ def plot_gantt(schedule: Schedule, *, bw: bool = False) -> Figure:
     return fig
 
 
-def _oven_panel(ax, schedule: Schedule) -> None:
+def _oven_panel(ax: Axes, schedule: Schedule) -> None:
     pts = schedule.oven_trajectory
     ax.plot(*zip(*pts, strict=True), color="black", lw=2)
     ax.set_ylabel("Oven dial (°F)")

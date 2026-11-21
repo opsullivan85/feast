@@ -7,6 +7,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.figure import Figure  # noqa: E402
+from matplotlib.patches import Rectangle  # noqa: E402
 
 from feast.render.common import (  # noqa: E402
     LETTER_LANDSCAPE,
@@ -45,7 +46,7 @@ def plot_chefs(schedule: Schedule, *, bw: bool = False) -> Figure:
     ax.set_yticklabels(list(reversed(chefs)), fontsize=11)
     ax.set_ylim(-0.6, len(chefs) - 0.3)
     ax.set_title("Chef workload (bars = time a chef is actually tied up; gaps = free)")
-    handles = [plt.Rectangle((0, 0), 1, 1, fc=pal[d], ec=pal.edge) for d in dishes]
+    handles = [Rectangle((0, 0), 1, 1, fc=pal[d], ec=pal.edge) for d in dishes]
     ax.legend(handles, dishes, loc="upper center", ncol=6, fontsize=8, bbox_to_anchor=(0.5, -0.12))
     style_time_axis(ax, schedule)
     serve_line(ax, schedule, pal)

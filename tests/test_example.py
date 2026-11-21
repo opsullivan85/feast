@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from feast.render import checklist, plot_chefs, plot_gantt
+from feast.render import checklist, plot_chefs, plot_gantt, plot_resources
 from feast.solver import solve
 from feast.spec import load_problem
 from feast.verify import assert_valid
@@ -30,7 +30,9 @@ def test_friendsgiving_everything_done_by_serve_time(solved):
 def test_renderers_smoke(solved):
     _, schedule = solved
     for bw in (False, True):
-        assert plot_gantt(schedule, bw=bw) and plot_chefs(schedule, bw=bw)
+        assert plot_gantt(schedule, bw=bw)
+        assert plot_chefs(schedule, bw=bw)
+        assert plot_resources(schedule, bw=bw)
     text = checklist(schedule)
     assert "OVEN" in text and "OWEN" in text and "FRIEND" in text
 

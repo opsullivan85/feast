@@ -62,10 +62,10 @@ def draw_oven_dial(ax: Axes, schedule: Schedule) -> None:
     ax.set_ylabel("Oven dial (°F)")
     ax.set_title("Oven temperature")
     # Label each plateau (2+ consecutive equal readings) once, where it begins.
-    labeled = None
+    labeled: int | None = None
     for k in range(len(pts) - 1):
         (x0, y0), (_, y1) = pts[k], pts[k + 1]
-        if y0 == y1 and y0 != labeled:
+        if y0 == y1 and (labeled is None or abs(y0 - labeled) >= 20):  # skip near-duplicates
             ax.annotate(f"{y0}°", (x0, y0), textcoords="offset points", xytext=(4, 4), fontsize=8)
             labeled = y0
     ax.grid(alpha=0.3)

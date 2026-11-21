@@ -8,7 +8,7 @@ from typing import Annotated
 import typer
 from matplotlib.backends.backend_pdf import PdfPages
 
-from feast.render import checklist, plot_chefs, plot_gantt
+from feast.render import checklist, plot_chefs, plot_gantt, plot_resources
 from feast.schedule import fmt_clock
 from feast.solver import Infeasible, solve
 from feast.spec import ProblemError, load_problem
@@ -29,7 +29,7 @@ def solve_cmd(
     time_limit: Annotated[float, typer.Option(help="solver time limit (s)")] = 30.0,
     seed: Annotated[int, typer.Option(help="solver random seed")] = 0,
 ) -> None:
-    """Solve a problem file and write schedule.json, schedule.pdf/png and checklist.txt."""
+    """Solve a problem file; write schedule.json, checklist.txt and a 3-page schedule.pdf + PNGs."""
     try:
         problem = load_problem(problem_file)
     except ProblemError as e:
@@ -45,12 +45,17 @@ def solve_cmd(
     suffix = "_bw" if bw else ""
     (out / "schedule.json").write_text(schedule.to_json())
     (out / "checklist.txt").write_text(checklist(schedule))
-    figs = [plot_gantt(schedule, bw=bw), plot_chefs(schedule, bw=bw)]
+    figs = [
+        plot_gantt(schedule, bw=bw),
+        plot_chefs(schedule, bw=bw),
+        plot_resources(schedule, bw=bw),
+    ]
     with PdfPages(out / f"schedule{suffix}.pdf") as pdf:
         for fig in figs:
             pdf.savefig(fig)
-    figs[0].savefig(out / f"schedule{suffix}.png", dpi=200)
+    for name, fig in zip(("schedule", "chefs", "resources"), figs, strict=True):
+        fig.savefig(out / f"{name}{suffix}.png", dpi=200)
 
     typer.echo(f"{schedule.status}: all dishes ready for {fmt_clock(schedule.serve_at)}")
     typer.echo("cost breakdown: " + ", ".join(f"{k}={v:g}" for k, v in schedule.objective.items()))
-    typer.echo(f"wrote {out}/ (schedule.json, checklist.txt, schedule{suffix}.pdf/png)")
+    typer.echo(f"wrote {out}/ (schedule.json, checklist.txt, schedule{suffix}.pdf, per-page PNGs)")

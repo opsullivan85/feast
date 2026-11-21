@@ -11,7 +11,8 @@ everything is ready at serving time.
     uv run pytest && uv run ruff check . && uv run mypy src
 
 Outputs in `out/`: `schedule.json`, `checklist.txt` (per-chef to-do list), `schedule.pdf`
-(page 1: oven dial + Gantt, page 2: chef lanes; US Letter landscape) and `schedule.png`.
+(page 1: oven dial + Gantt, page 2: chef lanes, page 3: resource timeline - what is in each
+oven rack / on each burner / under the broiler; US Letter landscape) and `schedule.png`.
 
 ## Problem file
 
@@ -54,6 +55,7 @@ dishes:
 spec/     pydantic models + YAML loader + cross-reference validation   (the declarative input)
 solver/   pass 1: timing, oven dial, burners, capacities, objectives   (CP-SAT)
           pass 2: which chef does what, by preference                  (never affects feasibility)
+          pass 3: which oven rack / burner / pool unit each step uses  (display layout)
 schedule  plain result dataclasses, JSON-serialisable
 render/   gantt, chef lanes, checklist - consume a Schedule, know nothing about the solver
 verify    independent constraint re-check (shares no code with the solver; used in tests)

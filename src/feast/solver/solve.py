@@ -5,6 +5,7 @@ from __future__ import annotations
 from ortools.sat.python import cp_model
 
 from feast.schedule import Placement, Schedule
+from feast.solver.assign import assign_chefs
 from feast.solver.context import Ctx, build_step_vars
 from feast.solver.grid import Grid
 from feast.solver.objective import add_objective_terms
@@ -19,8 +20,14 @@ class Infeasible(RuntimeError):
 
 
 def solve(
-    problem: Problem, *, time_limit: float = 30.0, workers: int = 8, seed: int = 0
+    problem: Problem,
+    *,
+    time_limit: float = 30.0,
+    workers: int = 8,
+    seed: int = 0,
+    assign: bool = True,
 ) -> Schedule:
+    """Pass 1 (timing, oven, burners) then pass 2 (which chef does what)."""
     grid = Grid.of(problem)
     model = cp_model.CpModel()
     ctx = Ctx(problem, grid, model, build_step_vars(problem, grid, model))
@@ -40,7 +47,8 @@ def solve(
             f"no feasible schedule ({solver.StatusName(status)}). Try an earlier earliest_start, "
             "wider temperature/duration ranges, more chefs, or fewer required steps."
         )
-    return _extract(ctx, solver, "OPTIMAL" if status == cp_model.OPTIMAL else "FEASIBLE")
+    schedule = _extract(ctx, solver, "OPTIMAL" if status == cp_model.OPTIMAL else "FEASIBLE")
+    return assign_chefs(problem, schedule) if assign else schedule
 
 
 def _extract(ctx: Ctx, solver: cp_model.CpSolver, status: str) -> Schedule:

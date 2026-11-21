@@ -1,6 +1,68 @@
 # feast
 
-Declarative kitchen scheduler. Describe a kitchen (oven, burners, chefs, ...) and dishes
-(DAGs of steps with ranges) in YAML; `feast` solves for a schedule with OR-Tools CP-SAT.
+Declarative kitchen scheduler. Describe a **kitchen** (chefs, oven, burners, other limited
+equipment) and **dishes** (DAGs of steps with duration/temperature *ranges*) in YAML; `feast`
+finds a schedule with [OR-Tools CP-SAT](https://developers.google.com/optimization) so that
+everything is ready at serving time.
 
-    uv run feast solve examples/friendsgiving.yaml
+    uv sync
+    uv run feast solve examples/friendsgiving.yaml --out out          # color
+    uv run feast solve examples/friendsgiving.yaml --out out --bw     # printer friendly
+    uv run pytest && uv run ruff check . && uv run mypy src
+
+Outputs in `out/`: `schedule.json`, `checklist.txt` (per-chef to-do list), `schedule.pdf`
+(page 1: oven dial + Gantt, page 2: chef lanes; US Letter landscape) and `schedule.png`.
+
+## Problem file
+
+```yaml
+serve_at: "19:00"
+earliest_start: "14:00"
+tick_minutes: 5              # solver time resolution
+
+kitchen:
+  chefs:    [{name: A, preferences: {chopping: 2}}, {name: B}]   # preference per step `class`
+  oven:     {slots: 3, ramp: {up: 10, down: 4}}                  # deg F / min
+  burners:  [{name: big, size: large}, {name: s1, size: small}]
+  pools:    {broiler: 1}                                         # any other limited equipment
+
+dishes:
+  veggies:
+    hot_hold: 30             # must have been heated within 30 min of serving
+    steps:
+      chop:   {duration: [8, 12], class: chopping}               # chef: active (default)
+      roast:  {duration: [55, 65], chef: start_end,              # chef only at start & end
+               oven: {temp: [350, 400]}, after: [chop]}
+      reheat: {duration: [10, 15], chef: start_end, optional: true,
+               oven: {temp: [300, 375]}, after: [roast]}
+```
+
+| step field | meaning |
+|---|---|
+| `duration` | minutes: `n` or `[lo, hi]` |
+| `chef` | `active` (default), `start_end`, or `none` |
+| `oven` | `{slots: 1, temp: n or [lo, hi]}`; steps sharing the oven share one dial |
+| `burner` | minimum size (`small`/`medium`/`large`); solver picks the burner |
+| `uses` | `{pool: n}` from `kitchen.pools` |
+| `after` | predecessors: `name` or `{step, min_lag, max_lag}` (`max_lag: 0` = back to back) |
+| `optional` | only scheduled if needed (e.g. to satisfy `hot_hold`) |
+| `class` | kind of work; chef preferences are keyed on it |
+
+## Design
+
+```
+spec/     pydantic models + YAML loader + cross-reference validation   (the declarative input)
+solver/   pass 1: timing, oven dial, burners, capacities, objectives   (CP-SAT)
+          pass 2: which chef does what, by preference                  (never affects feasibility)
+schedule  plain result dataclasses, JSON-serialisable
+render/   gantt, chef lanes, checklist - consume a Schedule, know nothing about the solver
+verify    independent constraint re-check (shares no code with the solver; used in tests)
+```
+
+Oven model: one dial value per tick, ramp-limited from ambient (so preheating emerges from the
+constraints). A step running in the oven needs the dial inside its window for its whole
+duration. Soft costs (see `weights`): total dial movement, direction reversals, optional steps,
+time between last heating and serving, overall span.
+
+Known simplifications: the dial value applies to a whole tick; no door-open temperature drop;
+chefs are interchangeable except for preferences; cleaning is not modeled.

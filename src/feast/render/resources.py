@@ -11,7 +11,6 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.axes import Axes  # noqa: E402
 from matplotlib.figure import Figure  # noqa: E402
-from matplotlib.patches import Rectangle  # noqa: E402
 
 from feast.render.common import (  # noqa: E402
     LETTER_LANDSCAPE,
@@ -67,7 +66,7 @@ def plot_resources(schedule: Schedule, *, bw: bool = False) -> Figure:
     ax.set_yticklabels([_lane_label(g, ln) for (g, ln) in ypos], fontsize=8)
     ax.set_ylim(-0.6, y - GROUP_GAP - 0.4)
     ax.set_title("Resource timeline: what is in each oven rack, on each burner, under the broiler")
-    handles = [Rectangle((0, 0), 1, 1, fc=pal[d], ec=pal.edge) for d in dishes]
+    handles = [pal.swatch(d) for d in dishes]
     ax.legend(handles, dishes, loc="upper center", ncol=6, fontsize=8, bbox_to_anchor=(0.5, -0.1))
     style_time_axis(ax, schedule)
     serve_line(ax, schedule, pal)
@@ -86,7 +85,7 @@ def _lane_label(group: str, lane: str) -> str:
 def _bar(
     ax: Axes, p: Placement, y: float, group: str, pal: Palette, s: Schedule, span: int
 ) -> None:
-    ax.barh(y, p.duration, left=p.start, color=pal[p.dish], edgecolor=pal.edge, height=0.85)
+    ax.barh(y, p.duration, left=p.start, height=0.85, **pal.style(p.dish))
     temp = ""
     if group == "Oven":
         dial = s.dial_during(p.start, p.end)
@@ -115,7 +114,16 @@ def _bar(
                 va="center",
                 fontsize=fs,
                 linespacing=0.95,
+                bbox=pal.label_box,
             )
             return
     # too narrow even for small text: label beside the bar
-    ax.text(p.start - 1.5, y, f"{dish}: {step}{t}", ha="right", va="center", fontsize=FONT - 1)
+    ax.text(
+        p.start - 1.5,
+        y,
+        f"{dish}: {step}{t}",
+        ha="right",
+        va="center",
+        fontsize=FONT - 1,
+        bbox=pal.label_box,
+    )

@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 import matplotlib
 
 matplotlib.use("Agg")
 from matplotlib.axes import Axes  # noqa: E402
+from matplotlib.patches import Rectangle  # noqa: E402
 
 from feast.schedule import Schedule  # noqa: E402
 
@@ -13,21 +16,43 @@ LETTER_LANDSCAPE = (11.0, 8.5)
 MARGIN_PAD = 2.5  # tight_layout pad: ~0.35in so printers do not clip
 
 _COLORS = ["#e8a33d", "#6aa84f", "#f1c232", "#b48a5a", "#c0504d", "#6fa8dc", "#b4a7d6", "#76a5af"]
-_GRAYS = ["#ffffff", "#d9d9d9", "#bfbfbf"]
+# For printing: every dish gets its own hatch *and* a fill level, so dishes stay distinguishable
+# on a mono laser printer or a photocopy (gray alone only gives ~3 separable levels).
+_HATCHES = ["", "////", "\\\\\\\\", "xxxx", "....", "----", "||||", "++++"]
+_FILLS = ["#ffffff", "#d9d9d9"]
+
+matplotlib.rcParams["hatch.linewidth"] = 0.7
 
 
 class Palette:
-    """Stable color (or gray, for printing) per dish."""
+    """Visual identity per dish: color on screen, fill + hatch pattern in black & white."""
 
     def __init__(self, dishes: list[str], *, bw: bool = False) -> None:
         self.bw = bw
-        pool = _GRAYS if bw else _COLORS
-        self._map = {d: pool[i % len(pool)] for i, d in enumerate(dishes)}
-        self.edge = "black"
+        self._index = {d: i for i, d in enumerate(dishes)}
         self.accent = "black" if bw else "red"
 
-    def __getitem__(self, dish: str) -> str:
-        return self._map[dish]
+    def style(self, dish: str) -> dict[str, Any]:
+        """Keyword arguments for bars/patches of this dish."""
+        i = self._index[dish]
+        if self.bw:
+            # alternate fill so neighbouring hatch patterns also differ in darkness
+            return {
+                "facecolor": _FILLS[i % len(_FILLS)],
+                "edgecolor": "black",
+                "hatch": _HATCHES[i % len(_HATCHES)],
+            }
+        return {"facecolor": _COLORS[i % len(_COLORS)], "edgecolor": "black"}
+
+    @property
+    def label_box(self) -> dict[str, Any] | None:
+        """Backing box that keeps text readable over hatching (printing only)."""
+        if not self.bw:
+            return None
+        return {"boxstyle": "square,pad=0.12", "fc": "white", "ec": "none", "alpha": 0.92}
+
+    def swatch(self, dish: str) -> Rectangle:
+        return Rectangle((0, 0), 1, 1, **self.style(dish))
 
 
 def dishes_in_order(schedule: Schedule) -> list[str]:

@@ -38,13 +38,19 @@ def plot_gantt(schedule: Schedule, *, bw: bool = False) -> Figure:
 
     rows = [p for d in dishes for p in schedule.by_dish(d)]
     for i, p in enumerate(reversed(rows)):
-        ax_g.barh(
-            i, p.end - p.start, left=p.start, color=pal[p.dish], edgecolor=pal.edge, height=0.9
-        )
-        who = "/".join(dict.fromkeys(p.block_chefs)) or "-"
+        ax_g.barh(i, p.end - p.start, left=p.start, height=0.9, **pal.style(p.dish))
+        who = "/".join(dict.fromkeys(p.block_chefs)) or "no chef"
         label = f"{who} · {p.duration}m"
         if p.duration >= 25:
-            ax_g.text((p.start + p.end) / 2, i, label, ha="center", va="center", fontsize=7)
+            ax_g.text(
+                (p.start + p.end) / 2,
+                i,
+                label,
+                ha="center",
+                va="center",
+                fontsize=7,
+                bbox=pal.label_box,
+            )
         else:  # too narrow for text: put it just left of the bar
             ax_g.text(p.start - 1.5, i, label, ha="right", va="center", fontsize=7)
     ax_g.set_yticks(range(len(rows)))

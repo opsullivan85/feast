@@ -59,3 +59,13 @@ def test_verifier_catches_tampering(solved):
         problem, replace(schedule, placements=bad)
     )
     assert any("ham: heat" in e for e in errs)
+
+
+def test_bw_palette_gives_every_dish_a_distinct_look():
+    from feast.render.common import Palette
+
+    dishes = [f"d{i}" for i in range(8)]
+    pal = Palette(dishes, bw=True)
+    looks = {(pal.style(d)["facecolor"], pal.style(d)["hatch"]) for d in dishes}
+    assert len(looks) == len(dishes)
+    assert Palette(dishes).label_box is None and Palette(dishes, bw=True).label_box

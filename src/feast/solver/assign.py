@@ -75,16 +75,14 @@ def assign_chefs(problem: Problem, schedule: Schedule, *, time_limit: float = 10
     if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):  # pragma: no cover - cannot happen
         raise RuntimeError("chef assignment failed despite a valid pass-1 schedule")
 
-    # Report the chef who spends the most time on the step (the head chef, on ties).
-    minutes: dict[int, dict[str, int]] = {}
-    for j, (i, _, s, e) in enumerate(jobs):
-        name = next(chefs[c].name for c in range(n) if solver.Value(y[j, c]))
-        minutes.setdefault(i, {}).setdefault(name, 0)
-        minutes[i][name] += e - s
+    by_step: dict[int, dict[int, str]] = {}
+    for j, (i, k, _, _) in enumerate(jobs):
+        by_step.setdefault(i, {})[k] = next(
+            chefs[c].name for c in range(n) if solver.Value(y[j, c])
+        )
     placements: list[Placement] = []
     for i, p in enumerate(schedule.placements):
-        owner = max(minutes[i], key=lambda c: minutes[i][c]) if i in minutes else None
-        placements.append(
-            replace(p, chef=owner, helpers=tuple(sorted(set(minutes.get(i, {})) - {owner})))
-        )
+        names = tuple(by_step[i][k] for k in sorted(by_step[i])) if i in by_step else ()
+        # "Main" chef = whoever starts the step (they also finish it, unless the solver swapped).
+        placements.append(replace(p, chef=names[0] if names else None, block_chefs=names))
     return replace(schedule, placements=placements)

@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+import json
+from dataclasses import asdict, dataclass, field
 
 from feast.spec.schema import Attention
 
@@ -23,7 +24,8 @@ class Placement:
     attention: Attention
     heat: bool
     chef: str | None = None  # main chef
-    helpers: tuple[str, ...] = ()  # anyone else who covers part of a start_end step
+    # Who covers each attended block, aligned with chef_blocks() (a start_end step has two).
+    block_chefs: tuple[str, ...] = ()
     burner: str | None = None
     oven_slots: int = 0
     oven_temp_range: tuple[int, int] | None = None  # what the step tolerates
@@ -31,6 +33,12 @@ class Placement:
     @property
     def duration(self) -> int:
         return self.end - self.start
+
+    def staffed_blocks(self, tick: int) -> list[tuple[int, int, str]]:
+        """(start, end, chef) for each block a chef is tied up."""
+        return [
+            (s, e, c) for (s, e), c in zip(self.chef_blocks(tick), self.block_chefs, strict=True)
+        ]
 
     @property
     def label(self) -> str:
@@ -64,4 +72,7 @@ class Schedule:
         return sorted((p for p in self.placements if p.dish == dish), key=lambda p: p.start)
 
     def chefs(self) -> list[str]:
-        return sorted({p.chef for p in self.placements if p.chef})
+        return sorted({c for p in self.placements for c in p.block_chefs})
+
+    def to_json(self) -> str:
+        return json.dumps(asdict(self), indent=2, default=str)

@@ -56,3 +56,106 @@ def test_start_end_steps_leave_chef_free_in_the_middle():
     )
     s = solve(p)
     assert all(x.chef == "A" for x in s.placements if x.attention != "none")
+
+
+def _fixed_schedule(problem, placements):
+    from feast.schedule import Schedule
+
+    return Schedule(
+        name="t",
+        earliest_start=problem.earliest_start,
+        serve_at=problem.serve_at,
+        tick=5,
+        placements=placements,
+    )
+
+
+def _placement(dish, step, cls, start, end):
+    from feast.schedule import Placement
+    from feast.spec.schema import Attention
+
+    return Placement(
+        dish=dish,
+        step=step,
+        step_class=cls,
+        start=start,
+        end=end,
+        attention=Attention.active,
+        heat=False,
+    )
+
+
+def test_switching_penalty_groups_each_chef_on_one_task_type():
+    from feast.solver.assign import assign_chefs
+
+    steps = {
+        k: {"duration": 20, "class": c}
+        for k, c in [
+            ("chop_a", "chopping"),
+            ("stir_a", "stove"),
+            ("chop_b", "chopping"),
+            ("stir_b", "stove"),
+        ]
+    }
+    p = make({}, {}, steps)
+    t0 = 17 * 60
+    fixed = _fixed_schedule(
+        p,
+        [  # two things at once, twice: any 2-chef split is valid
+            _placement("d", "chop_a", "chopping", t0, t0 + 20),
+            _placement("d", "stir_a", "stove", t0, t0 + 20),
+            _placement("d", "chop_b", "chopping", t0 + 20, t0 + 40),
+            _placement("d", "stir_b", "stove", t0 + 20, t0 + 40),
+        ],
+    )
+    out = assign_chefs(p, fixed)
+    sw = out.chef_switches()
+    assert sum(v["class"] for v in sw.values()) == 0  # one chef chops, the other stirs
+
+
+def test_switching_weights_can_be_zeroed():
+    from feast.solver.assign import assign_chefs
+
+    steps = {"a": {"duration": 20, "class": "x"}, "b": {"duration": 20, "class": "y"}}
+    p = make({}, {}, steps)
+    p = p.model_copy(
+        update={
+            "weights": p.weights.model_copy(update={"chef_switch_class": 0, "chef_switch_dish": 0})
+        }
+    )
+    t0 = 17 * 60
+    out = assign_chefs(
+        p,
+        _fixed_schedule(
+            p, [_placement("d", "a", "x", t0, t0 + 20), _placement("d", "b", "y", t0 + 20, t0 + 40)]
+        ),
+    )
+    assert {x.chef for x in out.placements} <= {"A", "B"}
+
+
+def test_dish_switching_is_penalised_too():
+    from feast.solver.assign import assign_chefs
+
+    steps_a = {"s1": {"duration": 20}, "s2": {"duration": 20}}
+    p = parse_problem(
+        {
+            "serve_at": "19:00",
+            "earliest_start": "17:00",
+            "kitchen": {"chefs": [{"name": "A"}, {"name": "B"}]},
+            "dishes": {"x": {"steps": steps_a}, "y": {"steps": steps_a}},
+        }
+    )
+    t0 = 17 * 60
+    out = assign_chefs(
+        p,
+        _fixed_schedule(
+            p,
+            [
+                _placement("x", "s1", "general", t0, t0 + 20),
+                _placement("y", "s1", "general", t0, t0 + 20),
+                _placement("x", "s2", "general", t0 + 20, t0 + 40),
+                _placement("y", "s2", "general", t0 + 20, t0 + 40),
+            ],
+        ),
+    )
+    assert sum(v["dish"] for v in out.chef_switches().values()) == 0  # each chef stays on a dish

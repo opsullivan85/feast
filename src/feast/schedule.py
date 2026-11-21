@@ -77,6 +77,29 @@ class Schedule:
         temps = [t for m, t in self.oven_trajectory if start <= m < end]
         return (min(temps), max(temps)) if temps else None
 
+    def chef_sequence(self, chef: str) -> list[tuple[int, int, Placement]]:
+        """(start, end, placement) for every block a chef covers, in time order."""
+        blocks = [
+            (s, e, p)
+            for p in self.placements
+            for s, e, c in p.staffed_blocks(self.tick)
+            if c == chef
+        ]
+        return sorted(blocks, key=lambda b: (b[0], b[1]))
+
+    def chef_switches(self) -> dict[str, dict[str, int]]:
+        """Per chef: changes of task type (class) and of dish between consecutive blocks."""
+        out: dict[str, dict[str, int]] = {}
+        for chef in self.chefs():
+            seq = [p for _, _, p in self.chef_sequence(chef)]
+            out[chef] = {
+                "class": sum(
+                    a.step_class != b.step_class for a, b in zip(seq, seq[1:], strict=False)
+                ),
+                "dish": sum(a.dish != b.dish for a, b in zip(seq, seq[1:], strict=False)),
+            }
+        return out
+
     def by_dish(self, dish: str) -> list[Placement]:
         return sorted((p for p in self.placements if p.dish == dish), key=lambda p: p.start)
 

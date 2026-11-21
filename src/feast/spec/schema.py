@@ -161,6 +161,10 @@ class Weights(_Model):
     span: float = 1  # per tick between first start and serving
     freshness: float = 1  # per tick between a dish's last heating and serving
     duration_deviation: float = 1  # per tick a step strays from its range midpoint
+    # Chef assignment (pass 2), in "preference points": a chef preference of weight w earns
+    # w points per minute spent on a step of that class.
+    chef_switch_class: float = 15  # per change of task type (chopping -> frying) for a chef
+    chef_switch_dish: float = 10  # per change of dish for a chef
 
 
 class Problem(_Model):

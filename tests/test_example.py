@@ -34,7 +34,8 @@ def test_renderers_smoke(solved):
         assert plot_chefs(schedule, bw=bw)
         assert plot_resources(schedule, bw=bw)
     text = checklist(schedule)
-    assert "OVEN" in text and "OWEN" in text and "FRIEND" in text
+    assert "OVEN" in text
+    assert all(chef.upper() in text for chef in schedule.chefs())  # names come from the YAML
 
 
 def test_json_roundtrip_is_valid_json(solved):

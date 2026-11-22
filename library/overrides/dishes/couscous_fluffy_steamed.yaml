@@ -1,0 +1,58 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.onceuponachef.com/recipes/couscous.html
+  retrieved_at: '2026-11-22T20:47:39+00:00'
+  site: Once Upon a Chef
+  original_title: Perfect Fluffy Couscous
+  source_sha256: 0a37fb6d0a20ed7e3cd1b36c1bd694f2d59bda39bea352e4c9e2f9143d7661df
+  generated_sha256: 7ac656b70ef8ebd73cf24f8d1983dfc498a0f24de6cc39254739ae2ac08d608c
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: staple
+  role: [carb]
+  cuisine: [moroccan]
+  kind: grain
+  main: [couscous]
+  diet: [vegan]
+  vibes: [light, quick, warm]
+# --- end tags -----------------------------------------------------------------------
+hot_hold: 20
+steps:
+  $replace: true
+  boil_liquid:
+    duration:
+    - 5
+    - 8
+    class: stove
+    burner: medium
+    chef: start_end
+    text: Bring the water or broth with oil and salt to a boil
+  steam:
+    duration:
+    - 5
+    - 5
+    chef: none
+    after:
+    - boil_liquid
+    text: Stir in the couscous, cover and steam off the heat
+  fluff:
+    duration:
+    - 5
+    - 5
+    class: mixing
+    after:
+    - steam
+    text: Fluff with a fork
+  reheat:
+    duration:
+    - 5
+    - 10
+    class: stove
+    chef: start_end
+    burner: small
+    optional: true
+    after:
+    - fluff
+    text: Warm gently with a splash of water

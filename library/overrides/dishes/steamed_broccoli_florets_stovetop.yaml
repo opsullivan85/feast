@@ -1,0 +1,58 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.onceuponachef.com/recipes/simple-steamed-broccoli.html
+  retrieved_at: '2026-11-22T20:47:42+00:00'
+  site: Once Upon a Chef
+  original_title: How To Steam Broccoli
+  source_sha256: 85bd64fdadf9fb7ab6d2541dc4636e18c6fcab2d287f195586def42e9652d663
+  generated_sha256: a1d938d0e473bf9228750b6fccc712a0b8fe82459c6c4e875a9c28e32ba8ff65
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: staple
+  role: [vegetable]
+  cuisine: [international]
+  kind: vegetables
+  main: [broccoli]
+  diet: [vegan, gluten-free]
+  vibes: [light, fresh, quick]
+# --- end tags -----------------------------------------------------------------------
+hot_hold: 20
+steps:
+  $replace: true
+  prep:
+    duration:
+    - 5
+    - 8
+    class: chopping
+    text: Wash and cut into even pieces
+  steam:
+    duration:
+    - 5
+    - 8
+    class: stove
+    chef: start_end
+    burner: medium
+    after:
+    - prep
+    text: Steam covered until bright and just tender
+  season:
+    duration:
+    - 5
+    - 5
+    class: gathering
+    after:
+    - steam
+    text: Season with salt, butter or lemon
+  reheat:
+    duration:
+    - 5
+    - 10
+    class: stove
+    chef: start_end
+    burner: small
+    optional: true
+    after:
+    - season
+    text: Warm briefly with a splash of water

@@ -276,3 +276,24 @@ def test_imported_desserts_and_salads_get_no_hot_hold():
 
     assert "hot_hold" not in dish("Vanilla Cake", "Dessert")
     assert dish("Dinner Rolls", "Side Dish")["hot_hold"] == 30
+
+
+def test_main_facet_matches_a_word_of_a_hyphenated_ingredient():
+    from feast.catalog import DishInfo, search
+    from feast.spec.schema import Tags
+
+    def dish(name, main):
+        return DishInfo(name=name, tags=Tags(main=main, course="staple"))
+
+    infos = [
+        dish("white_rice_plain", ["rice"]),
+        dish("brown_rice_nutty", ["brown-rice"]),
+        dish("rice_vermicelli_soaked", ["rice-vermicelli"]),
+        dish("baked_potatoes_plain", ["potato"]),
+    ]
+    assert [i.name for i in search(infos, "main:rice")] == [
+        "brown_rice_nutty", "rice_vermicelli_soaked", "white_rice_plain",
+    ]  # fmt: skip
+    assert [i.name for i in search(infos, "main:brown-rice")] == ["brown_rice_nutty"]
+    assert [i.name for i in search(infos, "course:staple -main:rice")] == ["baked_potatoes_plain"]
+    assert search(infos, "main:ric") == []  # whole words only

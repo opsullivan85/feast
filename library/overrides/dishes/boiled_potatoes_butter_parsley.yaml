@@ -1,0 +1,51 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.foodiecrush.com/buttery-parsley-potatoes/
+  retrieved_at: '2026-11-22T20:47:42+00:00'
+  site: foodiecrush
+  author: Heidi Larsen
+  original_title: The Best Buttery Parsley Boiled Potatoes
+  source_sha256: 51cd39020b62734ec9182219cdea96447ca0fca9e54887441289f21aef395650
+  generated_sha256: fcdfec90d8eb77d5740af9e85df1b219a7e92093b415b96abc01bb4d660fe5c3
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: staple
+  role: [carb]
+  cuisine: [american]
+  kind: potato
+  main: [potato, butter, parsley]
+  diet: [vegetarian, gluten-free]
+  vibes: [comforting, savory, warm]
+# --- end tags -----------------------------------------------------------------------
+hot_hold: 30
+steps:
+  $replace: true
+  boil_potatoes:
+    duration:
+    - 15
+    - 25
+    class: stove
+    chef: start_end
+    burner: large
+    text: Boil whole small potatoes in salted water until tender
+  toss:
+    duration:
+    - 5
+    - 5
+    class: mixing
+    after:
+    - boil_potatoes
+    text: Drain and toss with melted butter, parsley and salt
+  reheat:
+    duration:
+    - 5
+    - 10
+    class: stove
+    chef: start_end
+    burner: small
+    optional: true
+    after:
+    - toss
+    text: Warm gently in a pan with a little butter

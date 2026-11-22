@@ -91,7 +91,8 @@ Imports pre-fill a guess. Check it and fix it so the dish can be found later:
 
 Values must come from the vocabulary (`uv run feast tags` lists it; unknown values are
 rejected with the allowed list). `course`: starter main side soup salad bread dessert drink
-sauce breakfast snack. `role`: protein carb vegetable fruit sauce dairy treat. `diet`:
+sauce breakfast snack staple (`staple` = a plain building block like rice, a grain, plain
+pasta, baked potatoes or simply steamed vegetables). `role`: protein carb vegetable fruit sauce dairy treat. `diet`:
 vegetarian vegan pescatarian gluten-free dairy-free nut-free (only if every ingredient
 qualifies). `vibes`: 1 to 4 of light hearty comforting fresh rich savory sweet spicy tangy
 smoky creamy crispy festive fancy quick make-ahead crowd-pleaser kid-friendly warm cold.

@@ -1,0 +1,48 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://takestwoeggs.com/how-to-cook-vermicelli-noodles/
+  retrieved_at: '2026-11-22T20:47:41+00:00'
+  site: Takes Two Eggs
+  author: Megan
+  original_title: How to Cook Vermicelli Noodles
+  source_sha256: e50c6d1ea6da709c67c0e7f73a71da06af035d337da3ee32144079970ab9bd12
+  generated_sha256: dc6ecf2be5788b7ea9f4ada77ebbfc12d1abba693cdfc74ddb5525395e4fdf0d
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: staple
+  role: [carb]
+  cuisine: [vietnamese]
+  kind: noodles
+  main: [rice-vermicelli]
+  diet: [vegan, gluten-free]
+  vibes: [light, quick, fresh]
+# --- end tags -----------------------------------------------------------------------
+hot_hold: null
+steps:
+  $replace: true
+  boil_water:
+    duration:
+    - 5
+    - 8
+    class: stove
+    chef: start_end
+    burner: medium
+    text: Boil water, then take it off the heat
+  soak:
+    duration:
+    - 8
+    - 12
+    chef: none
+    after:
+    - boil_water
+    text: Soak the noodles in the hot water until tender
+  drain:
+    duration:
+    - 5
+    - 5
+    class: stove
+    after:
+    - soak
+    text: Drain and rinse in cold water

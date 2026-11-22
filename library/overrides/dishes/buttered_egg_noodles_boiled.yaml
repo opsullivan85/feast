@@ -1,0 +1,61 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://thecookful.com/buttered-egg-noodles-recipe
+  retrieved_at: '2026-11-22T20:47:40+00:00'
+  site: The Cookful
+  author: Christine Pittman
+  original_title: Buttered Egg Noodles Recipe
+  source_sha256: c47f90e6e07a9f205cc949c3c8d3e2aee61bd5a5c8f30297d35fcb47a9a45929
+  generated_sha256: 62521e128486aa57d177cdc5d9150b61d2e47d514f4574895c3f1011ca5f7006
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: staple
+  role: [carb]
+  cuisine: [american]
+  kind: noodles
+  main: [egg-noodles, butter]
+  diet: [vegetarian]
+  vibes: [comforting, quick, warm]
+# --- end tags -----------------------------------------------------------------------
+hot_hold: 20
+steps:
+  $replace: true
+  boil_water:
+    duration:
+    - 8
+    - 12
+    class: stove
+    chef: start_end
+    burner: large
+    text: Bring a large pot of salted water to a boil
+  cook:
+    duration:
+    - 7
+    - 10
+    class: stove
+    chef: start_end
+    burner: large
+    after:
+    - boil_water
+    text: Cook until done, stirring once or twice
+  drain:
+    duration:
+    - 5
+    - 5
+    class: stove
+    after:
+    - cook
+    text: Drain and toss with butter, salt and parsley
+  reheat:
+    duration:
+    - 5
+    - 10
+    class: stove
+    chef: start_end
+    burner: small
+    optional: true
+    after:
+    - drain
+    text: Toss in a pan with a splash of water

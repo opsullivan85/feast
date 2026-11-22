@@ -1,0 +1,67 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.wellplated.com/how-to-cook-quinoa/
+  retrieved_at: '2026-11-22T20:47:38+00:00'
+  site: Well Plated
+  author: Erin Clarke
+  original_title: How to Cook Quinoa
+  source_sha256: 60469278f52809f4dd44207dce60452c2d4392a325c36aeabeba4dd544c87337
+  generated_sha256: 46cd9740061f4a26bd99ca04e554aef492427bf7eac6d46b4b79125665abad23
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: staple
+  role: [carb, protein]
+  cuisine: [international]
+  kind: grain
+  main: [quinoa]
+  diet: [vegan, gluten-free]
+  vibes: [light, fresh, warm]
+# --- end tags -----------------------------------------------------------------------
+hot_hold: 30
+steps:
+  $replace: true
+  rinse:
+    duration:
+    - 3
+    - 5
+    class: gathering
+    text: Rinse until the water runs mostly clear
+  cook:
+    duration:
+    - 15
+    - 18
+    class: stove
+    chef: start_end
+    burner: medium
+    text: Simmer covered until the water is absorbed and the germ spirals out
+    after:
+    - rinse
+  rest:
+    duration:
+    - 5
+    - 10
+    chef: none
+    after:
+    - cook
+    text: Rest off the heat, covered
+  fluff:
+    duration:
+    - 5
+    - 5
+    class: mixing
+    after:
+    - rest
+    text: Fluff with a fork and serve
+  reheat:
+    duration:
+    - 5
+    - 10
+    class: stove
+    chef: start_end
+    burner: small
+    optional: true
+    after:
+    - fluff
+    text: Warm gently with a splash of water

@@ -1,0 +1,56 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.justonecookbook.com/how-to-make-sushi-rice/
+  retrieved_at: '2026-11-22T20:47:37+00:00'
+  site: Just One Cookbook
+  author: Namiko Hirasawa Chen
+  original_title: Authentic Sushi Rice Recipe
+  source_sha256: 80591035eddd5f542918e1c499c889260e619c42ee02b84bd1e603771ae3d723
+  generated_sha256: 09001108886480544c8b6da2ee70f1dbb67aa88a81aca80f5a3d9acbe34db69e
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: staple
+  role: [carb]
+  cuisine: [japanese]
+  kind: rice-dish
+  main: [sushi-rice]
+  diet: [vegan, gluten-free]
+  vibes: [light, tangy]
+# --- end tags -----------------------------------------------------------------------
+hot_hold: null
+steps:
+  $replace: true
+  rinse:
+    duration:
+    - 5
+    - 8
+    class: gathering
+    text: Wash the short-grain rice until the water runs clear
+  cook:
+    duration:
+    - 12
+    - 15
+    class: stove
+    chef: start_end
+    burner: medium
+    after:
+    - rinse
+    text: Cook covered, then take off the heat
+  rest:
+    duration:
+    - 10
+    - 10
+    chef: none
+    after:
+    - cook
+    text: Steam off the heat, covered
+  season:
+    duration:
+    - 5
+    - 10
+    class: mixing
+    after:
+    - rest
+    text: Fold in the vinegar, sugar and salt and cool

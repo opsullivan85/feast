@@ -1,0 +1,59 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.liveeatlearn.com/how-to-cook-lentils/
+  retrieved_at: '2026-11-22T20:47:40+00:00'
+  site: Live Eat Learn
+  author: Sarah Bond
+  original_title: How To Cook Lentils | Step-By-Step Stovetop Lentils
+  source_sha256: d1e8dad45b623f2b88d7101fff858fce242bd2ff31d6554eee4db2477a33e223
+  generated_sha256: e7ebfa6be570e9809825c246607885fc68bcb05b709121ece9f2a3ac0edc750c
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: staple
+  role: [protein, carb]
+  cuisine: [international]
+  kind: legumes
+  main: [lentils]
+  diet: [vegan, gluten-free]
+  vibes: [hearty, warm]
+# --- end tags -----------------------------------------------------------------------
+hot_hold: 30
+steps:
+  $replace: true
+  rinse:
+    duration:
+    - 3
+    - 5
+    class: gathering
+    text: Pick over and rinse the lentils
+  simmer:
+    duration:
+    - 20
+    - 30
+    class: stove
+    chef: start_end
+    burner: medium
+    after:
+    - rinse
+    text: Simmer in plenty of water until tender but intact
+  drain:
+    duration:
+    - 5
+    - 5
+    class: stove
+    after:
+    - simmer
+    text: Drain and season with salt
+  reheat:
+    duration:
+    - 5
+    - 10
+    class: stove
+    chef: start_end
+    burner: small
+    optional: true
+    after:
+    - drain
+    text: Warm with a splash of water

@@ -1,0 +1,64 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.onceuponachef.com/recipes/garlicky-roasted-broccoli.html
+  retrieved_at: '2026-11-22T20:47:42+00:00'
+  site: Once Upon a Chef
+  original_title: Garlicky Roasted Broccoli
+  source_sha256: 603bab29f620382ee4d0e412c6ace4878c942b9dd397dbf3fe4bb7ad749702f7
+  generated_sha256: 39c4ddce37bb799125fc24f5ed23de7e9a8d3105d65a2ae6fdb7afb0abc0708d
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: staple
+  role: [vegetable]
+  cuisine: [international]
+  kind: vegetables
+  main: [broccoli, garlic]
+  diet: [vegan, gluten-free]
+  vibes: [savory, crispy, fresh]
+# --- end tags -----------------------------------------------------------------------
+hot_hold: 30
+steps:
+  $replace: true
+  prep:
+    duration:
+    - 5
+    - 10
+    class: chopping
+    text: Trim, cut and toss with oil and salt on a sheet
+  roast:
+    duration:
+    - 18
+    - 25
+    class: baking
+    chef: start_end
+    oven:
+      temp:
+      - 400
+      - 450
+    after:
+    - prep
+    text: Roast until browned and tender
+  finish:
+    duration:
+    - 5
+    - 5
+    class: gathering
+    after:
+    - roast
+    text: Toss with lemon juice or parmesan and serve
+  reheat:
+    duration:
+    - 8
+    - 12
+    class: baking
+    chef: start_end
+    optional: true
+    oven:
+      temp:
+      - 300
+      - 375
+    after:
+    - finish
+    text: Warm in the oven

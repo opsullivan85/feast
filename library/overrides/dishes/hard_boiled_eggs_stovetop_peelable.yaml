@@ -1,0 +1,48 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://inspiredtaste.net/9387/how-to-cook-hard-boiled-eggs
+  retrieved_at: '2026-11-22T20:47:43+00:00'
+  site: Inspired Taste - Easy Recipes for Home Cooks
+  author: Joanne Gallagher
+  original_title: Perfect Hard Boiled Eggs
+  source_sha256: 33ebd871277960fcb8cd7e311ce84f11b3575bf33d436ecb2a3823a15cf94d4d
+  generated_sha256: d4ca611a305a492518e49ac1d368c01b9ee9f6bb11909386c144f87e2dbb6a88
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: staple
+  role: [protein]
+  cuisine: [international]
+  kind: egg-dish
+  main: [egg]
+  diet: [vegetarian, gluten-free]
+  vibes: [light, quick, make-ahead]
+# --- end tags -----------------------------------------------------------------------
+hot_hold: null
+steps:
+  $replace: true
+  boil_eggs:
+    duration:
+    - 12
+    - 15
+    class: stove
+    chef: start_end
+    burner: medium
+    text: Bring eggs to a boil in water, cover off the heat and time them
+  ice_bath:
+    duration:
+    - 5
+    - 10
+    chef: none
+    after:
+    - boil_eggs
+    text: Cool in ice water
+  peel:
+    duration:
+    - 5
+    - 10
+    class: gathering
+    after:
+    - ice_bath
+    text: Crack and peel

@@ -11,7 +11,7 @@ provenance:
 # --- end lineage -------------------------------------------------------------------
 # --- tags: edit with `feast tag` ----------------------------------------------------
 tags:
-  course: side
+  course: staple
   role: [carb]
   cuisine: [chinese]
   kind: rice-dish

@@ -1,0 +1,67 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.budgetbytes.com/how-to-cook-rice/
+  retrieved_at: '2026-11-22T20:47:36+00:00'
+  site: Budget Bytes
+  author: Beth Moncel
+  original_title: How to Cook Rice
+  source_sha256: 7879e7c899f95e5d06ef0a63786e89b2882d7a4a9476dd550534ffbfe7aead7a
+  generated_sha256: 735d725811dc987f28ce6355187f82c2765c58f925e87136e0e427ce11e63fca
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: staple
+  role: [carb]
+  cuisine: [international]
+  kind: rice-dish
+  main: [rice]
+  diet: [vegan, gluten-free]
+  vibes: [light, quick, warm]
+# --- end tags -----------------------------------------------------------------------
+hot_hold: 30
+steps:
+  $replace: true
+  rinse:
+    duration:
+    - 3
+    - 5
+    class: gathering
+    text: Rinse until the water runs mostly clear
+  cook:
+    duration:
+    - 16
+    - 20
+    class: stove
+    chef: start_end
+    burner: medium
+    text: Simmer covered until the water is absorbed
+    after:
+    - rinse
+  rest:
+    duration:
+    - 8
+    - 12
+    chef: none
+    after:
+    - cook
+    text: Rest off the heat, covered
+  fluff:
+    duration:
+    - 5
+    - 5
+    class: mixing
+    after:
+    - rest
+    text: Fluff with a fork and serve
+  reheat:
+    duration:
+    - 5
+    - 10
+    class: stove
+    chef: start_end
+    burner: small
+    optional: true
+    after:
+    - fluff
+    text: Warm gently with a splash of water

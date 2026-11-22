@@ -1,0 +1,56 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.onceuponachef.com/recipes/baked-potatoes.html
+  retrieved_at: '2026-11-22T20:47:41+00:00'
+  site: Once Upon a Chef
+  original_title: Baked Potatoes
+  source_sha256: 14a392e8659b31dd52372daf655edcc6e63d869933838d2fcdcd12d12af0c328
+  generated_sha256: 28486b992756392dacec47fba8af8f0449045a2a2a36e7d86af6bdac4cb23292
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: staple
+  role: [carb]
+  cuisine: [american]
+  kind: potato
+  main: [potato]
+  diet: [vegan, gluten-free]
+  vibes: [comforting, hearty, warm]
+# --- end tags -----------------------------------------------------------------------
+hot_hold: 30
+steps:
+  $replace: true
+  prep:
+    duration:
+    - 5
+    - 8
+    class: gathering
+    text: Scrub, dry, prick and rub with oil and salt
+  bake:
+    duration:
+    - 50
+    - 65
+    class: baking
+    chef: start_end
+    oven:
+      temp:
+      - 400
+      - 450
+    after:
+    - prep
+    text: Bake directly on the rack until a knife slides in easily
+  reheat:
+    duration:
+    - 10
+    - 15
+    class: baking
+    chef: start_end
+    optional: true
+    oven:
+      temp:
+      - 300
+      - 375
+    after:
+    - bake
+    text: Warm in the oven

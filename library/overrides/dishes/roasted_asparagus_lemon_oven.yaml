@@ -1,0 +1,65 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.budgetbytes.com/lemon-garlic-roasted-asparagus/
+  retrieved_at: '2026-11-22T20:47:42+00:00'
+  site: Budget Bytes
+  author: Beth Moncel
+  original_title: Lemon Garlic Roasted Asparagus
+  source_sha256: dba827989588c3a188f09c6025ecce838c383d73a20b8f52b54a787785767691
+  generated_sha256: 7848650bd7965325df8c08997f8e34d8e5ab881eceacdb42854c7f6116a658b7
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: staple
+  role: [vegetable]
+  cuisine: [international]
+  kind: vegetables
+  main: [asparagus, lemon]
+  diet: [vegan, gluten-free]
+  vibes: [light, fresh, tangy]
+# --- end tags -----------------------------------------------------------------------
+hot_hold: 30
+steps:
+  $replace: true
+  prep:
+    duration:
+    - 5
+    - 8
+    class: chopping
+    text: Trim, cut and toss with oil and salt on a sheet
+  roast:
+    duration:
+    - 10
+    - 15
+    class: baking
+    chef: start_end
+    oven:
+      temp:
+      - 400
+      - 450
+    after:
+    - prep
+    text: Roast until browned and tender
+  finish:
+    duration:
+    - 5
+    - 5
+    class: gathering
+    after:
+    - roast
+    text: Finish with lemon zest and juice
+  reheat:
+    duration:
+    - 8
+    - 12
+    class: baking
+    chef: start_end
+    optional: true
+    oven:
+      temp:
+      - 300
+      - 375
+    after:
+    - finish
+    text: Warm in the oven

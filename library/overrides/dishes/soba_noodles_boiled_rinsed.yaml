@@ -1,0 +1,50 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.crunchtimekitchen.com/how-to-cook-perfect-soba-noodles/
+  retrieved_at: '2026-11-22T20:47:53+00:00'
+  site: Crunch Time Kitchen
+  author: Nick Evans
+  original_title: How to Cook Perfect Soba Noodles
+  source_sha256: 387cc89c73bd6a79b7b7ec4a87488f9009dd807732ffa3582e94d844e829856f
+  generated_sha256: 91cc9c47c5fff2e01cd478c990f10571529195c1fb109d87ce0ab5bcccb41dad
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: staple
+  role: [carb]
+  cuisine: [japanese]
+  kind: noodles
+  main: [soba-noodles]
+  diet: [vegan]
+  vibes: [light, quick, cold]
+# --- end tags -----------------------------------------------------------------------
+hot_hold: null
+steps:
+  $replace: true
+  boil_water:
+    duration:
+    - 8
+    - 12
+    class: stove
+    chef: start_end
+    burner: large
+    text: Bring a large pot of unsalted water to a boil
+  cook:
+    duration:
+    - 5
+    - 7
+    class: stove
+    chef: start_end
+    burner: large
+    after:
+    - boil_water
+    text: Cook the soba until tender
+  rinse:
+    duration:
+    - 5
+    - 5
+    class: stove
+    after:
+    - cook
+    text: Drain and rinse under cold water, rubbing off the starch

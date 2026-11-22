@@ -1,0 +1,66 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.onceuponachef.com/recipes/cilantro-lime-rice.html
+  retrieved_at: '2026-11-22T20:47:38+00:00'
+  site: Once Upon a Chef
+  original_title: Cilantro Lime Rice
+  source_sha256: c1244e6ed724724d09fa53f30d16c469581d07cc01c76f2962d77c35335c097f
+  generated_sha256: 123d4e0f194a1b9f43e07ad9efbcafa6b787d1a9c78b813346e4a94b1c1c95ab
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: staple
+  role: [carb]
+  cuisine: [mexican]
+  kind: rice-dish
+  main: [rice, lime, cilantro]
+  diet: [vegan, gluten-free]
+  vibes: [fresh, tangy, light]
+# --- end tags -----------------------------------------------------------------------
+hot_hold: 30
+steps:
+  $replace: true
+  rinse:
+    duration:
+    - 3
+    - 5
+    class: gathering
+    text: Rinse until the water runs mostly clear
+  cook:
+    duration:
+    - 16
+    - 20
+    class: stove
+    chef: start_end
+    burner: medium
+    text: Simmer covered until the water is absorbed
+    after:
+    - rinse
+  rest:
+    duration:
+    - 8
+    - 12
+    chef: none
+    after:
+    - cook
+    text: Rest off the heat, covered
+  fluff:
+    duration:
+    - 5
+    - 5
+    class: mixing
+    after:
+    - rest
+    text: Fluff with lime juice, zest and chopped cilantro
+  reheat:
+    duration:
+    - 5
+    - 10
+    class: stove
+    chef: start_end
+    burner: small
+    optional: true
+    after:
+    - fluff
+    text: Warm gently with a splash of water

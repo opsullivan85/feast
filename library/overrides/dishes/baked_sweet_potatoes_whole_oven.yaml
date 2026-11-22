@@ -1,0 +1,56 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.onceuponachef.com/recipes/baked-sweet-potatoes.html
+  retrieved_at: '2026-11-22T20:47:42+00:00'
+  site: Once Upon a Chef
+  original_title: Baked Sweet Potatoes
+  source_sha256: 555dd886e08f95ec301edaf3be3f7fde6b8d3e0b6ddf0ede8451fb88b160c155
+  generated_sha256: de79db832ca389f7147fbcdbc437896d9b55e399310cd59a34e48c6623590deb
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: staple
+  role: [carb, vegetable]
+  cuisine: [american]
+  kind: potato
+  main: [sweet-potato]
+  diet: [vegan, gluten-free]
+  vibes: [comforting, sweet, warm]
+# --- end tags -----------------------------------------------------------------------
+hot_hold: 30
+steps:
+  $replace: true
+  prep:
+    duration:
+    - 5
+    - 8
+    class: gathering
+    text: Scrub, dry, prick and rub with oil and salt
+  bake:
+    duration:
+    - 45
+    - 60
+    class: baking
+    chef: start_end
+    oven:
+      temp:
+      - 400
+      - 450
+    after:
+    - prep
+    text: Bake directly on the rack until a knife slides in easily
+  reheat:
+    duration:
+    - 10
+    - 15
+    class: baking
+    chef: start_end
+    optional: true
+    oven:
+      temp:
+      - 300
+      - 375
+    after:
+    - bake
+    text: Warm in the oven

@@ -1,0 +1,57 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://themom100.com/how-to-warm-tortillas
+  retrieved_at: '2026-11-22T20:47:54+00:00'
+  site: The Mom 100
+  author: Katie Workman
+  original_title: Warm Tortillas (Stove, Burner, or Grill)
+  source_sha256: 886153449439c84ff11062e0dce629b3f83edea8b76b63ac2f30b217a8e027ae
+  generated_sha256: 0e62298ed0f044d6271738fc36c17ef536d62b45995201e98c60b28dca9e0fec
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: staple
+  role: [carb]
+  cuisine: [mexican]
+  kind: bread
+  main: [flour-tortilla]
+  diet: [vegetarian]
+  vibes: [quick, warm]
+# --- end tags -----------------------------------------------------------------------
+hot_hold: null
+steps:
+  $replace: true
+  warm:
+    duration:
+    - 5
+    - 10
+    class: stove
+    burner: medium
+    text: Warm each tortilla in a dry skillet, 20 to 30 seconds a side
+  wrap:
+    duration:
+    - 5
+    - 5
+    class: serving
+    after:
+    - warm
+    text: Stack in a towel to stay soft
+hot_hold: null
+steps:
+  $replace: true
+  warm:
+    duration:
+    - 5
+    - 10
+    class: stove
+    burner: medium
+    text: Warm each tortilla in a dry skillet, 20 to 30 seconds a side
+  wrap:
+    duration:
+    - 5
+    - 5
+    class: serving
+    after:
+    - warm
+    text: Stack in a towel to stay soft

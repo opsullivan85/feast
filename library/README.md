@@ -40,7 +40,7 @@ Every dish can carry a `tags:` block (all optional; `feast import` pre-fills a g
 page's category/cuisine/keywords, the title and the ingredients; fix it with `feast tag`):
 
     tags:
-      course: main                    # starter main side soup salad bread dessert drink sauce breakfast snack
+      course: main                    # starter main side soup salad bread dessert drink sauce breakfast snack staple
       role: [protein]                 # protein carb vegetable fruit sauce dairy treat
       cuisine: [chinese]              # open list; groups work in search: asian, south-asian,
                                       # european, mediterranean, middle-eastern, latin-american, north-american
@@ -51,6 +51,12 @@ page's category/cuisine/keywords, the title and the ingredients; fix it with `fe
       vibes: [savory, crispy]         # light hearty comforting fresh rich savory sweet spicy tangy smoky
                                       # creamy crispy festive fancy quick make-ahead crowd-pleaser
                                       # kid-friendly warm cold
+
+`course: staple` is for plain building blocks cooked simply and served with other dishes: the
+rice varieties, other grains and lentils, plain pasta and noodles, baked or boiled potatoes,
+simply steamed or roasted vegetables, boiled eggs, warm tortillas. (`feast search course:staple
+role:carb main:rice`; `main:` matches a word of a hyphenated ingredient, so `main:rice` finds
+brown-rice and rice-vermicelli too.)
 
 Closed lists (`course`, `role`, `diet`, `vibes`) reject typos; `feast tags` prints them with
 counts. Imported dishes keep their tags in the tracked file (`library/overrides/dishes/`), in a

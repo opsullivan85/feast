@@ -121,6 +121,14 @@ def list_dishes(roots: list[Path]) -> list[DishInfo]:
     return [describe(n, roots) for n in available(roots, "dish")]
 
 
+def _has(facets: dict[str, set[str]], facet: str, value: str) -> bool:
+    """Does the dish have this facet value? ``main`` also matches a word of a hyphenated
+    ingredient, so ``main:rice`` finds brown-rice, basmati-rice and rice-vermicelli."""
+    if value in facets[facet]:
+        return True
+    return facet == "main" and any(value in m.split("-") for m in facets[facet])
+
+
 def search(
     infos: list[DishInfo],
     query: str = "",
@@ -153,7 +161,9 @@ def search(
         if any(w not in text for w in want) or any(w in text for w in avoid):
             continue
         facets = i.facets()
-        if any(v not in facets[f] for f, v in include) or any(v in facets[f] for f, v in exclude):
+        if not all(_has(facets, f, v) for f, v in include) or any(
+            _has(facets, f, v) for f, v in exclude
+        ):
             continue
         if oven is not None and i.needs_oven != oven:
             continue

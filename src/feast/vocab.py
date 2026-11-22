@@ -8,7 +8,7 @@ from __future__ import annotations
 
 COURSES = (
     "starter", "main", "side", "soup", "salad", "bread", "dessert", "drink", "sauce",
-    "breakfast", "snack",
+    "breakfast", "snack", "staple",
 )  # fmt: skip
 ROLES = ("protein", "carb", "vegetable", "fruit", "sauce", "dairy", "treat")
 DIETS = ("vegetarian", "vegan", "pescatarian", "gluten-free", "dairy-free", "nut-free")

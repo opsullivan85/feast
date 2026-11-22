@@ -1,0 +1,61 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.jessicagavin.com/how-to-cook-pasta/
+  retrieved_at: '2026-11-22T20:47:40+00:00'
+  site: Jessica Gavin
+  author: Jessica Gavin
+  original_title: How to Cook Pasta
+  source_sha256: ddaf8a3412781b6af403b7304133e7a24384ef8134f442a17b40b0d0e9380de6
+  generated_sha256: 94ff08efb1c2b71ac6f395c2517c5051399884b8236c9683a2a814b23b8505e1
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: staple
+  role: [carb]
+  cuisine: [italian]
+  kind: pasta
+  main: [spaghetti]
+  diet: [vegan]
+  vibes: [quick, warm]
+# --- end tags -----------------------------------------------------------------------
+hot_hold: 20
+steps:
+  $replace: true
+  boil_water:
+    duration:
+    - 8
+    - 12
+    class: stove
+    chef: start_end
+    burner: large
+    text: Bring a large pot of salted water to a boil
+  cook:
+    duration:
+    - 8
+    - 11
+    class: stove
+    chef: start_end
+    burner: large
+    after:
+    - boil_water
+    text: Cook until done, stirring once or twice
+  drain:
+    duration:
+    - 5
+    - 5
+    class: stove
+    after:
+    - cook
+    text: Reserve a cup of pasta water, drain and toss with oil
+  reheat:
+    duration:
+    - 5
+    - 10
+    class: stove
+    chef: start_end
+    burner: small
+    optional: true
+    after:
+    - drain
+    text: Toss in a pan with a splash of water

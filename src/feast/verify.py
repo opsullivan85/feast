@@ -112,6 +112,10 @@ def _check_oven(problem: Problem, s: Schedule) -> list[str]:
     ]
     moves = [i for i, d in enumerate(deltas) if d]
     for a, b in zip(moves, moves[1:], strict=False):
+        if b - a == 1 and deltas[a] * deltas[b] < 0:
+            errs.append(
+                f"dial reversed at {traj[b][0]} with no plateau (peak/dip at {traj[a][1]}F)"
+            )
         held = (b - a - 1) * s.tick
         if 0 < held < oven.min_hold:  # held == 0 is one continuous move
             errs.append(f"dial held only {held} min at {traj[a][1]}F (minimum {oven.min_hold})")

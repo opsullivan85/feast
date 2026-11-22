@@ -124,6 +124,7 @@ def test_dial_never_peaks_instantaneously():
     moves = [i for i, d in enumerate(deltas) if d]
     for a, b in zip(moves, moves[1:], strict=False):
         assert b - a == 1 or (b - a - 1) * s.tick >= 20, deltas
+        assert not (b - a == 1 and deltas[a] * deltas[b] < 0), deltas  # no instant flip
 
 
 def test_verifier_rejects_a_short_plateau():
@@ -135,3 +136,13 @@ def test_verifier_rejects_a_short_plateau():
     fake[1:] = [(fake[i][0], v) for i, v in enumerate([120, 120, 170] + [170] * (ticks - 4), 1)]
     bad = replace(s, oven_trajectory=[*fake, (s.oven_trajectory[-1][0], 170)])
     assert any("held only" in e for e in verify(p, bad))
+
+
+def test_up_then_straight_down_is_rejected_by_the_verifier():
+    p = problem({"d": {"a": oven_step(250, 400)}}, oven=OVEN, start="14:00", serve="19:00")
+    s = solve(p)
+    ticks = len(s.oven_trajectory) - 1
+    vals = [120, 170, 150] + [150] * (ticks - 3)  # up, up, then down at once: a peak
+    fake = [(s.oven_trajectory[i][0], v) for i, v in enumerate(vals)]
+    bad = replace(s, oven_trajectory=[*fake, (s.oven_trajectory[-1][0], 150)])
+    assert any("no plateau" in e for e in verify(p, bad))

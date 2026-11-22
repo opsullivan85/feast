@@ -61,6 +61,7 @@ def add_oven_temperature(ctx: Ctx) -> None:
 
     # Ramp limits, movement cost, reversal cost.
     moves: list[cp_model.IntVar] = []
+    reversals: list[cp_model.IntVar] = []
     prev_moving: cp_model.IntVar | None = None
     prev_full_up = prev_full_down = None
     prev: cp_model.LinearExprT = amb
@@ -106,6 +107,7 @@ def add_oven_temperature(ctx: Ctx) -> None:
         m.Add(reversal >= rising + last_down - 1)
         m.Add(reversal >= falling + last_up - 1)
         ctx.add_cost("temp_reversal", w.temp_reversal, reversal)
+        reversals.append(reversal)
 
         new_up, new_down = m.NewBoolVar(f"lu{t}"), m.NewBoolVar(f"ld{t}")
         m.Add(new_up == 1).OnlyEnforceIf(rising)
@@ -127,3 +129,9 @@ def add_oven_temperature(ctx: Ctx) -> None:
         for k in range(2, hold + 1):
             if t + k < n:
                 m.Add(moves[t + k] <= 1 - moves[t] + moves[t + 1])
+    # ...and a change of direction needs that hold too: no peak or dip without a plateau, so
+    # an up-move cannot flip straight into a down-move.
+    for t in range(n):
+        for k in range(1, hold + 1):
+            if t - k >= 0:
+                m.Add(moves[t - k] <= 1 - reversals[t])

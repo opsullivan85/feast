@@ -6,10 +6,9 @@ from pathlib import Path
 from typing import Annotated
 
 import typer
-from matplotlib.backends.backend_pdf import PdfPages
 
 from feast.cli_browse import register as register_browse
-from feast.render import checklist, plot_chefs, plot_gantt, plot_resources
+from feast.outputs import write_outputs
 from feast.schedule import fmt_clock
 from feast.solver import Infeasible, solve
 from feast.spec import ProblemError, load_problem
@@ -178,20 +177,8 @@ def solve_cmd(
         typer.secho(str(e), fg="red", err=True)
         raise typer.Exit(1) from e
 
-    out.mkdir(parents=True, exist_ok=True)
+    write_outputs(schedule, out, bw=bw)
     suffix = "_bw" if bw else ""
-    (out / "schedule.json").write_text(schedule.to_json())
-    (out / "checklist.txt").write_text(checklist(schedule))
-    figs = [
-        plot_gantt(schedule, bw=bw),
-        plot_chefs(schedule, bw=bw),
-        plot_resources(schedule, bw=bw),
-    ]
-    with PdfPages(out / f"schedule{suffix}.pdf") as pdf:
-        for fig in figs:
-            pdf.savefig(fig)
-    for name, fig in zip(("schedule", "chefs", "resources"), figs, strict=True):
-        fig.savefig(out / f"{name}{suffix}.png", dpi=200)
 
     typer.echo(f"{schedule.status}: all dishes ready for {fmt_clock(schedule.serve_at)}")
     for chef, sw in schedule.chef_switches().items():

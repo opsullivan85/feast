@@ -129,7 +129,10 @@ chefs are interchangeable except for preferences; cleaning is not modeled.
 
 The TUI lists every dish with hands-on / total time, oven range and burners; type to filter
 (`chicken -rice`), `space` to pick, `s` to sort, `o` to filter by oven use, `c` to check the
-selection, `ctrl+s` to save a meal file.
+selection, `p` for the combined shopping list (`:scale 1.5` to scale it), `r` to run the solver
+(writes `out/<meal>/` with the PDF, PNGs, checklist and shopping list, and shows the checklist
+in the right pane; `:solve 60` sets the time limit), `d` back to the dish detail, `ctrl+s` to
+save a meal file.
 
 Vim keys work too: `j`/`k`, `gg`/`G`, `ctrl+d`/`ctrl+u`, `x` to pick, `/` to filter (`Esc` goes
 back to the list), `J`/`K` to scroll the detail pane, and a `:` command line (`:w [name]`,

@@ -4,12 +4,15 @@
 
 Type to filter (words must all match name / title / ingredients / tags; ``-word`` excludes,
 ``key:value`` filters a facet), space to pick dishes, ``s`` to change the sort, ``o`` to filter
-by oven use, ``c`` to check that the selection can be cooked, ctrl+s to save it as a meal file.
+by oven use, ``c`` to check that the selection can be cooked, ``p`` for the shopping list, ``r`` to
+run the solver (writes out/<meal>/ and shows the checklist), ``d`` back to the dish detail,
+ctrl+s to save it as a meal file.
 
 Vim keys work too: ``j``/``k`` move, ``gg``/``G`` jump to the top/bottom, ctrl+d / ctrl+u
 half pages, ``J``/``K`` scroll the detail pane, ``/`` filters (Esc returns to the list), ``x``
 picks, and ``:`` opens a command line: ``:w [name]`` save, ``:q`` quit, ``:wq [name]``,
-``:check``, ``:sort name|active|total|temp``, ``:oven any|oven|none``, ``:clear``.
+``:check``, ``:shop``, ``:solve [seconds]``, ``:scale 1.5``, ``:detail``,
+``:sort name|active|total|temp``, ``:oven any|oven|none``, ``:clear``.
 """
 
 from __future__ import annotations
@@ -25,10 +28,14 @@ from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.widgets import DataTable, Footer, Header, Input, Static
 
 from feast.catalog import SORTS, DishInfo, list_dishes, search
+from feast.importer.shopping import shopping_list
 from feast.meals import build_problem, write_meal
+from feast.outputs import write_outputs
+from feast.render import checklist
 from feast.schedule import fmt_clock
 from feast.solver import Infeasible, solve
 from feast.spec import ProblemError
+from feast.spec.schema import Problem
 
 OVEN_MODES = (None, True, False)
 OVEN_LABEL = {None: "any", True: "oven", False: "no oven"}
@@ -50,6 +57,9 @@ class MealBuilder(App[None]):
         Binding("s", "cycle_sort", "Sort"),
         Binding("o", "cycle_oven", "Oven"),
         Binding("c", "check", "Check"),
+        Binding("p", "shopping", "Shopping"),
+        Binding("r", "solve", "Solve"),
+        Binding("d", "detail", "Detail"),
         Binding("ctrl+s", "save", "Save meal"),
         Binding("escape", "escape", "Back", show=False),
         Binding("q", "quit", "Quit"),
@@ -68,10 +78,17 @@ class MealBuilder(App[None]):
         Binding("colon", "command", ":cmd"),
     ]
 
-    def __init__(self, roots: list[Path], meal: Path | None = None, out_dir: Path = Path("meals")):
+    def __init__(
+        self,
+        roots: list[Path],
+        meal: Path | None = None,
+        out_dir: Path = Path("meals"),
+        results_dir: Path = Path("out"),
+    ):
         super().__init__()
         self.roots = roots
         self.out_dir = out_dir
+        self.results_dir = results_dir
         self.infos = list_dishes(roots)
         self.by_name = {i.name: i for i in self.infos}
         self.selected: list[str] = []
@@ -79,7 +96,13 @@ class MealBuilder(App[None]):
         self.oven: bool | None = None
         self.status = ""
         self._g_pending = False
+        self.pane = "detail"  # what the right-hand pane shows: detail | shopping | schedule
+        self.schedule_text = ""
+        self.scale = 1.0
+        self.time_limit = 20.0
+        self.meal_name = "tui"
         if meal is not None:
+            self.meal_name = meal.stem
             data = yaml.safe_load(meal.read_text()) or {}
             dishes = data.get("dishes") or []
             names = (
@@ -159,8 +182,18 @@ class MealBuilder(App[None]):
 
     # ---- panes ---------------------------------------------------------------------------
     def update_detail(self) -> None:
-        name = self.current_name()
         right = self.query_one("#right", Static)
+        pane = self.query_one("#rightpane", VerticalScroll)
+        if self.pane == "shopping":
+            pane.border_title = f"shopping list (x{self.scale:g}), d: back"
+            right.update(escape(self._shopping_text()))
+            return
+        if self.pane == "schedule":
+            pane.border_title = f"schedule: {self.results_dir}/{self.meal_name}/, d: back"
+            right.update(escape(self.schedule_text))
+            return
+        pane.border_title = "dish"
+        name = self.current_name()
         if name is None:
             right.update("(no dish)")
             return
@@ -248,6 +281,7 @@ class MealBuilder(App[None]):
             self.status = f"[red]{escape(str(e))}[/]"
         else:
             self.status = f"[green]wrote {path}[/]"
+            self.meal_name = name
             box.remove_class("shown")
             box.value = ""
             self.query_one("#dishes", DataTable).focus()
@@ -271,6 +305,26 @@ class MealBuilder(App[None]):
                 self.action_save()
         elif cmd in ("c", "check"):
             self.action_check()
+        elif cmd in ("shop", "shopping"):
+            self.action_shopping()
+        elif cmd == "solve":
+            try:
+                self.time_limit = float(arg) if arg else self.time_limit
+            except ValueError:
+                self.status = f"[red]:solve takes seconds, not {escape(arg)}[/]"
+                self.update_summary()
+                return
+            self.action_solve()
+        elif cmd == "scale":
+            try:
+                self.scale = float(arg)
+            except ValueError:
+                self.status = "[red]:scale takes a number, e.g. :scale 1.5[/]"
+                self.update_summary()
+                return
+            self.update_detail()
+        elif cmd == "detail":
+            self.action_detail()
         elif cmd == "sort" and arg in SORTS:
             self.sort = arg
             self.refresh_table()
@@ -300,7 +354,11 @@ class MealBuilder(App[None]):
         self.status = ""
         table = self.query_one("#dishes", DataTable)
         table.update_cell(name, table.ordered_columns[0].key, "✓" if name in self.selected else " ")
+        if self.pane == "schedule":  # the solved schedule no longer matches the picks
+            self.pane = "detail"
+            self.status = "[dim]selection changed since the last solve[/dim]"
         self.update_summary()
+        self.update_detail()
 
     def action_cycle_sort(self) -> None:
         self.sort = SORTS[(SORTS.index(self.sort) + 1) % len(SORTS)]
@@ -376,6 +434,63 @@ class MealBuilder(App[None]):
             box = self.query_one("#cmdbox", Input)
             box.add_class("shown")
             box.focus()
+
+    # ---- shopping list and solving ---------------------------------------------------------
+    def _problem(self) -> Problem:
+        problem = build_problem(self.selected, self.roots, meal_dir=self.out_dir)
+        return problem.model_copy(update={"name": self.meal_name.replace("_", " ").title()})
+
+    def _shopping_text(self) -> str:
+        if not self.selected:
+            return "Pick some dishes first (space or x)."
+        try:
+            return shopping_list(self._problem(), self.scale)
+        except ProblemError as e:
+            return str(e)
+
+    def action_shopping(self) -> None:
+        self.pane = "shopping"
+        self.update_detail()
+
+    def action_detail(self) -> None:
+        self.pane = "detail"
+        self.update_detail()
+
+    def action_solve(self) -> None:
+        if not self.selected:
+            self.status = "[yellow]pick some dishes first[/]"
+            self.update_summary()
+            return
+        self.status = f"[dim]solving (up to {self.time_limit:g}s)...[/dim]"
+        self.update_summary()
+        self.run_worker(self._solve, thread=True, exclusive=True, group="solve")
+
+    def _solve(self) -> None:
+        try:
+            problem = self._problem()
+            schedule = solve(problem, time_limit=self.time_limit)
+            out = self.results_dir / self.meal_name
+            pdf = write_outputs(schedule, out)
+            (out / "shopping.txt").write_text(shopping_list(problem, self.scale))
+            lines = [
+                f"{schedule.status}: ready for {fmt_clock(schedule.serve_at)}",
+                *[f"note: {n}" for n in schedule.notes],
+                "",
+                checklist(schedule),
+            ]
+            msg = f"[green]solved: wrote {pdf}[/]"
+            text = "\n".join(lines)
+        except (ProblemError, Infeasible) as e:
+            msg, text = f"[red]{escape(str(e).splitlines()[0])}[/]", ""
+        self.call_from_thread(self._solved, msg, text)
+
+    def _solved(self, msg: str, text: str) -> None:
+        self.status = msg
+        if text:
+            self.schedule_text = text
+            self.pane = "schedule"
+        self.update_summary()
+        self.update_detail()
 
     def action_check(self) -> None:
         if not self.selected:

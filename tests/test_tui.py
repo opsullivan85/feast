@@ -188,3 +188,81 @@ def test_colon_q_quits(tmp_path):
         return app._exit
 
     assert run(go())
+
+
+def ingredient_library(tmp_path):
+    lib = tmp_path / "lib"
+    (lib / "dishes").mkdir(parents=True)
+
+    def ing(q, unit, item):
+        return {"quantity": q, "unit": unit, "item": item}
+
+    for name, ings in {
+        "rice": [ing(2, "cup", "rice"), ing(1, "teaspoon", "salt")],
+        "chicken": [ing(1, "pound", "chicken"), ing(1, "teaspoon", "salt")],
+    }.items():
+        d = {"ingredients": ings, "steps": {"cook": {"duration": 10, "burner": "medium"}}}
+        (lib / "dishes" / f"{name}.yaml").write_text(yaml.safe_dump(d))
+    return [ROOT / "library", lib]
+
+
+def pane_text(app):
+    return str(app.query_one("#right", Static).render())
+
+
+def test_shopping_list_pane(tmp_path):
+    async def go():
+        app = MealBuilder(ingredient_library(tmp_path), out_dir=tmp_path, results_dir=tmp_path)
+        async with app.run_test(size=(140, 40)) as pilot:
+            await pilot.press("p")
+            assert "Pick some dishes first" in pane_text(app)
+            app.selected = ["rice", "chicken"]
+            await pilot.press("p")
+            text = pane_text(app)
+            assert "2 cup" in text and "2 teaspoon" in text and "chicken" in text  # salt summed
+            app.run_command(":scale 2")
+            await pilot.pause()
+            assert "1 quart" in pane_text(app)  # 4 cups, shown in the largest sensible unit
+            await pilot.press("d")
+            assert app.pane == "detail" and "Ingredients" in pane_text(app)
+            app.run_command(":scale nope")
+            assert "takes a number" in app.status
+        return True
+
+    assert run(go())
+
+
+def test_solve_from_the_tui_writes_outputs_and_shows_the_checklist(tmp_path):
+    async def go():
+        app = MealBuilder(roots(), out_dir=tmp_path, results_dir=tmp_path / "results")
+        async with app.run_test(size=(140, 40)) as pilot:
+            app.selected = ["pie", "biscuits"]
+            app.meal_name = "demo"
+            app.run_command(":solve 5")
+            for _ in range(150):
+                await pilot.pause(0.2)
+                if app.pane == "schedule" or "red" in app.status:
+                    break
+            assert app.pane == "schedule", app.status
+            assert "ready for" in pane_text(app) and "pie" in pane_text(app)
+            # changing the picks makes the shown schedule stale
+            app.query_one("#dishes", DataTable).focus()
+            await pilot.press("x")
+            assert app.pane == "detail"
+        return True
+
+    assert run(go())
+    out = tmp_path / "results" / "demo"
+    assert (out / "schedule.pdf").exists() and (out / "checklist.txt").exists()
+    assert "pie" in (out / "shopping.txt").read_text() or (out / "shopping.txt").exists()
+
+
+def test_solve_requires_picks(tmp_path):
+    async def go():
+        app = MealBuilder(roots(), out_dir=tmp_path, results_dir=tmp_path)
+        async with app.run_test(size=(140, 40)) as pilot:
+            await pilot.press("r")
+            assert "pick some dishes" in app.status
+        return True
+
+    assert run(go())

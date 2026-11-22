@@ -1,3 +1,14 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.aspicyperspective.com/how-to-cook-a-spiral-ham/
+  retrieved_at: '2026-11-22T17:26:20+00:00'
+  site: A Spicy Perspective
+  author: Sommer Collier
+  original_title: How to Cook Spiral Ham
+  source_sha256: e22943e322f26ac196ddbd89509e0adf328b2af8358052e1bb7e2a3c9e99adf0
+  generated_sha256: 8ba9b2f1b06e8d399c1b6243b239206bcda82acdaf499cfe8647d53df96dad07
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
 # Tuning for the imported ham (precooked spiral, ~10 lb): our step structure and numbers.
 # The source says ~10 min/lb covered at 275F, then glaze and a short uncovered finish.
 hot_hold: 30

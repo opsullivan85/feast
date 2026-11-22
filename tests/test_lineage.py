@@ -38,7 +38,10 @@ def test_import_records_provenance_and_source(library):
     assert prov is not None and prov.url == URL and prov.original_title == raw.title
     assert prov.retrieved_at.endswith("+00:00") and len(prov.source_sha256) == 64
     assert "recipe-scrapers" in prov.importer
-    assert read_sources(library) == {"potatoes": {"url": URL}}
+    # the lineage is recorded in the tracked dish file, not only in the git-ignored draft
+    tracked = yaml.safe_load(lib.override_path(library, "potatoes").read_text())
+    assert tracked["provenance"] == dish["provenance"]
+    assert read_sources(library)["potatoes"]["url"] == URL
 
 
 def test_editing_an_imported_file_is_detected(library):
@@ -54,10 +57,8 @@ def test_editing_an_imported_file_is_detected(library):
 
 def test_lineage_lists_url_and_override_keys(library):
     import_dish(URL, library, name="potatoes", html=SAMPLE)
-    (library / "overrides" / "dishes").mkdir(parents=True)
-    (library / "overrides" / "dishes" / "potatoes.yaml").write_text(
-        "hot_hold: 10\nsteps:\n  roast: {duration: [30, 40]}\n"
-    )
+    f = library / "overrides" / "dishes" / "potatoes.yaml"
+    f.write_text(f.read_text() + "hot_hold: 10\nsteps:\n  roast: {duration: [30, 40]}\n")
     ln = lineage("potatoes", library_roots(library / "x.yaml", library))
     assert ln.url == URL and not ln.tracked and not ln.edited
     assert ln.override_keys == ["hot_hold", "steps.roast"]
@@ -66,10 +67,9 @@ def test_lineage_lists_url_and_override_keys(library):
 def test_overrides_merge_remove_and_replace(library):
     import_dish(URL, library, name="potatoes", html=SAMPLE)
     over = library / "overrides" / "dishes"
-    over.mkdir(parents=True)
-    (over / "potatoes.yaml").write_text(
-        "hot_hold: 10\nsteps:\n  roast: {duration: [30, 40]}\n  reheat: null\n"
-    )
+    f = over / "potatoes.yaml"
+    head = f.read_text()  # the lineage block written by the import
+    f.write_text(head + "hot_hold: 10\nsteps:\n  roast: {duration: [30, 40]}\n  reheat: null\n")
     meal = library / "m.yaml"
     meal.write_text(
         "serve_at: '19:00'\nearliest_start: '16:00'\nkitchen: k\nchefs: [a]\ndishes: [potatoes]\n"
@@ -78,9 +78,7 @@ def test_overrides_merge_remove_and_replace(library):
     assert d.hot_hold == 10 and d.steps["roast"].duration == (30, 40)
     assert "reheat" not in d.steps and "toss" in d.steps
 
-    (over / "potatoes.yaml").write_text(
-        "hot_hold: null\nsteps:\n  $replace: true\n  only: {duration: [5, 6]}\n"
-    )
+    f.write_text(head + "hot_hold: null\nsteps:\n  $replace: true\n  only: {duration: [5, 6]}\n")
     d = load_problem(meal, library).dishes["potatoes"]
     assert list(d.steps) == ["only"] and d.ingredients  # ingredients still from the import
 
@@ -92,7 +90,8 @@ def test_deep_merge_null_and_replace_semantics():
 
 
 def test_sync_rebuilds_missing_and_protects_hand_edits(library, offline):
-    lib.record_source(library, "potatoes", URL)
+    import_dish(URL, library, name="potatoes", html=SAMPLE)
+    lib.imported_path(library, "potatoes").unlink()  # a fresh clone: lineage only
     assert sync(library) == [("potatoes", "imported")]
     assert sync(library) == [("potatoes", "present")]
     assert sync(library, refresh=True) == [("potatoes", "unchanged")]
@@ -112,6 +111,28 @@ def test_sync_reports_a_failed_source(library, monkeypatch):
         raise ProblemError("offline")
 
     monkeypatch.setattr(lib, "fetch_recipe", boom)
-    lib.record_source(library, "x", URL)
+    lib.write_lineage(library, "x", {"url": URL})
     [(name, what)] = sync(library)
     assert name == "x" and what.startswith("FAILED")
+
+
+def test_lineage_block_is_rewritten_in_place_keeping_our_tuning(library):
+    import_dish(URL, library, name="potatoes", html=SAMPLE)
+    f = lib.override_path(library, "potatoes")
+    f.write_text(f.read_text() + "# our note\nhot_hold: 10\n")
+    lib.write_lineage(library, "potatoes", {"url": "https://example.com/other"})
+    text = f.read_text()
+    assert text.count("provenance:") == 1 and "https://example.com/other" in text
+    assert "# our note\nhot_hold: 10" in text
+
+
+def test_stale_when_the_draft_changed_since_tuning(library):
+    import_dish(URL, library, name="potatoes", html=SAMPLE)
+    roots = library_roots(library / "x.yaml", library)
+    assert not lineage("potatoes", roots).stale
+    lib.write_lineage(
+        library,
+        "potatoes",
+        {"url": URL, "retrieved_at": "t", "importer": "x", "generated_sha256": "0" * 64},
+    )
+    assert lineage("potatoes", roots).stale

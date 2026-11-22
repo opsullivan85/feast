@@ -1,8 +1,8 @@
-"""The imported-recipe library: importing into it, the tracked source manifest, and lineage.
+"""The imported-recipe library: importing into it, lineage, and re-syncing.
 
-library/sources.yaml                  tracked: dish name -> source URL (facts, not recipe text)
-library/imported/dishes/<name>.yaml   git-ignored: the draft dish, with a provenance block
-library/overrides/dishes/<name>.yaml  tracked: our own tuning merged over the draft
+library/overrides/dishes/<name>.yaml  tracked: the dish as we use it: a ``provenance:`` block
+                                      (source URL, when, hashes, tool versions) plus our tuning
+library/imported/dishes/<name>.yaml   git-ignored: the scraped draft, also with provenance
 """
 
 from __future__ import annotations
@@ -30,25 +30,39 @@ def imported_path(library: Path, name: str) -> Path:
     return library / "imported" / "dishes" / f"{name}.yaml"
 
 
-def sources_path(library: Path) -> Path:
-    return library / "sources.yaml"
+def override_path(library: Path, name: str) -> Path:
+    return library / "overrides" / "dishes" / f"{name}.yaml"
 
 
 def read_sources(library: Path) -> dict[str, dict[str, Any]]:
-    f = sources_path(library)
-    if not f.is_file():
-        return {}
-    data = yaml.safe_load(f.read_text()) or {}
-    return dict(data.get("dishes") or {})
+    """Dishes whose tracked file records a source: name -> its provenance block."""
+    out: dict[str, dict[str, Any]] = {}
+    for f in sorted((library / "overrides" / "dishes").glob("*.yaml")):
+        prov = (yaml.safe_load(f.read_text()) or {}).get("provenance")
+        if prov and prov.get("url"):
+            out[f.stem] = prov
+    return out
 
 
-def record_source(library: Path, name: str, url: str) -> None:
-    sources = read_sources(library)
-    sources[name] = {"url": url}
-    sources_path(library).write_text(
-        "# Where each imported dish comes from; `feast sync` rebuilds library/imported/.\n"
-        + yaml.safe_dump({"dishes": dict(sorted(sources.items()))}, sort_keys=False)
-    )
+_BEGIN = "# --- lineage: written by `feast import`, do not edit -------------------------------\n"
+_END = "# --- end lineage -------------------------------------------------------------------\n"
+
+
+def write_lineage(library: Path, name: str, provenance: dict[str, Any]) -> Path:
+    """Put the provenance block at the top of the dish's tracked file (creating the file if
+    needed) and leave everything else in it, comments included, untouched."""
+    path = override_path(library, name)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    block = _BEGIN + yaml.safe_dump({"provenance": provenance}, sort_keys=False) + _END
+    text = path.read_text() if path.exists() else ""
+    if _BEGIN in text and _END in text:
+        head, _, rest = text.partition(_BEGIN)
+        _, _, tail = rest.partition(_END)
+        text = head + block + tail
+    else:
+        text = block + text
+    path.write_text(text)
+    return path
 
 
 def is_edited(path: Path) -> bool:
@@ -80,7 +94,7 @@ def import_dish(
         + yaml.safe_dump(dish, sort_keys=False, width=100, allow_unicode=True)
     )
     if record:
-        record_source(library, dish_name, url)
+        write_lineage(library, dish_name, dish["provenance"])
     return target, raw, dish
 
 
@@ -96,6 +110,7 @@ class Lineage:
     override: Path | None = None
     override_keys: list[str] | None = None  # top-level keys / steps the override touches
     tracked: bool = False  # hand-written library dish (no provenance)
+    stale: bool = False  # the tracked file was tuned against a different draft than the import
 
 
 def lineage(name: str, roots: list[Path]) -> Lineage:
@@ -103,12 +118,14 @@ def lineage(name: str, roots: list[Path]) -> Lineage:
     if path is None:
         raise ProblemError(f"unknown dish '{name}'")
     data = yaml.safe_load(path.read_text())
-    prov = data.get("provenance")
     over = find_override(name, roots)
+    o = (yaml.safe_load(over.read_text()) or {}) if over is not None else {}
+    draft = data.get("provenance")
+    prov = o.get("provenance") or draft  # the tracked record wins
     keys: list[str] | None = None
     if over is not None:
-        o = yaml.safe_load(over.read_text()) or {}
-        keys = [k for k in o if k != "steps"] + [f"steps.{s}" for s in (o.get("steps") or {})]
+        keys = [k for k in o if k not in ("steps", "provenance")]
+        keys += [f"steps.{s}" for s in (o.get("steps") or {}) if s != "$replace"]
     return Lineage(
         name=name,
         path=path,
@@ -116,18 +133,21 @@ def lineage(name: str, roots: list[Path]) -> Lineage:
         retrieved_at=prov["retrieved_at"] if prov else None,
         importer=prov["importer"] if prov else None,
         site=prov.get("site") if prov else None,
-        edited=bool(prov) and prov["generated_sha256"] != generated_digest(data),
+        edited=bool(draft) and draft["generated_sha256"] != generated_digest(data),
         override=over,
         override_keys=keys,
         tracked=not prov,
+        stale=bool(draft and o.get("provenance"))
+        and o["provenance"]["generated_sha256"] != draft["generated_sha256"],
     )
 
 
 def sync(library: Path, *, refresh: bool = False, force: bool = False) -> list[tuple[str, str]]:
-    """Import every dish in sources.yaml that is missing (or all of them with ``refresh``).
+    """Import every dish whose tracked file records a source and that is missing (or, with
+    ``refresh``, all of them).
     Hand-edited imported files are never overwritten without ``force``. Returns (name, what)."""
     out: list[tuple[str, str]] = []
-    for name, entry in read_sources(library).items():
+    for name, prov in read_sources(library).items():
         target = imported_path(library, name)
         if target.exists():
             if not refresh:
@@ -140,11 +160,13 @@ def sync(library: Path, *, refresh: bool = False, force: bool = False) -> list[t
         else:
             old = None
         try:
-            path, _, dish = import_dish(entry["url"], library, name=name, force=True, record=False)
+            path, _, dish = import_dish(prov["url"], library, name=name, force=True, record=False)
         except ProblemError as e:
             out.append((name, f"FAILED: {e}"))
             continue
         new = dish["provenance"]["source_sha256"]
+        if refresh:
+            write_lineage(library, name, dish["provenance"])
         out.append(
             (name, "imported" if old is None else ("unchanged" if old == new else "SOURCE CHANGED"))
         )

@@ -1,3 +1,13 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.onceuponachef.com/recipes/best-buttermilk-biscuits.html
+  retrieved_at: '2026-11-22T17:26:19+00:00'
+  site: Once Upon a Chef
+  original_title: Buttermilk Biscuits
+  source_sha256: 24f314a16bc463a7310afbd53ead7f68140fb146b3e87d2d140c3b9bffa42b7f
+  generated_sha256: 8c526efa48355e4ad898cfc37ad539b1f83314b163aa43847c98d52df67e42a2
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
 # Tuning for the imported buttermilk biscuits: source bakes at ~425F (our oven dial is shared).
 hot_hold: 20
 steps:

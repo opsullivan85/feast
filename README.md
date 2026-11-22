@@ -113,7 +113,7 @@ chefs are interchangeable except for preferences; cleaning is not modeled.
 
 ## Importing recipes, lineage and shopping lists
 
-    uv run feast sync                                        # fetch every recipe in library/sources.yaml
+    uv run feast sync                                        # fetch every recipe recorded in library/overrides/
     uv run feast import https://example.com/some-recipe      # -> library/imported/dishes/<title>.yaml
     uv run feast import URL --html saved_page.html --name my_dish
     uv run feast lineage meals/friendsgiving.yaml            # where did each dish come from?

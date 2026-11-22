@@ -43,12 +43,12 @@ def import_cmd(
     ] = None,
     library: Annotated[Path, typer.Option(help="library directory")] = Path("library"),
     force: Annotated[bool, typer.Option(help="overwrite an existing imported dish")] = False,
-    record: Annotated[bool, typer.Option(help="add the URL to library/sources.yaml")] = True,
+    record: Annotated[bool, typer.Option(help="write lineage into the tracked dish file")] = True,
 ) -> None:
     """Import a web recipe as a draft dish in library/imported/dishes/ (git-ignored).
 
-    The dish records its provenance (URL, time, hashes); the URL is also added to the tracked
-    library/sources.yaml so `feast sync` can rebuild the imported library on another machine."""
+    The provenance block (URL, time, hashes, tool versions) is also written to the tracked
+    library/overrides/dishes/<name>.yaml, so `feast sync` can rebuild the draft elsewhere."""
     from feast.importer.library import import_dish
 
     try:
@@ -72,7 +72,7 @@ def sync_cmd(
     ] = False,
     force: Annotated[bool, typer.Option(help="also overwrite hand-edited imported files")] = False,
 ) -> None:
-    """Import every recipe listed in library/sources.yaml that you don't have yet."""
+    """Import every recipe whose tracked dish file records a source URL and you don't have yet."""
     from feast.importer.library import sync
 
     results = sync(library, refresh=refresh, force=force)
@@ -111,6 +111,11 @@ def lineage_cmd(
         else:
             typer.echo(f"{n}: {ln.url}")
             typer.echo(f"    imported {ln.retrieved_at} by {ln.importer}")
+            if ln.stale:
+                typer.secho(
+                    "    tuned against an older draft (the import changed); re-check the tuning",
+                    fg="yellow",
+                )
             if ln.edited:
                 typer.secho("    imported file was edited by hand after generation", fg="yellow")
         if ln.override_keys is not None:

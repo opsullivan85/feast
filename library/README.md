@@ -38,22 +38,25 @@ Stick to this vocabulary so chefs' preferences apply across dishes:
 
 No recipe text is tracked in git. Dishes come from public recipes via `feast import`:
 
-    library/sources.yaml                  tracked: dish name -> source URL
-    library/imported/dishes/<name>.yaml   git-ignored: the draft, with a `provenance:` block
-    library/overrides/dishes/<name>.yaml  tracked: our own tuning merged over the draft
+    library/overrides/dishes/<name>.yaml  tracked: the dish as we use it
+                                          = `provenance:` block + our tuning (steps, numbers)
+    library/imported/dishes/<name>.yaml   git-ignored: the scraped draft (verbatim text,
+                                          ingredients), also carrying the provenance
 
-* **Rebuild on a new machine:** `uv run feast sync` imports whatever `sources.yaml` lists and
-  you lack. `--refresh` re-fetches and reports `SOURCE CHANGED` if a page was edited since;
-  it skips (without `--force`) any imported file that was hand-edited.
-* **Provenance** (in each imported file): source URL, site, author, original title, UTC
-  retrieval time, a hash of the scraped recipe (`source_sha256`), a hash of the generated
-  dish (`generated_sha256`, so hand edits are detectable) and the importer/scraper versions.
-* **Overrides** are where tuning lives, so it survives re-imports and is versioned. They merge
-  over the dish like a meal-file override, plus: `key: null` deletes a key (e.g. a step), and
-  `steps: {$replace: true, ...}` discards the imported steps and uses the ones given. Imported
-  ingredients and provenance are kept.
-* **`uv run feast lineage meals/friendsgiving.yaml`** prints, per dish, the source URL, when and
-  with what it was imported, whether the imported file was edited, and which keys the override
-  touches.
+* **Lineage lives in the dish file.** The top of each tracked dish file holds a `provenance:`
+  block written by the importer: source URL, site, author, original title, UTC retrieval
+  time, a hash of the scraped recipe (`source_sha256`), a hash of the generated draft
+  (`generated_sha256`) and the importer/scraper versions. The rest of the file (our tuning,
+  comments) is never touched when the block is refreshed.
+* **Rebuild on a new machine:** `uv run feast sync` re-fetches every dish whose tracked file
+  records a URL and that you lack. `--refresh` re-fetches all, updates the lineage block and
+  reports `SOURCE CHANGED` if a page was edited since; it skips (without `--force`) any
+  imported draft that was hand-edited.
+* **Overrides** merge over the draft like a meal-file override, plus: `key: null` deletes a
+  key (e.g. a step), and `steps: {$replace: true, ...}` discards the imported steps and uses
+  the ones given. Imported ingredients are kept.
+* **`uv run feast lineage meals/friendsgiving.yaml`** prints, per dish, the source URL, when
+  and with what it was imported, which keys the tuning touches, and warnings: the draft was
+  edited by hand, or the tuning was made against an older draft than the current import.
 
 A tracked dish in `dishes/` (none right now) wins over an imported one of the same name.

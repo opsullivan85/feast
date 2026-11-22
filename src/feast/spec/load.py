@@ -86,7 +86,8 @@ def _check(p: Problem) -> None:
                         continue
                     # back-to-back oven steps: the dial must be able to get from one window to
                     # the other in the time allowed (one tick between steps, plus any lag)
-                    room = p.tick_minutes + e.max_lag
+                    settle = s.oven.settle if s.oven.settle is not None else k.oven.settle
+                    room = p.tick_minutes + e.max_lag + settle
                     drop = pred.oven.temp[0] - s.oven.temp[1]
                     rise = s.oven.temp[0] - pred.oven.temp[1]
                     if drop > k.oven.ramp.down * room:

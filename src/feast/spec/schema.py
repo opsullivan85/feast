@@ -76,6 +76,11 @@ class Oven(_Model):
     temp_range: tuple[int, int] = (150, 500)
     ambient: int = 70
     ramp: Ramp = Ramp()
+    # Most food can go in while the oven is still climbing (or falling) to its temperature: a
+    # step's temperature window is only enforced from this many minutes after it starts.
+    # (A step can override this with ``oven: {settle: N}``; 0 = the dial must be right from the
+    # first minute.)
+    settle: int = Field(10, ge=0)
 
 
 class Burner(_Model):
@@ -98,7 +103,8 @@ class Kitchen(_Model):
 
 class OvenNeed(_Model):
     slots: int = Field(1, ge=1)
-    temp: IntRange  # acceptable dial range for the whole step
+    temp: IntRange  # acceptable dial range (after the settle period, see Oven.settle)
+    settle: int | None = Field(None, ge=0)  # minutes at the start the dial may be outside it
 
 
 class Edge(_Model):
@@ -184,6 +190,7 @@ class Weights(_Model):
     optional_step: float = 60  # per optional step used (e.g. a reheat)
     temp_reversal: float = 60  # per oven up/down direction change
     temp_variation: float = 0.2  # per degree F of oven dial movement
+    temp_change: float = 30  # per separate dial adjustment (a run of consecutive moving ticks)
     span: float = 1  # per tick between first start and serving
     freshness: float = 1  # per tick between a dish's last heating and serving
     duration_deviation: float = 1  # per tick a step strays from its range midpoint

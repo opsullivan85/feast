@@ -13,7 +13,7 @@ from feast.solver.context import Ctx, build_step_vars
 from feast.solver.grid import Grid
 from feast.solver.layout import assign_layout
 from feast.solver.objective import add_objective_terms
-from feast.solver.oven import add_oven_temperature
+from feast.solver.oven import add_oven_temperature, settle_minutes
 from feast.solver.precedence import add_precedence
 from feast.solver.resources import add_resources
 from feast.spec.schema import Problem
@@ -99,6 +99,7 @@ def _extract(ctx: Ctx, solver: cp_model.CpSolver, status: str) -> Schedule:
                 block_chefs=names,
                 oven_slots=sv.spec.oven.slots if sv.spec.oven else 0,
                 oven_temp_range=sv.spec.oven.temp if sv.spec.oven else None,
+                oven_settle=settle_minutes(ctx.problem, sv.spec),
             )
         )
     placements.sort(key=lambda p: (p.start, p.dish, p.step))

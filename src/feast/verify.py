@@ -108,8 +108,10 @@ def _check_oven(problem: Problem, s: Schedule) -> list[str]:
         if p.oven_temp_range is None:
             continue
         lo, hi = p.oven_temp_range
+        # the window holds once the settle period is over (and at least for the last tick)
+        first = min(p.start + p.oven_settle, p.end - s.tick)
         for m in range(p.start, p.end, s.tick):
-            if not lo <= temp[m] <= hi:
+            if m >= first and not lo <= temp[m] <= hi:
                 errs.append(f"{p.label}: dial {temp[m]} outside [{lo}, {hi}] at {m}")
     return errs
 

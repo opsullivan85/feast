@@ -31,6 +31,7 @@ class Placement:
     burner: str | None = None
     oven_slots: int = 0
     oven_temp_range: tuple[int, int] | None = None  # what the step tolerates
+    oven_settle: int = 0  # minutes at the start during which the dial may be outside it
 
     @property
     def duration(self) -> int:

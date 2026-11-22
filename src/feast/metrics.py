@@ -25,6 +25,7 @@ class Metrics:
     idle_chefs: int = 0  # chefs doing < 25% of an even share (only meaningful with 2+ chefs)
     temp_reversals: int = 0  # up/down direction changes of the oven dial
     temp_travel: int = 0  # total degrees the dial moved
+    temp_changes: int = 0  # separate dial adjustments (runs of consecutive moving ticks)
     reheats: int = 0
     reheat_options: int = 0
     max_hold_gap: int = 0  # worst minutes between a dish's last heating and serving
@@ -49,6 +50,8 @@ def schedule_metrics(problem: Problem, s: Schedule) -> Metrics:
 
     temps = [t for _, t in s.oven_trajectory]
     moves = [b - a for a, b in zip(temps, temps[1:], strict=False) if b != a]
+    steps = [b - a for a, b in zip(temps, temps[1:], strict=False)]
+    changes = sum(1 for i, d in enumerate(steps) if d and (i == 0 or not steps[i - 1]))
     reversals = sum(1 for a, b in zip(moves, moves[1:], strict=False) if a * b < 0)
 
     pairs = class_sw = dish_sw = 0
@@ -79,6 +82,7 @@ def schedule_metrics(problem: Problem, s: Schedule) -> Metrics:
         idle_chefs=idle or 0,
         temp_reversals=reversals,
         temp_travel=sum(abs(m) for m in moves),
+        temp_changes=changes,
         reheats=options - len(s.skipped_optional),
         reheat_options=options,
         max_hold_gap=max(gaps, default=0),

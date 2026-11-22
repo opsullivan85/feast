@@ -46,6 +46,11 @@ RUBRIC: list[tuple[str, str, Any]] = [
     ("no_idle_chef", "nobody idle (>=25% of an even share)", lambda m: m.idle_chefs == 0),
     ("calm_oven", "oven dial reverses direction <= 3 times", lambda m: m.temp_reversals <= 3),
     (
+        "few_dial_moves",
+        "oven dial adjusted <= 6 separate times",
+        lambda m: m.temp_changes <= 6,
+    ),
+    (
         "focused_chefs",
         "chefs change task type on <= 60% of consecutive tasks",
         lambda m: m.class_switch_rate <= 0.60,

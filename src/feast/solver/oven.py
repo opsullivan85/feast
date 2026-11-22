@@ -1,9 +1,13 @@
 """The oven's dial: one shared temperature per tick.
 
-* every step running in the oven needs the dial inside its window for its whole duration;
-* the dial can only move as fast as the oven's ramp rates allow, starting from ambient;
-* movement is penalised (total degrees moved, and direction reversals), which gives the
-  "mostly rising / mostly falling" profile that suits a slow gas oven.
+* every step running in the oven needs the dial inside its window, once its settle period (the
+  first few minutes, while the oven may still be climbing or falling) is over;
+* the dial moves like a real oven heading for a setpoint: at the full ramp rate (up / down),
+  with at most one partial step as it lands, then holds. It never glides slowly. It starts from
+  ambient;
+* movement is penalised (total degrees moved, direction reversals, and each separate
+  adjustment), which gives the "mostly rising / mostly falling" profile that suits a slow gas
+  oven, with a few long moves instead of many small ones.
 
 The dial value of tick t applies to the whole tick; ticks spent ramping are therefore ticks in
 which steps whose window is not yet reached cannot be running.
@@ -14,6 +18,14 @@ from __future__ import annotations
 from ortools.sat.python import cp_model
 
 from feast.solver.context import Ctx
+from feast.spec.schema import Problem, Step
+
+
+def settle_minutes(problem: Problem, spec: Step) -> int:
+    oven = problem.kitchen.oven
+    if spec.oven is None or oven is None:
+        return 0
+    return spec.oven.settle if spec.oven.settle is not None else oven.settle
 
 
 def add_oven_temperature(ctx: Ctx) -> None:
@@ -29,21 +41,27 @@ def add_oven_temperature(ctx: Ctx) -> None:
     ctx.oven_temps = temps
     up, down = int(oven.ramp.up * g.tick), int(oven.ramp.down * g.tick)
 
-    # Steps pin the dial while they run.
+    # Steps pin the dial while they run, after their settle period (but always for their last
+    # tick, so a short step still cooks at its temperature).
     for sv in users:
         lo, hi = sv.spec.oven.temp  # type: ignore[union-attr]
+        settle = -(-settle_minutes(ctx.problem, sv.spec) // g.tick)  # ticks, rounded up
+        first = m.NewIntVar(0, n + settle, f"{sv.name}.first")
+        m.AddMinEquality(first, [sv.start + settle, sv.end - 1])
         for t in range(n):
-            started = m.NewBoolVar(f"{sv.name}.st{t}")
+            settled = m.NewBoolVar(f"{sv.name}.se{t}")
             not_ended = m.NewBoolVar(f"{sv.name}.ne{t}")
-            m.Add(sv.start <= t).OnlyEnforceIf(started)
-            m.Add(sv.start > t).OnlyEnforceIf(started.Not())
+            m.Add(first <= t).OnlyEnforceIf(settled)
+            m.Add(first > t).OnlyEnforceIf(settled.Not())
             m.Add(sv.end > t).OnlyEnforceIf(not_ended)
             m.Add(sv.end <= t).OnlyEnforceIf(not_ended.Not())
-            running = [started, not_ended, sv.present]
+            running = [settled, not_ended, sv.present]
             m.Add(temps[t] >= lo).OnlyEnforceIf(running)
             m.Add(temps[t] <= hi).OnlyEnforceIf(running)
 
     # Ramp limits, movement cost, reversal cost.
+    prev_moving: cp_model.IntVar | None = None
+    prev_full_up = prev_full_down = None
     prev: cp_model.LinearExprT = amb
     last_up: cp_model.LinearExprT = 0  # 1 if the last non-zero move was upward
     last_down: cp_model.LinearExprT = 0
@@ -54,6 +72,28 @@ def add_oven_temperature(ctx: Ctx) -> None:
         mag = m.NewIntVar(0, max(up, down), f"mag{t}")
         m.AddAbsEquality(mag, delta)
         ctx.add_cost("temp_variation", w.temp_variation, mag)
+
+        # a new adjustment starts when the dial moves after a still tick (the first tick from
+        # ambient counts too: warming the oven up is one adjustment)
+        moving = m.NewBoolVar(f"mv{t}")
+        m.Add(delta != 0).OnlyEnforceIf(moving)
+        m.Add(delta == 0).OnlyEnforceIf(moving.Not())
+        begins = m.NewBoolVar(f"mvstart{t}")
+        if prev_moving is None:
+            m.Add(begins == moving)
+        else:
+            m.Add(begins >= moving - prev_moving)
+        ctx.add_cost("temp_change", w.temp_change, begins)
+        # full-rate moves only: a partial step (the landing) must be followed by a hold
+        full_up, full_down = m.NewBoolVar(f"fu{t}"), m.NewBoolVar(f"fd{t}")
+        m.Add(delta == up).OnlyEnforceIf(full_up)
+        m.Add(delta != up).OnlyEnforceIf(full_up.Not())
+        m.Add(delta == -down).OnlyEnforceIf(full_down)
+        m.Add(delta != -down).OnlyEnforceIf(full_down.Not())
+        if prev_moving is not None:
+            # previous tick moved partially (not full rate) => this tick must not move
+            m.AddBoolOr([prev_moving.Not(), prev_full_up, prev_full_down, moving.Not()])
+        prev_moving, prev_full_up, prev_full_down = moving, full_up, full_down
 
         rising, falling = m.NewBoolVar(f"rise{t}"), m.NewBoolVar(f"fall{t}")
         m.Add(delta > 0).OnlyEnforceIf(rising)

@@ -94,10 +94,16 @@ render/   gantt, chef lanes, checklist - consume a Schedule, know nothing about 
 verify    independent constraint re-check (shares no code with the solver; used in tests)
 ```
 
-Oven model: one dial value per tick, ramp-limited from ambient (so preheating emerges from the
-constraints). A step running in the oven needs the dial inside its window for its whole
-duration. Soft costs (see `weights`): total dial movement, direction reversals, optional steps,
-time between last heating and serving, overall span.
+Oven model: one dial value per tick, starting from ambient (so preheating emerges from the
+constraints). The dial behaves like a real oven heading for a setpoint: it moves at the full
+ramp rate (`up` / `down` °F/min), lands with at most one partial step, then holds. It never
+glides slowly. A step running in the oven needs the dial inside its temperature window, but
+only after its **settle** period (`oven: {settle: 10}` minutes by default, since most food can
+go in while the oven is still heating or cooling; a step can override with
+`oven: {temp: [...], settle: 0}`). The window is always enforced for a step's last tick.
+Soft costs (see `weights`): total dial movement (`temp_variation`), each separate adjustment
+(`temp_change`), direction reversals, optional steps, time between last heating and serving,
+overall span.
 
 Chefs: each chef block (a whole `active` step, or the start / end of a `start_end` step) is
 assigned to a chef. Every chef follows a single route through their blocks; each hop costs

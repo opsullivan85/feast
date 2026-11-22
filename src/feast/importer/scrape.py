@@ -32,7 +32,7 @@ def fetch_recipe(url: str, html_file: Path | None = None) -> RawRecipe:
     for generic in (False, True):
         try:
             if generic:
-                from recipe_scrapers import SchemaScraperFactory
+                from recipe_scrapers._factory import SchemaScraperFactory
 
                 s = SchemaScraperFactory.generate(html, url)
             else:

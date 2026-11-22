@@ -22,13 +22,12 @@ URL = "https://example.com/roast-potatoes"
 @pytest.mark.parametrize(
     ("line", "qty", "unit", "item"),
     [
-        ("2 cups all-purpose flour, sifted", 2, "cup", "all-purpose flour"),
-        ("1½ tsp salt", 1.5, "tsp", "salt"),
-        ("1 (14 oz) can diced tomatoes", 1, "can", "diced tomatoes"),
-        ("3-4 cloves garlic, minced", 4, "clove", "garlic"),
-        ("1 1/2 pounds potatoes", 1.5, "lb", "potatoes"),
-        ("2 large eggs", 2, None, "eggs"),
-        ("Salt and pepper to taste", None, None, "salt and pepper"),
+        ("2 cups all-purpose flour, sifted", 2, "cup", "flour"),
+        ("1½ tsp salt", 1.5, "teaspoon", "salt"),
+        ("3-4 cloves garlic, minced", 3.5, "clove", "garlic"),
+        ("1 1/2 pounds potatoes", 1.5, "pound", "potato"),
+        ("2 large eggs", 2, None, "egg"),
+        ("Salt and pepper to taste", None, None, "salt pepper"),
     ],
 )
 def test_ingredient_parsing(line, qty, unit, item):

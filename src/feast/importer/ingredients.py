@@ -1,96 +1,50 @@
-"""Parse free-text ingredient lines ("1 1/2 cups all-purpose flour, sifted") into fields."""
+"""Parse free-text ingredient lines ("1 1/2 cups all-purpose flour, sifted") into fields,
+using ingredient-slicer, then normalise units with pint and nouns with spaCy."""
 
 from __future__ import annotations
 
-import re
-from fractions import Fraction
+from typing import Any
 
-_UNICODE = {
-    "½": "1/2", "⅓": "1/3", "⅔": "2/3", "¼": "1/4", "¾": "3/4", "⅕": "1/5", "⅛": "1/8",
-    "⅜": "3/8", "⅝": "5/8", "⅞": "7/8",
-}  # fmt: skip
+from ingredient_slicer import IngredientSlicer
 
-# canonical unit -> spellings (lowercase, no trailing period)
-_UNITS = {
-    "tsp": ["tsp", "teaspoon", "teaspoons", "t"],
-    "tbsp": ["tbsp", "tablespoon", "tablespoons", "tbs", "tbl", "T"],
-    "cup": ["cup", "cups", "c"],
-    "fl oz": ["fl oz", "fluid ounce", "fluid ounces"],
-    "pint": ["pint", "pints", "pt"],
-    "quart": ["quart", "quarts", "qt"],
-    "gallon": ["gallon", "gallons", "gal"],
-    "ml": ["ml", "milliliter", "milliliters", "millilitre", "millilitres"],
-    "l": ["l", "liter", "liters", "litre", "litres"],
-    "oz": ["oz", "ounce", "ounces"],
-    "lb": ["lb", "lbs", "pound", "pounds"],
-    "g": ["g", "gram", "grams"],
-    "kg": ["kg", "kilogram", "kilograms"],
-    "pinch": ["pinch", "pinches"],
-    "dash": ["dash", "dashes"],
-    "clove": ["clove", "cloves"],
-    "can": ["can", "cans"],
-    "package": ["package", "packages", "pkg", "packet", "packets"],
-    "stick": ["stick", "sticks"],
-    "slice": ["slice", "slices"],
-    "head": ["head", "heads"],
-    "bunch": ["bunch", "bunches"],
-    "sprig": ["sprig", "sprigs"],
-    "stalk": ["stalk", "stalks"],
-    "jar": ["jar", "jars"],
-}
-_UNIT_OF = {s.lower(): canon for canon, names in _UNITS.items() for s in names}
-_UNIT_OF.pop("t", None)  # too ambiguous ("t" / "T"); treat as part of the name
-
-_NUM = r"(?:\d+\s+\d+/\d+|\d+/\d+|\d+(?:\.\d+)?)"
-_QTY = re.compile(rf"^\s*({_NUM})(?:\s*(?:-|–|to)\s*({_NUM}))?\s*", re.I)
+from feast.importer.nlp import lemma_phrase
 
 
-def _to_float(text: str) -> float:
-    return float(sum(Fraction(p) for p in text.split()))
-
-
-def _normalize(line: str) -> str:
-    for ch, rep in _UNICODE.items():
-        line = re.sub(rf"(\d)\s*{ch}", rf"\1 {rep}", line)  # "1½" -> "1 1/2"
-        line = line.replace(ch, rep)
-    return re.sub(r"\s+", " ", line).strip()
+def _number(value: Any) -> float | None:
+    try:
+        return float(value) if value is not None else None
+    except (TypeError, ValueError):
+        return None
 
 
 def parse_ingredient(line: str) -> dict[str, object]:
-    """Best-effort split into ``quantity`` (a number, or the upper end of a range),
-    ``unit`` (canonical or None), ``item`` and ``note``. Never raises: if nothing parses, the
-    whole line becomes the item."""
-    text = _normalize(line)
+    """``quantity`` (a range gives its mean), ``unit`` (a pint unit name, or a count word
+    such as "clove" / "can"), ``item``, optional ``note``, and the original ``text``."""
     out: dict[str, object] = {"text": line.strip()}
-    quantity: float | None = None
-    m = _QTY.match(text)
-    if m:
-        quantity = _to_float(m.group(2) or m.group(1))
-        text = text[m.end() :]
-
+    try:
+        got = IngredientSlicer(line).to_json()
+    except Exception:  # unparseable junk: keep the whole line as the item
+        got = {}
+    quantity = _number(got.get("quantity"))
+    unit = got.get("standardized_unit") or None
+    item = str(got.get("food") or line).strip()
     notes: list[str] = []
-
-    def take_paren(mo: re.Match[str]) -> str:
-        notes.append(mo.group(1).strip())
-        return " "
-
-    unit: str | None = None
-    # "1 (14 oz) can tomatoes": the parenthetical is a size note, the unit follows it
-    text = re.sub(r"\(([^)]*)\)", take_paren, text).strip()
-    m = re.match(r"([A-Za-z]+(?: oz)?)\.?\s+", text + " ")
-    if m:
-        for cand in (m.group(1).lower(), m.group(1).split()[0].lower()):
-            if cand in _UNIT_OF:
-                unit = _UNIT_OF[cand]
-                text = (text + " ")[len(m.group(0)) if cand == m.group(1).lower() else len(cand) :]
-                text = text.strip().removeprefix("of ").strip()
-                break
-    item, _, tail = text.partition(",")
-    if tail.strip():
-        notes.append(tail.strip())
-    item = re.sub(r"\b(?:to taste|as needed|for serving|for garnish)\b", "", item).strip(" .;")
-    item = re.sub(r"^(?:(?:large|medium|small|fresh|whole|ripe|big)\s+)+", "", item) or line.strip()
-    out.update(quantity=quantity, unit=unit, item=item.lower())
-    if notes:
-        out["note"] = "; ".join(notes)
+    sec_q, sec_u = got.get("secondary_quantity"), got.get("secondary_unit")
+    if quantity is None:
+        unit = None  # "to taste", "a pinch": no amount to total up
+    if sec_q and sec_u:  # "1 (14 oz) can tomatoes": keep the other measure as a note
+        notes.append(f"{sec_q} {sec_u}")
+    item_lemma = lemma_phrase(item)
+    if unit:
+        unit_lemma = lemma_phrase(str(unit))
+        if item_lemma == unit_lemma:
+            unit = None  # "2 eggs": the noun is the counted thing
+        else:
+            first, _, rest = item.partition(" ")
+            if rest and lemma_phrase(first) == unit_lemma:
+                item_lemma = lemma_phrase(rest)  # "cloves garlic" -> "garlic"
+    out.update(quantity=quantity, unit=unit, item=item_lemma or line.strip().lower())
+    note = "; ".join(n for n in notes if n)
+    if note:
+        out["note"] = note
     return out

@@ -123,8 +123,10 @@ a sequential chain of steps (oven temperatures/times, burners, chopping/mixing c
 from the wording; temperatures in °C are converted; a reheat step is added after the last
 heating step). It is a starting point: check the numbers and make independent prep steps parallel.
 
+Parsing uses spaCy (instructions), ingredient-slicer (ingredient lines) and pint (units); the spaCy model is a normal pinned dependency, nothing downloads at run time.
+
 Imported dishes live in `library/imported/`, which is git-ignored (recipe text can be copyrighted;
 each user builds their own library). They are used by name like any other dish. Only the original
 friendsgiving dishes are tracked. `feast shopping` sums ingredients across the meal's dishes
-(cups with tablespoons, pounds with ounces) and groups them by aisle; dishes without an
+(cups with tablespoons, pounds with ounces) and lists each item with the dishes that use it; dishes without an
 ingredient list are reported.

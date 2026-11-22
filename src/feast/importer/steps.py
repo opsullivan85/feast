@@ -8,19 +8,14 @@ it. Edit the generated YAML to split prep work into parallel steps.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass
+from fractions import Fraction
+from typing import TYPE_CHECKING
 
-_SENT = re.compile(r"(?<=[.!?])\s+(?=[A-Z])|\s*;\s*|,?\s+then\s+|,?\s+and then\s+", re.I)
-_TIME = re.compile(
-    r"(\d+(?:\.\d+)?)(?:\s*(?:-|–|to)\s*(\d+(?:\.\d+)?))?\s*(?:more\s+|additional\s+|extra\s+)?(hours?|hrs?|minutes?|mins?)\b",
-    re.I,
-)
-_TEMP = re.compile(r"(\d{3})\s*(?:°|º|degrees?)?\s*(F|C)\b|(\d{3})\s*(?:°|º|degrees?)", re.I)
-_PREHEAT = re.compile(r"\bpre-?heat\b", re.I)
+from feast.importer.nlp import pipeline, ureg
 
-
-def _has(text: str, words: str) -> bool:
-    return re.search(rf"\b(?:{words})\b", text, re.I) is not None
+if TYPE_CHECKING:
+    from spacy.tokens import Span, Token
 
 
 @dataclass
@@ -35,101 +30,193 @@ class Draft:
     burner: str | None = None
     broiler: bool = False
     hands_off: bool = False  # rest / chill / cool: no chef, no equipment
-    verbs: list[str] = field(default_factory=list)
+    verb: str = ""  # lemma of the cooking verb, used to name the step
 
     @property
     def plain(self) -> bool:
         return self.oven is None and self.burner is None and not self.hands_off
 
 
-def _minutes(text: str) -> tuple[int, int] | None:
-    total_lo = total_hi = 0.0
+# What each cooking verb (by lemma) means. This is vocabulary, not parsing: spaCy finds the
+# verbs and their word forms; these sets say what kind of work they are.
+_OVEN = {"bake", "roast"}
+_BROIL = {"broil"}
+_STOVE = {"simmer", "boil", "saute", "sauté", "fry", "sear", "brown", "steam", "reduce", "melt",
+          "toast", "poach", "blanch", "sweat", "cook", "heat", "caramelize"}  # fmt: skip
+_STOVE_SLOW = {"simmer", "boil", "steam", "reduce", "poach"}  # need only a glance now and then
+_REST = {"rest", "cool", "chill", "refrigerate", "freeze", "marinate", "soak", "rise", "proof",
+         "set", "stand", "thaw"}  # fmt: skip
+_CHOP = {"chop", "dice", "slice", "mince", "peel", "cut", "grate", "shred", "julienne", "trim",
+         "core", "carve", "zest", "halve", "crush", "seed"}  # fmt: skip
+_MIX = {"mix", "whisk", "stir", "beat", "combine", "fold", "mash", "knead", "blend", "puree",
+        "cream", "add", "pour", "whip"}  # fmt: skip
+_GATHER = {"season", "sprinkle", "brush", "glaze", "coat", "stuff", "measure", "gather", "rub",
+           "dress", "toss", "spread", "drizzle", "layer", "dust", "dip"}  # fmt: skip
+_SERVE = {"serve", "garnish", "plate", "top", "arrange"}
+_SETTING = {"preheat", "heat", "set", "turn", "reduce", "lower", "increase", "raise", "adjust"}
+_POT = {"pot", "stockpot", "dutch"}
+_PAN = {"pan", "skillet", "saucepan", "saucepot", "wok", "stovetop", "stove"}
+_ACTIONS = {"bring"} | (
+    _OVEN | _BROIL | _STOVE | _REST | _CHOP | _MIX | _GATHER | _SERVE | _SETTING | {"preheat"}
+)
+_JOIN = {"to", "-", "–", "or"}  # "40 to 50", "15-20", "5 or 10"
+_FILLER = {"more", "additional", "extra", "another", "about"}
+
+
+def _numbers_before(tokens: list[Token], end: int) -> tuple[float, float] | None:
+    """The number or range written just before tokens[end]: "40 to 50", "1 1/2", "15-20"."""
+
+    def read(i: int) -> tuple[float, int] | None:  # a number ending at i (maybe "1 1/2")
+        total, seen = 0.0, False
+        while i >= 0 and tokens[i].like_num:
+            try:
+                total += float(Fraction(tokens[i].text.replace(",", "")))
+            except ValueError:
+                return None
+            seen = True
+            i -= 1
+        return (total, i) if seen else None
+
+    i = end - 1
+    while i >= 0 and tokens[i].lemma_.lower() in _FILLER:
+        i -= 1
+    hi = read(i)
+    if hi is None:
+        return None
+    if hi[1] >= 0 and tokens[hi[1]].text.lower() in _JOIN:
+        lo = read(hi[1] - 1)
+        if lo:
+            return lo[0], hi[0]
+    return hi[0], hi[0]
+
+
+def _minutes(tokens: list[Token]) -> tuple[int, int] | None:
+    """Total time stated in the clause, as a (low, high) range in minutes."""
+    lo = hi = 0.0
     found = False
-    for m in _TIME.finditer(text):
-        lo = float(m.group(1))
-        hi = float(m.group(2) or m.group(1))
-        k = 60 if m.group(3).lower().startswith(("h",)) else 1
-        total_lo += lo * k
-        total_hi += hi * k
-        found = True
+    for i, tok in enumerate(tokens):
+        unit = {"minute": "minute", "min": "minute", "hour": "hour", "hr": "hour"}.get(
+            tok.lemma_.lower()
+        )
+        nums = _numbers_before(tokens, i) if unit else None
+        if unit and nums:
+            lo += ureg.Quantity(nums[0], unit).to("minute").magnitude
+            hi += ureg.Quantity(nums[1], unit).to("minute").magnitude
+            found = True
     if not found:
         return None
-    if total_hi == total_lo:  # a single figure: allow a little slack either side
-        slack = max(1, round(total_lo * 0.1))
-        return max(1, round(total_lo - slack)), round(total_hi + slack)
-    return max(1, round(total_lo)), round(total_hi)
+    if lo == hi:  # a single figure: allow a little slack either side
+        slack = max(1, round(lo * 0.1))
+        return max(1, round(lo - slack)), round(hi + slack)
+    return max(1, round(lo)), round(hi)
 
 
-def _temp_f(text: str) -> int | None:
-    m = _TEMP.search(text)
-    if not m:
-        return None
-    if m.group(1):
-        t, unit = int(m.group(1)), m.group(2).upper()
-    else:
-        t, unit = int(m.group(3)), "F"
-    if unit == "C":
-        t = round(t * 9 / 5 + 32)
-    return int(round(t / 5) * 5)
+def _temp_f(tokens: list[Token]) -> int | None:
+    """An oven temperature in the clause ("375°F", "200 degrees C"), in °F to the nearest 5."""
+    for i, tok in enumerate(tokens):
+        if not (tok.like_num and re.fullmatch(r"\d{3}", tok.text)):
+            continue
+        rest = [t.text.lower().strip(".") for t in tokens[i + 1 : i + 4]]
+        scale = next((r[0] for r in rest if r in ("f", "c", "fahrenheit", "celsius")), None)
+        if scale is None and not any(r in ("°", "º", "degree", "degrees") for r in rest):
+            continue
+        q = ureg.Quantity(float(tok.text), "degC" if scale in ("c", "celsius") else "degF")
+        return int(round(q.to("degF").magnitude / 5) * 5)
+    return None
 
 
-def classify(sentence: str, oven_temp: int | None) -> Draft:
-    """Turn one sentence into a Draft. ``oven_temp`` is the last oven temperature mentioned."""
-    d = Draft(text=sentence.strip().rstrip("."))
-    t = _temp_f(sentence)
-    mins = _minutes(sentence)
-    in_oven = _has(sentence, "oven|bake|baked|baking|roast|roasted|roasting") and not _has(
-        sentence, "microwave"
-    )
-    if _has(sentence, "broil|broiler"):
-        d.step_class, d.chef, d.broiler = "baking", "active", True
-        d.oven = (450, 500)
+def _clauses(sentence: Span) -> list[list[Token]]:
+    """Split a sentence into one token list per cooking verb ("reduce ... and roast ...")."""
+    toks = [t for t in sentence if not t.is_space]
+    starts = [i for i, t in enumerate(toks) if t.pos_ == "VERB" and t.lemma_.lower() in _ACTIONS]
+    if not starts:
+        return [toks] if toks else []
+    # words before the first verb ("Meanwhile," / "You") belong with it
+    bounds = [0, *starts[1:], len(toks)]
+    out = []
+    for a, b in zip(bounds, bounds[1:], strict=False):
+        clause = toks[a:b]
+        while clause and (clause[-1].pos_ in ("CCONJ", "PUNCT") or clause[-1].lower_ == "then"):
+            clause = clause[:-1]  # "..., then" / "... and": the joiner belongs to no step
+        out.append(clause)
+    return out
+
+
+def _text(tokens: list[Token]) -> str:
+    text = "".join(t.text_with_ws for t in tokens).strip(" ,;.:")
+    return text[:1].upper() + text[1:]
+
+
+def classify(tokens: list[Token], oven_temp: int | None) -> Draft | None:
+    """One clause -> a Draft, or None if it only sets the oven (preheat / change temperature)."""
+    verb = next((t for t in tokens if t.pos_ == "VERB" and t.lemma_.lower() in _ACTIONS), None)
+    lemmas = {t.lemma_.lower() for t in tokens}
+    d = Draft(text=_text(tokens))
+    t = _temp_f(tokens)
+    mins = _minutes(tokens)
+    if verb is None:
+        d.duration = mins or (5, 10)
+        return d
+    v = verb.lemma_.lower()
+    if v == "bring":  # "bring to a boil"
+        v = "boil"
+    d.verb = v
+    if "oven" in lemmas and v in _SETTING and not mins:
+        return None  # "preheat the oven to 400", "reduce the oven to 375": the dial handles it
+    if v in _BROIL:
+        d.step_class, d.broiler, d.oven = "baking", True, (450, 500)
         d.duration = mins or (3, 6)
-    elif in_oven and (t or oven_temp):
+    elif v in _OVEN or ("oven" in lemmas and v in _STOVE | _SETTING):
         temp = t or oven_temp or 350
-        d.step_class, d.chef = "baking", "start_end"
-        d.oven = (temp - 25, temp + 25)
+        d.step_class, d.chef, d.oven = "baking", "start_end", (temp - 25, temp + 25)
         d.duration = mins or (20, 30)
-    elif _has(sentence, "simmer|boil|saut[eé]|fry|sear|brown|steam|reduce|melt|toast|cook"):
+    elif v in _STOVE and (v != "cook" or lemmas & (_POT | _PAN)):
         d.step_class = "stove"
-        big = _has(sentence, "stockpot|dutch oven|large pot|pasta|noodles|potatoes")
-        small = _has(sentence, "melt|small saucepan|butter")
-        d.burner = "large" if big else ("small" if small and not big else "medium")
-        d.chef = "start_end" if _has(sentence, "simmer|boil|steam|reduce") else "active"
+        d.burner = "large" if lemmas & _POT else ("small" if v == "melt" else "medium")
+        d.chef = "start_end" if v in _STOVE_SLOW else "active"
         d.duration = mins or (8, 15)
-    elif _has(sentence, "rest|cool|chill|refrigerate|freeze|set|stand|marinate|soak|rise|proof"):
-        d.hands_off, d.chef, d.step_class = True, "none", "general"
-        d.duration = mins or (10, 20)
-    elif _has(sentence, "chop|dice|slice|mince|peel|cut|grate|shred|julienne|trim|core|carve"):
+    elif v in _REST:
+        d.step_class, d.chef, d.hands_off, d.duration = "general", "none", True, mins or (10, 20)
+    elif v in _CHOP:
         d.step_class, d.duration = "chopping", mins or (8, 15)
-    elif _has(sentence, "mix|whisk|stir|beat|combine|fold|mash|knead|blend|puree|cream"):
+    elif v in _MIX:
         d.step_class, d.duration = "mixing", mins or (5, 10)
-    elif _has(sentence, "season|sprinkle|brush|glaze|coat|stuff|measure|gather|toss|rub|dress"):
+    elif v in _GATHER:
         d.step_class, d.duration = "gathering", mins or (5, 8)
-    elif _has(sentence, "serve|garnish|plate|top with|arrange"):
+    elif v in _SERVE:
         d.step_class, d.duration = "serving", mins or (3, 5)
     else:
         d.duration = mins or (5, 10)
     return d
 
 
+def _as_command(text: str) -> str:
+    """Recipe steps are imperatives ("Roast for 40 minutes"); the small spaCy model tags the
+    leading verb as a noun unless it sees a subject, so give it one."""
+    text = text.strip()
+    return "You " + text[:1].lower() + text[1:] if text else text
+
+
 def draft_steps(instructions: list[str]) -> list[Draft]:
-    """Split instructions into sentences, classify each, drop pure preheat lines, and merge
+    """Parse instructions into clauses, classify each, track the oven temperature, and merge
     runs of small plain steps of the same class."""
+    nlp = pipeline()
     drafts: list[Draft] = []
     oven_temp: int | None = None
     for block in instructions:
-        for sent in _SENT.split(block):
-            sent = sent.strip()
-            if len(sent) < 4:
-                continue
-            t = _temp_f(sent)
-            if _PREHEAT.search(sent) and not _minutes(sent.split("until")[0]):
-                oven_temp = t or oven_temp  # the oven model preheats on its own
-                continue
-            if t and _has(sent, "oven|bake|roast|temperature|reduce|lower|increase"):
-                oven_temp = t
-            drafts.append(classify(sent, oven_temp))
+        sentences = [s.text for s in nlp(block).sents]
+        for sent in (nlp(_as_command(text)) for text in sentences):
+            for clause in _clauses(sent[:]):
+                if clause and clause[0].text == "You":
+                    clause = clause[1:]
+                if not clause:
+                    continue
+                t = _temp_f(clause)
+                if t:
+                    oven_temp = t
+                d = classify(clause, oven_temp)
+                if d is not None and len(d.text) > 3:
+                    drafts.append(d)
 
     merged: list[Draft] = []
     for d in drafts:
@@ -142,28 +229,10 @@ def draft_steps(instructions: list[str]) -> list[Draft]:
     return merged
 
 
-def _slug(text: str) -> str:
-    return re.sub(r"[^a-z0-9]+", "_", text.lower()).strip("_")
-
-
 def _step_name(d: Draft, taken: set[str]) -> str:
-    base = {
-        "baking": "bake" if d.oven else "assemble",
-        "stove": "cook",
-        "chopping": "chop",
-        "mixing": "mix",
-        "gathering": "season",
-        "serving": "serve",
-    }.get(d.step_class, "rest" if d.hands_off else "prep")
-    if d.broiler:
-        base = "broil"
+    base = d.verb or d.step_class
     if d.oven and not d.broiler:
-        base = "roast" if _has(d.text, "roast|roasted|roasting") else "bake"
-    elif not (d.oven or d.hands_off):
-        # prefer the sentence's own leading verb: "Whisk the eggs" -> whisk
-        first = _slug(d.text.split()[0]) if d.text.split() else ""
-        if first.isalpha() and 3 <= len(first) <= 10 and first not in ("then", "when", "while"):
-            base = first
+        base = base if base in ("bake", "roast") else "bake"
     name, n = base, 2
     while name in taken:
         name, n = f"{base}_{n}", n + 1

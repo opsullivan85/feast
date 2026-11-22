@@ -77,7 +77,7 @@ The shipped defaults come from this: on two independent sets of ~30 scenarios (1
 racks, 3-11 dishes) the defaults score 97-99% on the rubric, i.e. valid schedules, evenly shared
 work, a calm oven and few reheats. Weight changes of 2x in either direction moved the score by
 only a few points, so the defaults sit in a flat, forgiving region. The sweep did show that
-`chef_balance` above ~10 evens out work further and `optional_step` above ~60 trades reheats for
+`chef_balance` above ~10 evens out work further and `optional_step` above ~90 trades reheats for
 a busier oven dial. Results are noisy (the solver is time-limited and parallel), so judge changes
 over many scenarios rather than one.
 
@@ -96,9 +96,9 @@ verify    independent constraint re-check (shares no code with the solver; used 
 
 Oven model: one dial value per tick, starting from ambient (so preheating emerges from the
 constraints). The dial behaves like a real oven heading for a setpoint: it moves at the full
-ramp rate (`up` / `down` °F/min), lands with at most one partial step, then holds. It never
-glides slowly. A step running in the oven needs the dial inside its temperature window, but
-only after its **settle** period (`oven: {settle: 10}` minutes by default, since most food can
+ramp rate (`up` / `down` °F/min), lands with at most one partial step, then holds for at least `min_hold` minutes (15 by
+default, so no instantaneous peaks or dips). A step running in the oven needs the dial inside its
+temperature window, but only after its **settle** period (`oven: {settle: 10}` minutes by default, since most food can
 go in while the oven is still heating or cooling; a step can override with
 `oven: {temp: [...], settle: 0}`). The window is always enforced for a step's last tick.
 Soft costs (see `weights`): total dial movement (`temp_variation`), each separate adjustment

@@ -3,8 +3,8 @@
 * every step running in the oven needs the dial inside its window, once its settle period (the
   first few minutes, while the oven may still be climbing or falling) is over;
 * the dial moves like a real oven heading for a setpoint: at the full ramp rate (up / down),
-  with at most one partial step as it lands, then holds. It never glides slowly. It starts from
-  ambient;
+  with at most one partial step as it lands, then holds for at least ``min_hold`` minutes (no
+  instantaneous peaks or dips). It never glides slowly. It starts from ambient;
 * movement is penalised (total degrees moved, direction reversals, and each separate
   adjustment), which gives the "mostly rising / mostly falling" profile that suits a slow gas
   oven, with a few long moves instead of many small ones.
@@ -60,6 +60,7 @@ def add_oven_temperature(ctx: Ctx) -> None:
             m.Add(temps[t] <= hi).OnlyEnforceIf(running)
 
     # Ramp limits, movement cost, reversal cost.
+    moves: list[cp_model.IntVar] = []
     prev_moving: cp_model.IntVar | None = None
     prev_full_up = prev_full_down = None
     prev: cp_model.LinearExprT = amb
@@ -94,6 +95,7 @@ def add_oven_temperature(ctx: Ctx) -> None:
             # previous tick moved partially (not full rate) => this tick must not move
             m.AddBoolOr([prev_moving.Not(), prev_full_up, prev_full_down, moving.Not()])
         prev_moving, prev_full_up, prev_full_down = moving, full_up, full_down
+        moves.append(moving)
 
         rising, falling = m.NewBoolVar(f"rise{t}"), m.NewBoolVar(f"fall{t}")
         m.Add(delta > 0).OnlyEnforceIf(rising)
@@ -118,3 +120,10 @@ def add_oven_temperature(ctx: Ctx) -> None:
         hot = m.NewBoolVar(f"hot{t}")
         m.Add(temps[t] <= amb).OnlyEnforceIf(hot.Not())
         ctx.oven_hot.append(hot)
+
+    # Minimum dwell: when a move ends (moving, then still), the dial holds for min_hold minutes.
+    hold = -(-oven.min_hold // g.tick)
+    for t in range(n - 1):
+        for k in range(2, hold + 1):
+            if t + k < n:
+                m.Add(moves[t + k] <= 1 - moves[t] + moves[t + 1])

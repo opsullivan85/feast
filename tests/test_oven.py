@@ -1,8 +1,10 @@
+from dataclasses import replace
+
 import pytest
 
 from feast.metrics import schedule_metrics
 from feast.solver import Infeasible, solve
-from feast.verify import assert_valid
+from feast.verify import assert_valid, verify
 from tests.helpers import problem
 
 OVEN = {"slots": 3, "temp_range": [150, 500], "ambient": 70, "ramp": {"up": 10, "down": 4}}
@@ -109,3 +111,27 @@ def test_each_separate_adjustment_is_counted_and_costs():
     s = solve(p)
     assert schedule_metrics(p, s).temp_changes == 1  # one warm-up, no fiddling
     assert s.objective["temp_change"] == p.weights.temp_change
+
+
+def test_dial_never_peaks_instantaneously():
+    # a 400F step and a 250F step would tempt the solver to touch 400 and leave at once
+    steps = {"d": {"hot": oven_step(400, 400, dur=10), "cool": oven_step(250, 250, dur=10)}}
+    p = problem(steps, oven={**OVEN, "min_hold": 20}, start="14:00", serve="19:00")
+    s = solve(p)
+    assert_valid(p, s)  # the verifier checks the minimum dwell
+    temps = [t for _, t in s.oven_trajectory]
+    deltas = [b - a for a, b in zip([OVEN["ambient"], *temps], temps, strict=False)]
+    moves = [i for i, d in enumerate(deltas) if d]
+    for a, b in zip(moves, moves[1:], strict=False):
+        assert b - a == 1 or (b - a - 1) * s.tick >= 20, deltas
+
+
+def test_verifier_rejects_a_short_plateau():
+    p = problem({"d": {"a": oven_step(250, 400)}}, oven=OVEN, start="14:00", serve="19:00")
+    s = solve(p)
+    ticks = len(s.oven_trajectory) - 1
+    # up to 120, hold one tick, up again: a 5 minute plateau where 15 are required
+    fake = [(s.oven_trajectory[i][0], 70) for i in range(ticks)]
+    fake[1:] = [(fake[i][0], v) for i, v in enumerate([120, 120, 170] + [170] * (ticks - 4), 1)]
+    bad = replace(s, oven_trajectory=[*fake, (s.oven_trajectory[-1][0], 170)])
+    assert any("held only" in e for e in verify(p, bad))

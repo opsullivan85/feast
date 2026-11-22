@@ -104,6 +104,17 @@ def _check_oven(problem: Problem, s: Schedule) -> list[str]:
         if d > oven.ramp.up * s.tick + 5 or -d > oven.ramp.down * s.tick + 5:
             errs.append(f"{m}: dial moved {d}F in one tick, beyond ramp limits")
         prev = t
+    deltas = [
+        b - a
+        for a, b in zip(
+            [oven.ambient, *[t for _, t in traj[:-1]]], [t for _, t in traj[:-1]], strict=False
+        )
+    ]
+    moves = [i for i, d in enumerate(deltas) if d]
+    for a, b in zip(moves, moves[1:], strict=False):
+        held = (b - a - 1) * s.tick
+        if 0 < held < oven.min_hold:  # held == 0 is one continuous move
+            errs.append(f"dial held only {held} min at {traj[a][1]}F (minimum {oven.min_hold})")
     for p in s.placements:
         if p.oven_temp_range is None:
             continue
@@ -111,6 +122,9 @@ def _check_oven(problem: Problem, s: Schedule) -> list[str]:
         # the window holds once the settle period is over (and at least for the last tick)
         first = min(p.start + p.oven_settle, p.end - s.tick)
         for m in range(p.start, p.end, s.tick):
+            if m not in temp:
+                errs.append(f"{p.label}: runs outside the planning horizon (minute {m})")
+                break
             if m >= first and not lo <= temp[m] <= hi:
                 errs.append(f"{p.label}: dial {temp[m]} outside [{lo}, {hi}] at {m}")
     return errs

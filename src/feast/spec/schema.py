@@ -81,6 +81,9 @@ class Oven(_Model):
     # (A step can override this with ``oven: {settle: N}``; 0 = the dial must be right from the
     # first minute.)
     settle: int = Field(10, ge=0)
+    # Once the dial arrives at a temperature it stays there at least this many minutes before
+    # moving again, so there are no instantaneous peaks or dips. 0 = no minimum.
+    min_hold: int = Field(15, ge=0)
 
 
 class Burner(_Model):
@@ -187,7 +190,7 @@ class Dish(_Model):
 class Weights(_Model):
     """Soft-objective weights. All are costs per unit (lower total = better)."""
 
-    optional_step: float = 60  # per optional step used (e.g. a reheat)
+    optional_step: float = 90  # per optional step used (e.g. a reheat)
     temp_reversal: float = 60  # per oven up/down direction change
     temp_variation: float = 0.2  # per degree F of oven dial movement
     temp_change: float = 30  # per separate dial adjustment (a run of consecutive moving ticks)

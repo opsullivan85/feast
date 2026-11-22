@@ -95,3 +95,96 @@ def test_starts_from_an_existing_meal(tmp_path):
         library_roots(meal, ROOT / "library") + [FIXTURES], meal=meal, out_dir=tmp_path
     )
     assert app.selected == ["ham", "pie"]
+
+
+def cursor(app):
+    return app.query_one("#dishes", DataTable).cursor_row
+
+
+def test_vim_motions(tmp_path):
+    async def go():
+        app = MealBuilder(roots(), out_dir=tmp_path)
+        async with app.run_test(size=(140, 40)) as pilot:
+            n = len(rows(app))
+            assert cursor(app) == 0
+            await pilot.press("j", "j")
+            assert cursor(app) == 2
+            await pilot.press("k")
+            assert cursor(app) == 1
+            await pilot.press("G")
+            assert cursor(app) == n - 1
+            await pilot.press("g", "g")
+            assert cursor(app) == 0
+            await pilot.press("g", "j")  # a lone g only arms; it must not jump
+            assert cursor(app) == 1
+            await pilot.press("ctrl+d")
+            assert cursor(app) == min(
+                n - 1, 1 + (app.query_one("#dishes", DataTable).size.height - 2) // 2
+            )
+            await pilot.press("ctrl+u")
+            assert cursor(app) <= 1
+            await pilot.press("G", "x")  # x picks, like space
+            assert app.selected == [rows(app)[-1]]
+        return True
+
+    assert run(go())
+
+
+def test_vim_keys_do_not_steal_typing_in_the_filter(tmp_path):
+    async def go():
+        app = MealBuilder(roots(), out_dir=tmp_path)
+        async with app.run_test(size=(140, 40)) as pilot:
+            await pilot.press("slash")
+            await pilot.press("j", "k", "g", "x")
+            assert app.query_one("#filter", Input).value == "jkgx"
+            assert cursor(app) == 0 and app.selected == []
+            await pilot.press("escape")  # back to the list, filter kept
+            assert app.focused is app.query_one("#dishes", DataTable)
+            assert app.query_one("#filter", Input).value == "jkgx"
+        return True
+
+    assert run(go())
+
+
+def test_colon_commands(tmp_path):
+    async def go():
+        app = MealBuilder(roots(), out_dir=tmp_path)
+        async with app.run_test(size=(140, 40)) as pilot:
+            await pilot.press("colon")
+            assert app.query_one("#cmdbox", Input).has_class("shown")
+            await pilot.press(*"sort total", "enter")
+            assert app.sort == "total"
+            app.run_command(":oven none")
+            assert app.oven is False
+            app.run_command(":oven any")
+            app.query_one("#filter", Input).value = "zzz"
+            await pilot.pause()
+            app.run_command(":clear")
+            await pilot.pause()
+            assert app.query_one("#filter", Input).value == "" and rows(app)
+            app.run_command(":bogus")
+            assert "unknown command" in app.status
+            app.selected = ["ham", "pie"]
+            app.run_command(":w vimmeal")
+            await pilot.pause()
+            assert (tmp_path / "vimmeal.yaml").exists()
+            app.run_command(":w")  # no name: opens the save box
+            assert app.query_one("#savebox", Input).has_class("shown")
+            await pilot.press("escape")
+            app.run_command(":wq second")
+            await pilot.pause()
+        return app
+
+    run(go())
+    assert (tmp_path / "second.yaml").exists()
+
+
+def test_colon_q_quits(tmp_path):
+    async def go():
+        app = MealBuilder(roots(), out_dir=tmp_path)
+        async with app.run_test(size=(140, 40)) as pilot:
+            app.run_command(":q")
+            await pilot.pause()
+        return app._exit
+
+    assert run(go())

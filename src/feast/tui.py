@@ -2,9 +2,14 @@
 
     uv run feast tui [meal.yaml]
 
-Type to filter (words must all match name / title / ingredients; ``-word`` excludes), space to
-pick dishes, ``s`` to change the sort, ``o`` to filter by oven use, ``c`` to check that the
-selection can be cooked, ctrl+s to save it as a meal file.
+Type to filter (words must all match name / title / ingredients / tags; ``-word`` excludes,
+``key:value`` filters a facet), space to pick dishes, ``s`` to change the sort, ``o`` to filter
+by oven use, ``c`` to check that the selection can be cooked, ctrl+s to save it as a meal file.
+
+Vim keys work too: ``j``/``k`` move, ``gg``/``G`` jump to the top/bottom, ctrl+d / ctrl+u
+half pages, ``J``/``K`` scroll the detail pane, ``/`` filters (Esc returns to the list), ``x``
+picks, and ``:`` opens a command line: ``:w [name]`` save, ``:q`` quit, ``:wq [name]``,
+``:check``, ``:sort name|active|total|temp``, ``:oven any|oven|none``, ``:clear``.
 """
 
 from __future__ import annotations
@@ -16,7 +21,7 @@ from rich.markup import escape
 from textual import on
 from textual.app import App, ComposeResult
 from textual.binding import Binding
-from textual.containers import Horizontal, Vertical
+from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.widgets import DataTable, Footer, Header, Input, Static
 
 from feast.catalog import SORTS, DishInfo, list_dishes, search
@@ -32,12 +37,12 @@ OVEN_LABEL = {None: "any", True: "oven", False: "no oven"}
 class MealBuilder(App[None]):
     CSS = """
     #left { width: 62%; }
-    #right { width: 38%; border-left: solid $primary; padding: 0 1; }
+    #rightpane { width: 38%; border-left: solid $primary; padding: 0 1; }
     #filter { margin: 0 0 1 0; }
     #dishes { height: 1fr; }
     #summary { height: auto; min-height: 3; border-top: solid $primary; padding: 0 1; }
-    #savebox { display: none; }
-    #savebox.shown { display: block; }
+    #savebox, #cmdbox { display: none; }
+    #savebox.shown, #cmdbox.shown { display: block; }
     """
     BINDINGS = [
         Binding("slash", "focus_filter", "Filter"),
@@ -48,6 +53,19 @@ class MealBuilder(App[None]):
         Binding("ctrl+s", "save", "Save meal"),
         Binding("escape", "escape", "Back", show=False),
         Binding("q", "quit", "Quit"),
+        # vim keys
+        Binding("j", "cursor(1)", show=False),
+        Binding("k", "cursor(-1)", show=False),
+        Binding("g", "go_top", show=False),
+        Binding("G", "cursor_bottom", show=False),
+        Binding("ctrl+d", "half_page(1)", show=False),
+        Binding("ctrl+u", "half_page(-1)", show=False),
+        Binding("ctrl+f", "half_page(2)", show=False),
+        Binding("ctrl+b", "half_page(-2)", show=False),
+        Binding("J", "scroll_detail(1)", show=False),
+        Binding("K", "scroll_detail(-1)", show=False),
+        Binding("x", "toggle_pick", show=False),
+        Binding("colon", "command", ":cmd"),
     ]
 
     def __init__(self, roots: list[Path], meal: Path | None = None, out_dir: Path = Path("meals")):
@@ -60,6 +78,7 @@ class MealBuilder(App[None]):
         self.sort = "name"
         self.oven: bool | None = None
         self.status = ""
+        self._g_pending = False
         if meal is not None:
             data = yaml.safe_load(meal.read_text()) or {}
             dishes = data.get("dishes") or []
@@ -81,8 +100,13 @@ class MealBuilder(App[None]):
                 )
                 yield DataTable(id="dishes", cursor_type="row", zebra_stripes=True)
                 yield Input(placeholder="meal name, Enter to save, Esc to cancel", id="savebox")
+                yield Input(
+                    placeholder=":w name | :q | :check | :sort active | :oven none | :clear",
+                    id="cmdbox",
+                )
                 yield Static(id="summary")
-            yield Static(id="right")
+            with VerticalScroll(id="rightpane"):
+                yield Static(id="right")
         yield Footer()
 
     def on_mount(self) -> None:
@@ -203,7 +227,18 @@ class MealBuilder(App[None]):
 
     @on(Input.Submitted, "#savebox")
     def _save_submitted(self, event: Input.Submitted) -> None:
-        name = event.value.strip().replace(" ", "_")
+        self.save_meal(event.value)
+
+    @on(Input.Submitted, "#cmdbox")
+    def _command_submitted(self, event: Input.Submitted) -> None:
+        box = self.query_one("#cmdbox", Input)
+        box.remove_class("shown")
+        box.value = ""
+        self.query_one("#dishes", DataTable).focus()
+        self.run_command(event.value)
+
+    def save_meal(self, raw_name: str, *, then_quit: bool = False) -> None:
+        name = raw_name.strip().replace(" ", "_")
         box = self.query_one("#savebox", Input)
         if not name:
             return
@@ -216,7 +251,37 @@ class MealBuilder(App[None]):
             box.remove_class("shown")
             box.value = ""
             self.query_one("#dishes", DataTable).focus()
+            if then_quit:
+                self.exit()
         self.update_summary()
+
+    def run_command(self, text: str) -> None:
+        """The ``:`` command line (vim style)."""
+        cmd, _, arg = text.strip().lstrip(":").partition(" ")
+        arg = arg.strip()
+        if cmd in ("q", "quit", "q!"):
+            self.exit()
+        elif cmd in ("w", "write", "wq", "x"):
+            if not self.selected:
+                self.status = "[yellow]pick some dishes first[/]"
+                self.update_summary()
+            elif arg:
+                self.save_meal(arg, then_quit=cmd in ("wq", "x"))
+            else:
+                self.action_save()
+        elif cmd in ("c", "check"):
+            self.action_check()
+        elif cmd == "sort" and arg in SORTS:
+            self.sort = arg
+            self.refresh_table()
+        elif cmd == "oven" and arg in ("any", "oven", "none"):
+            self.oven = {"any": None, "oven": True, "none": False}[arg]
+            self.refresh_table()
+        elif cmd in ("clear", "noh", "nohl"):
+            self.query_one("#filter", Input).value = ""
+        else:
+            self.status = f"[red]unknown command: {escape(text.strip())}[/]"
+            self.update_summary()
 
     # ---- actions -------------------------------------------------------------------------
     def action_focus_filter(self) -> None:
@@ -255,9 +320,62 @@ class MealBuilder(App[None]):
         box.focus()
 
     def action_escape(self) -> None:
-        box = self.query_one("#savebox", Input)
-        box.remove_class("shown")
+        self._g_pending = False
+        for box_id in ("#savebox", "#cmdbox"):
+            self.query_one(box_id, Input).remove_class("shown")
         self.query_one("#dishes", DataTable).focus()
+
+    # ---- vim motions (only when the list has focus, so typing in a box still works) --------
+    def _on_list(self) -> bool:
+        return self.focused is self.query_one("#dishes", DataTable)
+
+    def action_cursor(self, step: int) -> None:
+        if self._on_list():
+            table = self.query_one("#dishes", DataTable)
+            for _ in range(abs(step)):
+                table.action_cursor_down() if step > 0 else table.action_cursor_up()
+
+    def _move_to(self, row: int) -> None:
+        table = self.query_one("#dishes", DataTable)
+        if table.row_count:
+            table.move_cursor(row=max(0, min(row, table.row_count - 1)))
+
+    def action_go_top(self) -> None:
+        """``gg``: the first ``g`` arms it, the second one jumps."""
+        if not self._on_list():
+            return
+        if self._g_pending:
+            self._g_pending = False
+            self._move_to(0)
+        else:
+            self._g_pending = True
+            self.set_timer(0.8, self._disarm_g)
+
+    def _disarm_g(self) -> None:
+        self._g_pending = False
+
+    def action_cursor_bottom(self) -> None:
+        if self._on_list():
+            self._move_to(self.query_one("#dishes", DataTable).row_count - 1)
+
+    def action_half_page(self, direction: int) -> None:
+        if not self._on_list():
+            return
+        table = self.query_one("#dishes", DataTable)
+        page = max(1, table.size.height - 2)
+        rows = (page // 2 if abs(direction) == 1 else page) * (1 if direction > 0 else -1)
+        self._move_to(table.cursor_row + rows)
+
+    def action_scroll_detail(self, direction: int) -> None:
+        if self._on_list():
+            pane = self.query_one("#rightpane", VerticalScroll)
+            pane.scroll_relative(y=3 * direction, animate=False)
+
+    def action_command(self) -> None:
+        if self._on_list():
+            box = self.query_one("#cmdbox", Input)
+            box.add_class("shown")
+            box.focus()
 
     def action_check(self) -> None:
         if not self.selected:

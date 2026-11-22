@@ -131,6 +131,10 @@ The TUI lists every dish with hands-on / total time, oven range and burners; typ
 (`chicken -rice`), `space` to pick, `s` to sort, `o` to filter by oven use, `c` to check the
 selection, `ctrl+s` to save a meal file.
 
+Vim keys work too: `j`/`k`, `gg`/`G`, `ctrl+d`/`ctrl+u`, `x` to pick, `/` to filter (`Esc` goes
+back to the list), `J`/`K` to scroll the detail pane, and a `:` command line (`:w [name]`,
+`:q`, `:wq [name]`, `:check`, `:sort active`, `:oven none`, `:clear`).
+
 ### Letting an agent do it
 
 `.claude/skills/feast-meal/` is a Claude Code skill (and `.claude/agents/meal-builder.md` a

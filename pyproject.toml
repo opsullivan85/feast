@@ -10,6 +10,8 @@ dependencies = [
     "pyyaml>=6.0",
     "matplotlib>=3.8",
     "typer>=0.12",
+    "recipe-scrapers>=15.13.0",
+    "requests>=2.34.2",
 ]
 
 [project.scripts]
@@ -49,3 +51,7 @@ disable_error_code = ["attr-defined"]
 [[tool.mypy.overrides]]
 module = ["ortools.*", "matplotlib.*"]
 ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "feast.importer.scrape"
+disallow_untyped_calls = false

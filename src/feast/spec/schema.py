@@ -120,6 +120,7 @@ def _to_edge(v: Any) -> Any:
 
 
 class Step(_Model):
+    text: str | None = None  # what to do, in words (shown on checklists; not used by the solver)
     # What kind of work this is; chefs' preferences are keyed on this.
     step_class: str = Field("general", alias="class")
     duration: IntRange
@@ -145,7 +146,19 @@ class Step(_Model):
         return self.heat if self.heat is not None else (self.oven or self.burner) is not None
 
 
+class Ingredient(_Model):
+    quantity: float | None = Field(None, ge=0)
+    unit: str | None = None
+    item: str
+    note: str | None = None
+    text: str | None = None  # the original line, if imported
+
+
 class Dish(_Model):
+    title: str | None = None
+    source: str | None = None  # where the recipe came from (URL)
+    servings: int | None = Field(None, gt=0)
+    ingredients: list[Ingredient] = []
     steps: dict[str, Step] = Field(min_length=1)
     # The dish must have been heated within this many minutes of serving (forces a
     # reheat step if one exists). None = no limit.

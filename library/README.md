@@ -12,13 +12,13 @@ A meal file is just:
     earliest_start: "14:00"
     kitchen: home
     chefs: [owen, selina]
-    dishes: [ham, pie, veggies]
+    dishes: [baked_spiral_ham_glazed, pumpkin_pie_classic, roasted_carrots_potatoes_onions]
 
 Tweak a library item in place with `from:`, or override a dish by name:
 
     kitchen: {from: home, oven: {slots: 2}}
     chefs:   [owen, {from: selina, preferences: {baking: 3}}]
-    dishes:  [ham, {pie: {hot_hold: 0}}]
+    dishes:  [baked_spiral_ham_glazed, {pumpkin_pie_classic: {hot_hold: 0}}]
 
 ## Step classes
 

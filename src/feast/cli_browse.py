@@ -74,12 +74,13 @@ def register(app: typer.Typer) -> None:
             max_total=max_total,
             sort=sort,
         )
+        width = min(46, max((len(i.name) for i in found), default=10))
         for i in found:
             temp = f"{i.oven_temp[0]}-{i.oven_temp[1]}F" if i.oven_temp else "no oven"
             burners = "+".join(i.burners) or "-"
             err = f"  !! {i.error}" if i.error else ""
             typer.echo(
-                f"{i.name:<22} {i.title[:34]:<34} {i.active_min:>3}m active "
+                f"{i.name:<{width}} {i.title[:34]:<34} {i.active_min:>3}m active "
                 f"{i.total_min:>4}m total  {temp:<11} burners:{burners}{err}"
             )
         if not found:
@@ -196,6 +197,30 @@ def register(app: typer.Typer) -> None:
             typer.secho(str(e), fg="red", err=True)
             raise typer.Exit(2) from e
         typer.echo(f"wrote {target}; next: feast check {target}")
+
+    @app.command("lint")
+    def lint_cmd(
+        dishes: Annotated[list[str], typer.Argument(help="dish names")],
+        library: Annotated[Path | None, LIBRARY_OPT] = None,
+        quick: Annotated[bool, typer.Option(help="skip the scheduling check")] = False,
+    ) -> None:
+        """Check dishes are complete (tags, ingredients, sane steps, provenance) and can be
+        scheduled alone. Exit status 1 if any dish has problems."""
+        from feast.lint import lint_dish
+
+        roots = _roots(library)
+        failed = 0
+        for name in dishes:
+            problems = lint_dish(name, roots, solve_alone=not quick)
+            if problems:
+                failed += 1
+                typer.secho(f"{name}: {len(problems)} problem(s)", fg="red")
+                for p in problems:
+                    typer.echo(f"  - {p}")
+            else:
+                typer.echo(f"{name}: ok")
+        if failed:
+            raise typer.Exit(1)
 
     @app.command("tags")
     def tags_cmd(library: Annotated[Path | None, LIBRARY_OPT] = None) -> None:

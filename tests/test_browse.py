@@ -103,18 +103,20 @@ def test_tune_scaffolds_an_override_that_keeps_the_lineage(tmp_path):
     (lib / "chefs").mkdir()
     (lib / "kitchens" / "k.yaml").write_text("oven: {slots: 2}\n")
     (lib / "chefs" / "a.yaml").write_text("name: A\n")
-    import_dish("https://example.com/p", lib, name="potatoes", html=SAMPLE)
-    r = runner.invoke(app, ["tune", "potatoes", "--library", str(lib)])
+    import_dish("https://example.com/p", lib, name="roasted_potatoes", html=SAMPLE)
+    r = runner.invoke(app, ["tune", "roasted_potatoes", "--library", str(lib)])
     assert r.exit_code == 0, r.output
-    text = (lib / "overrides" / "dishes" / "potatoes.yaml").read_text()
+    text = (lib / "overrides" / "dishes" / "roasted_potatoes.yaml").read_text()
     assert text.count("provenance:") == 1 and "$replace" in text
-    assert runner.invoke(app, ["tune", "potatoes", "--library", str(lib)]).exit_code == 1  # exists
-    ok = runner.invoke(app, ["tune", "potatoes", "--library", str(lib), "--force"])
+    assert (
+        runner.invoke(app, ["tune", "roasted_potatoes", "--library", str(lib)]).exit_code == 1
+    )  # exists
+    ok = runner.invoke(app, ["tune", "roasted_potatoes", "--library", str(lib), "--force"])
     assert ok.exit_code == 0 and text.count("provenance:") == 1
     meal = lib / "m.yaml"
     meal.write_text("serve_at: '19:00'\nearliest_start: '16:00'\nkitchen: k\nchefs: [a]\n"
-                    "dishes: [potatoes]\n")  # fmt: skip
-    assert load_problem(meal, lib).dishes["potatoes"].steps
+                    "dishes: [roasted_potatoes]\n")  # fmt: skip
+    assert load_problem(meal, lib).dishes["roasted_potatoes"].steps
     assert library_roots(meal, lib)
 
 
@@ -177,10 +179,10 @@ def test_tag_command_writes_a_managed_block_and_keeps_the_rest(tmp_path):
     lib = tmp_path / "library"
     (lib / "kitchens").mkdir(parents=True)
     (lib / "chefs").mkdir()
-    import_dish("https://example.com/p", lib, name="potatoes", html=SAMPLE)
-    f = lib / "overrides" / "dishes" / "potatoes.yaml"
+    import_dish("https://example.com/p", lib, name="roasted_potatoes", html=SAMPLE)
+    f = lib / "overrides" / "dishes" / "roasted_potatoes.yaml"
     f.write_text(f.read_text() + "# our note\nhot_hold: 10\n")
-    run = lambda *a: runner.invoke(app, ["tag", "potatoes", *a, "--library", str(lib)])  # noqa: E731
+    run = lambda *a: runner.invoke(app, ["tag", "roasted_potatoes", *a, "--library", str(lib)])  # noqa: E731
     r = run("course=side", "vibes=light,fresh", "cuisine=American")
     assert r.exit_code == 0, r.output
     text = f.read_text()
@@ -207,3 +209,41 @@ def test_tags_command_lists_vocabulary_and_counts():
 def test_search_passes_dash_words_through():
     r = runner.invoke(app, ["search", "-ham", "course:main"])
     assert r.exit_code == 0 and "ham" not in r.output.split()[0:1]
+
+
+def test_lint_flags_incomplete_dishes_and_passes_good_ones(tmp_path):
+    lib = tmp_path / "library"
+    (lib / "kitchens").mkdir(parents=True)
+    (lib / "chefs").mkdir()
+    import_dish("https://example.com/p", lib, name="roasted_potatoes", html=SAMPLE)
+    r = runner.invoke(app, ["lint", "roasted_potatoes", "--library", str(lib), "--quick"])
+    assert r.exit_code == 1 and "tag 'course' missing" in r.output  # inferred tags are partial
+    for a in ("course=side", "role=vegetable", "cuisine=american", "kind=roast", "vibes=savory"):
+        assert (
+            runner.invoke(app, ["tag", "roasted_potatoes", a, "--library", str(lib)]).exit_code == 0
+        )
+    r = runner.invoke(app, ["lint", "roasted_potatoes", "--library", str(lib), "--quick"])
+    assert "course" not in r.output and "tag 'main'" not in r.output
+    assert runner.invoke(app, ["lint", "nonexistent_dish", "--library", str(lib)]).exit_code == 1
+
+
+def test_import_rejects_generic_and_duplicate_names(tmp_path):
+    lib = tmp_path / "library"
+    one = runner.invoke(
+        app,
+        [
+            "import",
+            "https://example.com/p",
+            "--html",
+            str(SAMPLE),
+            "--library",
+            str(lib),
+            "--name",
+            "ham",
+        ],
+    )
+    assert one.exit_code == 1 and "at least two words" in one.output
+    args = ["import", "https://example.com/p", "--html", str(SAMPLE), "--library", str(lib)]
+    assert runner.invoke(app, [*args, "--name", "roasted_potatoes"]).exit_code == 0
+    again = runner.invoke(app, [*args, "--name", "roasted_potatoes"])
+    assert again.exit_code == 1 and "choose a more specific name" in again.output

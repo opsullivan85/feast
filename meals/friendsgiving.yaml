@@ -4,4 +4,6 @@
 name: Friendsgiving 2026
 serve_at: "19:00"
 earliest_start: "14:00"
-dishes: [ham, pie, veggies, mac_and_cheese, biscuits]
+dishes:
+  [baked_spiral_ham_glazed, pumpkin_pie_classic, roasted_carrots_potatoes_onions,
+   baked_mac_and_cheese_cheddar, buttermilk_biscuits_flaky]

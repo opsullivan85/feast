@@ -19,9 +19,10 @@ def cal():
 
 
 def test_named_scenarios_build_when_their_dishes_exist(cal):
-    # only the original friendsgiving dishes are tracked; the rest need imported recipes
-    p = cal.build(cal.NAMED[0])
-    assert p is not None and len(p.dishes) == len(cal.NAMED[0].dishes)
+    # the named scenarios use imported recipes (per-user); the test fixtures have their own
+    sc = cal.Scenario("fx", "home", ["owen", "selina"], ["ham", "pie", "veggies", "biscuits"], 5)
+    p = cal.build(sc)
+    assert p is not None and len(p.dishes) == 4
     for sc in cal.NAMED:
         have = set(cal.available(cal.ROOTS, "dish"))
         if set(sc.dishes) <= have:
@@ -38,7 +39,8 @@ def test_random_scenarios_are_reproducible_and_buildable(cal):
 
 
 def test_build_applies_overrides_and_rubric_is_complete(cal):
-    p = cal.build(cal.NAMED[0], chef_planning="after")
+    sc = cal.Scenario("fx", "home", ["owen", "selina"], ["ham", "pie", "veggies"], 5)
+    p = cal.build(sc, chef_planning="after")
     assert p.chef_planning == "after"
     assert {n for n, *_ in cal.RUBRIC} >= {"valid", "balanced", "calm_oven", "few_reheats"}
 

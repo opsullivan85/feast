@@ -13,7 +13,13 @@ from typing import Any
 
 import yaml
 
-from feast.importer.convert import RawRecipe, generated_digest, recipe_to_dish, slugify
+from feast.importer.convert import (
+    RawRecipe,
+    check_name,
+    generated_digest,
+    recipe_to_dish,
+    slugify,
+)
 from feast.importer.scrape import fetch_recipe
 from feast.spec.compose import find, find_override
 from feast.spec.errors import ProblemError
@@ -117,9 +123,13 @@ def import_dish(
     dish = recipe_to_dish(raw)
     Dish.model_validate(dish)
     dish_name = name or slugify(raw.title)
+    check_name(dish_name)
     target = imported_path(library, dish_name)
-    if target.exists() and not force:
-        raise ProblemError(f"{target} exists (use --force to overwrite)")
+    if (target.exists() or override_path(library, dish_name).exists()) and not force:
+        raise ProblemError(
+            f"a dish named '{dish_name}' already exists: choose a more specific name "
+            "(different method / cuisine / main ingredient), or use --force to replace it"
+        )
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(
         HEADER.format(url=url, name=dish_name)

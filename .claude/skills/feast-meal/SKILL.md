@@ -12,7 +12,16 @@ check each step's output before going on. Do not edit anything under `library/im
 ## 1. Name the dishes
 
 Split the request into dishes: "sesame chicken on rice with steamed bok choy" is
-`sesame_chicken`, `steamed_rice`, `steamed_bok_choy`. Names are lowercase with underscores.
+`baked_sesame_chicken`, `steamed_jasmine_rice`, `steamed_garlic_bok_choy`.
+
+**Dish names must be descriptive and unique: the library will hold hundreds of dishes.**
+Lowercase, underscores, at least two words and ideally three or four, built from
+*method + flavor/style + main ingredient + dish type*: `baked_spiral_ham_glazed`,
+`pumpkin_pie_classic`, `pan_seared_chicken_thighs_lemon_herb`, `beef_broccoli_stir_fry`,
+`spaghetti_carbonara_creamy`. Never a bare word like `ham`, `pie`, `rice` or `salad`; if a
+variant already exists, say what differs (`fried_rice_egg_scallion` vs `fried_rice_pineapple_shrimp`).
+`feast import` rejects one-word names and names already in the library: pick a more specific
+name rather than forcing it. Always run `feast search` for the main ingredient first.
 Defaults for kitchen, cooks and times come from `feast.yaml` (usually: start 6pm, finish as
 soon as possible); keep them unless the user said otherwise. A fixed dinner time ("ready by
 7") means `--serve-at 19:00`; "start at 5" means `--start 5pm`; times can be written 18:00,
@@ -33,10 +42,10 @@ If a result fits, use its name and skip to the next dish. `uv run feast show NAM
 1. WebSearch for `<dish> recipe`. Pick a page from a real recipe site (not a video, a
    roundup list, or a paywalled page) with an ingredient list, explicit times and
    temperatures.
-2. `uv run feast import URL --name sesame_chicken`
+2. `uv run feast import URL --name baked_sesame_chicken`
    - Exit 0: continue. Exit 1 ("no recipe found" etc.): try a different URL, up to 3 times,
      then tell the user which dish failed.
-3. `uv run feast show sesame_chicken` and read the steps.
+3. `uv run feast show baked_sesame_chicken` and read the steps.
 
 ## 4. Always tune the draft
 
@@ -44,8 +53,8 @@ The importer only guesses a chain of steps from the text: expect 10 to 20 steps 
 fragments for names (`add`, `general`, `turn`) and inflated hands-on time. Treat the draft
 as a skeleton and always rewrite it:
 
-    uv run feast tune sesame_chicken          # copies the draft steps into the tracked override
-    # now edit library/overrides/dishes/sesame_chicken.yaml (keep the lineage block on top)
+    uv run feast tune baked_sesame_chicken          # copies the draft steps into the tracked override
+    # now edit library/overrides/dishes/baked_sesame_chicken.yaml (keep the lineage block on top)
 
 Rewrite the `steps:` block (keep `$replace: true`) using only these fields:
 
@@ -69,15 +78,15 @@ Rules of thumb:
   Cold dishes (salad) get neither.
 - Rice, noodles and steamed vegetables use a burner (`stove`, `chef: start_end`).
 
-Then `uv run feast show sesame_chicken` again: hands-on time should be roughly what the recipe
+Then `uv run feast show baked_sesame_chicken` again: hands-on time should be roughly what the recipe
 says (steamed rice about 15 min, a stir-fry 20 to 30), and every step should be a real action.
 
 ## 4b. Tag the dish
 
 Imports pre-fill a guess. Check it and fix it so the dish can be found later:
 
-    uv run feast tag sesame_chicken            # show
-    uv run feast tag sesame_chicken course=main role=protein cuisine=chinese kind=stir-fry \
+    uv run feast tag baked_sesame_chicken            # show
+    uv run feast tag baked_sesame_chicken course=main role=protein cuisine=chinese kind=stir-fry \
         main=chicken diet= vibes=savory,crispy
 
 Values must come from the vocabulary (`uv run feast tags` lists it; unknown values are
@@ -88,9 +97,17 @@ qualifies). `vibes`: 1 to 4 of light hearty comforting fresh rich savory sweet s
 smoky creamy crispy festive fancy quick make-ahead crowd-pleaser kid-friendly warm cold.
 `cuisine`, `kind` and `main` are free (lowercase): e.g. `main=chicken,broccoli`.
 
+## 4c. Lint every dish you made
+
+    uv run feast lint baked_sesame_chicken steamed_jasmine_rice
+
+It checks the name, tags, ingredient list, step count (2 to 10), fragment step names, sane
+hands-on time, provenance, and that the dish can be scheduled alone. Fix every problem it
+lists (usually `feast tag` or the override file) and re-run until each dish says `ok`.
+
 ## 5. Write and check the meal
 
-    uv run feast meal new sesame_chicken_dinner sesame_chicken steamed_rice steamed_bok_choy
+    uv run feast meal new sesame_chicken_dinner baked_sesame_chicken steamed_jasmine_rice steamed_garlic_bok_choy
     uv run feast check meals/sesame_chicken_dinner.yaml
 
 `OK` means a schedule exists. `INVALID` names the problem (unknown dish, bad temperature

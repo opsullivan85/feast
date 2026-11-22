@@ -2,6 +2,8 @@
 
 Declarative kitchen scheduler (OR-Tools CP-SAT). See README.md.
 
+- Dish names are descriptive and unique (e.g. `pan_seared_chicken_thighs_lemon_herb`, never
+  `chicken`): at least two words, method + style + main ingredient + dish type.
 - Make a meal from a request: use the `feast-meal` skill (or the `meal-builder` agent).
 - Commands: `uv run feast search|show|import|tune|check|solve|shopping|lineage|sync|tui`.
 - Defaults (kitchen, cooks, times): `feast.yaml`. Dishes: `library/` (see library/README.md).

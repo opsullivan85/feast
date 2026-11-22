@@ -32,7 +32,24 @@ class RawRecipe:
 
 
 def slugify(title: str) -> str:
-    return re.sub(r"[^a-z0-9]+", "_", title.lower()).strip("_") or "dish"
+    """A descriptive dish name from a recipe title ("Best Easy Homemade Pumpkin Pie Recipe" ->
+    "pumpkin_pie"): filler words dropped, at most six words."""
+    filler = {"recipe", "best", "easy", "homemade", "the", "a", "perfect", "simple", "ultimate",
+              "how", "to", "make", "classic-style", "quick"}  # fmt: skip
+    words = [w for w in re.sub(r"[^a-z0-9]+", " ", title.lower()).split() if w not in filler]
+    return "_".join(words[:6]) or "dish"
+
+
+def check_name(name: str) -> None:
+    """Dish names must be descriptive enough to stay unique among hundreds of dishes."""
+    from feast.spec.errors import ProblemError
+
+    if not re.fullmatch(r"[a-z0-9]+(_[a-z0-9]+)+", name):
+        raise ProblemError(
+            f"dish name '{name}' must be lowercase_with_underscores and at least two words, "
+            "descriptive enough to stay unique among hundreds of dishes, e.g. "
+            "baked_spiral_ham_glazed, steamed_garlic_bok_choy, pumpkin_pie_classic"
+        )
 
 
 def parse_servings(yields: str | None) -> int | None:

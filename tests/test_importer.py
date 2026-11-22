@@ -73,12 +73,14 @@ def test_cli_import_writes_git_ignored_library_and_solves(tmp_path):
     )
     (lib / "chefs" / "a.yaml").write_text("name: A\n")
     r = CliRunner().invoke(
-        app, ["import", URL, "--html", str(SAMPLE), "--library", str(lib), "--name", "potatoes"]
+        app,
+        ["import", URL, "--html", str(SAMPLE), "--library", str(lib), "--name", "roasted_potatoes"],
     )
     assert r.exit_code == 0, r.output
-    assert (lib / "imported" / "dishes" / "potatoes.yaml").exists()
+    assert (lib / "imported" / "dishes" / "roasted_potatoes.yaml").exists()
     again = CliRunner().invoke(
-        app, ["import", URL, "--html", str(SAMPLE), "--library", str(lib), "--name", "potatoes"]
+        app,
+        ["import", URL, "--html", str(SAMPLE), "--library", str(lib), "--name", "roasted_potatoes"],
     )
     assert again.exit_code == 1 and "--force" in again.output
 
@@ -90,7 +92,7 @@ def test_cli_import_writes_git_ignored_library_and_solves(tmp_path):
                 "earliest_start": "16:00",
                 "kitchen": "k",
                 "chefs": ["a"],
-                "dishes": ["potatoes"],
+                "dishes": ["roasted_potatoes"],
                 "chef_planning": "after",
             }
         )
@@ -99,7 +101,7 @@ def test_cli_import_writes_git_ignored_library_and_solves(tmp_path):
     assert_valid(p, solve(p, time_limit=10))
 
     out = CliRunner().invoke(app, ["shopping", str(meal), "--library", str(lib)])
-    assert out.exit_code == 0 and "potatoes" in out.output and "4 clove" in out.output
+    assert out.exit_code == 0 and "roasted_potatoes" in out.output and "4 clove" in out.output
 
 
 def test_shopping_list_sums_units_across_dishes(tmp_path):

@@ -28,18 +28,18 @@ serve_at: "19:00"
 earliest_start: "14:00"
 kitchen: home
 chefs: [owen, selina]
-dishes: [ham, pie, veggies, mac_and_cheese, biscuits]
+dishes: [baked_spiral_ham_glazed, pumpkin_pie_classic, roasted_carrots_potatoes_onions]
 # optional: tick_minutes, chef_planning, weights: {...}
 ```
 
     uv run feast library                       # what is available (kitchens, chefs, dishes)
     kitchen: {from: home, oven: {slots: 2}}    # tweak a library kitchen / chef in place
-    dishes:  [ham, {pie: {hot_hold: 0}}]       # override a library dish by name
+    dishes:  [baked_spiral_ham_glazed, {pumpkin_pie_classic: {hot_hold: 0}}]
 
 Everything can also be written inline (no library needed). A dish in the library:
 
 ```yaml
-# library/dishes/veggies.yaml
+# library/dishes/roasted_carrots_potatoes_onions.yaml
 hot_hold: 30             # must have been heated within 30 min of serving
 steps:
   chop:   {duration: [8, 12], class: chopping}               # chef: active (default)
@@ -142,8 +142,8 @@ solves) and then solves it properly; the schedule's notes say what it found. The
 `feast.yaml` holds the defaults (kitchen, cooks, serve time), so a meal file can be just dishes:
 
     uv run feast search chicken -rice --no-oven --sort active   # find dishes (-word excludes)
-    uv run feast show ham                                       # a dish as it will be used
-    uv run feast meal new friday ham pie                        # writes meals/friday.yaml
+    uv run feast show baked_spiral_ham_glazed                  # a dish as it will be used
+    uv run feast meal new friday baked_spiral_ham_glazed pumpkin_pie_classic  # writes meals/friday.yaml
     uv run feast check meals/friday.yaml                        # valid, and can a schedule exist?
     uv run feast tui                                            # browse, pick, check, save
 

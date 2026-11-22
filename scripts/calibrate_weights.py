@@ -91,7 +91,13 @@ NAMED = [
         "friendsgiving",
         "home",
         ["owen", "selina"],
-        ["ham", "pie", "veggies", "mac_and_cheese", "biscuits"],
+        [
+            "baked_spiral_ham_glazed",
+            "pumpkin_pie_classic",
+            "roasted_carrots_potatoes_onions",
+            "baked_mac_and_cheese_cheddar",
+            "buttermilk_biscuits_flaky",
+        ],
         5,
     ),
     Scenario(
@@ -134,7 +140,7 @@ NAMED = [
         ["alex", "maya", "priya", "sam"],
         [
             "turkey",
-            "ham",
+            "baked_spiral_ham_glazed",
             "stuffing",
             "mashed_potatoes",
             "dinner_rolls",

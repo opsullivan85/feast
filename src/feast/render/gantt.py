@@ -51,8 +51,14 @@ def plot_gantt(schedule: Schedule, *, bw: bool = False) -> Figure:
                 fontsize=7,
                 bbox=pal.label_box,
             )
+        elif p.start - schedule.earliest_start < 30:  # no room on the left: use the right
+            ax_g.text(p.end + 1.5, i, label, ha="left", va="center", fontsize=7)
         else:  # too narrow for text: put it just left of the bar
             ax_g.text(p.start - 1.5, i, label, ha="right", va="center", fontsize=7)
+    shown = list(reversed(rows))
+    for i in range(1, len(shown)):  # a thin rule between one dish's rows and the next's
+        if shown[i].dish != shown[i - 1].dish:
+            ax_g.axhline(i - 0.5, color="dimgray", lw=0.6, zorder=1.5)
     ax_g.set_yticks(range(len(rows)))
     ax_g.set_yticklabels([p.label for p in reversed(rows)], fontsize=7)
     ax_g.set_ylim(-0.55, len(rows) - 0.45)

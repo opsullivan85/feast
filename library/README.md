@@ -33,3 +33,10 @@ Stick to this vocabulary so chefs' preferences apply across dishes:
 | `stove`     | anything on a burner                            |
 | `mixing`    | stirring, whisking, mashing (bench work)        |
 | `serving`   | plating, garnishing                             |
+
+## Imported recipes
+
+The tracked `dishes/` hold only the original friendsgiving meal. Recipes you pull in with
+`feast import` go to `library/imported/dishes/`, which is git-ignored (recipe text can be
+copyrighted, so each user builds their own library). They are found by name exactly like
+tracked dishes; a tracked dish wins if names collide.

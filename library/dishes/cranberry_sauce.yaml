@@ -1,6 +1,0 @@
-# Served cold: no hot_hold, and the simmer does not count as "heating the dish".
-steps:
-  measure: {duration: [5, 8], class: gathering}
-  simmer:  {duration: [12, 18], class: stove, chef: start_end, burner: small, heat: false,
-            after: [measure]}
-  chill:   {duration: [90, 180], chef: none, after: [simmer]}

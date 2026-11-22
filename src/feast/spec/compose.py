@@ -49,8 +49,11 @@ def library_roots(meal_path: Path, explicit: str | Path | None = None) -> list[P
     roots += [here / "library", here.parent / "library", Path.cwd() / "library"]
     seen: list[Path] = []
     for r in roots:
-        if r not in seen:
-            seen.append(r)
+        # <root>/imported holds recipes pulled in by `feast import`; it is git-ignored, and
+        # tracked library items win over imported ones of the same name.
+        for cand in (r, r / "imported"):
+            if cand not in seen:
+                seen.append(cand)
     return seen
 
 

@@ -1,7 +1,0 @@
-hot_hold: 25
-steps:
-  mix:    {duration: [8, 12], class: mixing}
-  bake:   {duration: [22, 28], class: baking, chef: start_end,
-           oven: {temp: [375, 425]}, after: [mix]}
-  reheat: {duration: [6, 10], class: baking, chef: start_end, optional: true,
-           oven: {temp: [300, 375]}, after: [bake]}

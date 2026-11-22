@@ -1,5 +1,0 @@
-steps:
-  chop_greens: {duration: [10, 15], class: chopping}
-  chop_veg:    {duration: [8, 12], class: chopping}
-  dress:       {duration: [4, 6], class: mixing}
-  toss:        {duration: [3, 5], class: serving, after: [chop_greens, chop_veg, dress]}

@@ -175,7 +175,7 @@ def random_scenarios(n: int, seed: int) -> list[Scenario]:
     while len(out) < n:
         kitchen = rng.choice(kitchens)
         crew = rng.sample(chefs, rng.choice([1, 2, 2, 2, 3, 3, 4]))
-        menu = rng.sample(dishes, rng.randint(3, 9))
+        menu = rng.sample(dishes, rng.randint(min(3, len(dishes)), min(9, len(dishes))))
         sc = Scenario(f"rand{len(out):02d}", kitchen, crew, menu, rng.choice([5, 6, 7]))
         for dish in list(menu):  # drop dishes this kitchen cannot make (e.g. needs a broiler)
             if build(Scenario("t", kitchen, crew, [dish])) is None:
@@ -289,7 +289,10 @@ def main() -> int:
     ap.add_argument("--json", type=Path, help="write the summary here")
     args = ap.parse_args()
 
-    scenarios = ([] if args.no_named else list(NAMED)) + random_scenarios(args.n, args.seed)
+    named = [] if args.no_named else [sc for sc in NAMED if build(sc) is not None]
+    if len(named) < (0 if args.no_named else len(NAMED)):
+        print("(skipping named scenarios whose dishes are not in your library)")
+    scenarios = named + random_scenarios(args.n, args.seed)
     if args.only:
         keep = set(args.only.split(","))
         scenarios = [s for s in scenarios if s.name in keep]

@@ -1,7 +1,0 @@
-hot_hold: 35
-steps:
-  season: {duration: [8, 12], class: gathering}
-  roast:  {duration: [70, 85], class: baking, chef: start_end,
-           oven: {temp: [375, 425]}, after: [season]}
-  rest:   {duration: [12, 18], chef: none, after: [roast]}
-  carve:  {duration: [8, 12], class: chopping, after: [rest]}

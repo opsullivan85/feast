@@ -1,9 +1,0 @@
-hot_hold: 30
-steps:
-  trim:     {duration: [8, 12], class: chopping}
-  sauce:    {duration: [8, 12], class: stove, burner: small}
-  assemble: {duration: [5, 8], class: mixing, after: [trim, sauce]}
-  bake:     {duration: [25, 35], class: baking, chef: start_end,
-             oven: {temp: [325, 375]}, after: [assemble]}
-  reheat:   {duration: [10, 15], class: baking, chef: start_end, optional: true,
-             oven: {temp: [300, 375]}, after: [bake]}

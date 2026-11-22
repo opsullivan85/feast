@@ -1,8 +1,0 @@
-hot_hold: 25
-steps:
-  trim:   {duration: [10, 15], class: chopping}
-  season: {duration: [4, 6], class: gathering, after: [trim]}
-  roast:  {duration: [22, 28], class: baking, chef: start_end,
-           oven: {temp: [400, 450]}, after: [season]}
-  reheat: {duration: [8, 10], class: baking, chef: start_end, optional: true,
-           oven: {temp: [300, 375]}, after: [roast]}

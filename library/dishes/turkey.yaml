@@ -1,8 +1,0 @@
-# ~14 lb bird. Two racks, long and low.
-hot_hold: 60            # rest + carving is ~40-55 min
-steps:
-  prep:   {duration: [20, 30], class: gathering}          # pat dry, butter, season
-  roast:  {duration: [170, 200], class: baking, chef: start_end,
-           oven: {slots: 2, temp: [300, 350]}, after: [prep]}
-  rest:   {duration: [25, 40], chef: none, after: [roast]}
-  carve:  {duration: [12, 18], class: chopping, after: [rest]}

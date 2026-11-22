@@ -1,0 +1,89 @@
+# Written by hand from the Zojirushi NS-TSC10/18 manual (cooking menus, times and recipes).
+# Needs the `rice_cooker` pool (library/kitchens/home.yaml).
+provenance:
+  url: https://m.media-amazon.com/images/I/C1aJKwozHQL.pdf
+  retrieved_at: '2026-11-22T21:04:06+00:00'
+  site: Zojirushi
+  original_title: Micom Rice Cooker & Warmer NS-TSC10 / NS-TSC18 Operating Instructions
+  source_sha256: 1a18b2ed287e0713ca3bf1b243de397e375c4631fa49068e7261782d863b71b6
+  generated_sha256: cef7cc90601efe57e5e80425d7a28d57893a6af6086311a06258aebe6b6eb1e4
+  importer: hand-written from the manual (feast 0.1.0)
+title: Avocado and tuna rice bowl (rice cooked on the White/Sushi menu)
+servings: 5
+tags:
+  course: main
+  role:
+  - protein
+  - carb
+  cuisine:
+  - japanese
+  kind: rice-dish
+  main:
+  - tuna
+  - rice
+  - avocado
+  diet:
+  - pescatarian
+  vibes:
+  - fresh
+  - light
+hot_hold: 720
+ingredients:
+- quantity: 3
+  item: white rice
+  unit: cup
+- quantity: 1
+  item: sashimi-grade tuna
+  unit: pound
+- quantity: 2
+  item: avocados
+- quantity: 4
+  item: soy sauce
+  unit: tablespoon
+- quantity: 1
+  item: wasabi
+  unit: teaspoon
+  note: grated, plus more to serve
+steps:
+  prep:
+    duration:
+    - 5
+    - 10
+    class: gathering
+    text: Measure with the cup, rinse until the water is nearly clear, fill to the water line, close the
+      lid and start
+  cook:
+    duration:
+    - 45
+    - 60
+    class: general
+    chef: none
+    heat: true
+    uses:
+      rice_cooker: 1
+    after:
+    - prep
+    text: Cooker on the WHITE/SUSHI menu
+  slice:
+    duration:
+    - 10
+    - 15
+    class: chopping
+    text: Cut the tuna into 1/2 inch pieces and slice the avocado
+  marinate:
+    duration:
+    - 10
+    - 15
+    chef: none
+    after:
+    - slice
+    text: Marinate the tuna in soy sauce and wasabi
+  assemble:
+    duration:
+    - 5
+    - 10
+    class: serving
+    after:
+    - cook
+    - marinate
+    text: Spoon the rice into bowls and top with the tuna and avocado

@@ -28,6 +28,7 @@ class DishInfo:
     oven_temp: tuple[int, int] | None = None  # lowest / highest oven temperature used
     oven_slots: int = 0  # most racks needed at once
     burners: list[str] = field(default_factory=list)  # burner sizes needed
+    appliances: list[str] = field(default_factory=list)  # kitchen pools used (rice-cooker, ...)
     classes: list[str] = field(default_factory=list)
     tags: Tags = field(default_factory=Tags)
     imported: bool = False
@@ -51,6 +52,7 @@ class DishInfo:
             uses.add("oven")
         if self.burners:
             uses.add("stove")
+        uses |= set(self.appliances)
         effort = "low" if self.active_min <= 20 else "medium" if self.active_min <= 45 else "high"
         span = "quick" if self.total_min <= 45 else "moderate" if self.total_min <= 120 else "long"
         return {
@@ -114,6 +116,7 @@ def describe(name: str, roots: list[Path]) -> DishInfo:
     order = [s.value for s in Size]
     info.burners = sorted({s.burner.value for s in steps.values() if s.burner}, key=order.index)
     info.classes = sorted({s.step_class for s in steps.values()})
+    info.appliances = sorted({p.replace("_", "-") for s in steps.values() for p in s.uses})
     return info
 
 

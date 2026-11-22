@@ -1,0 +1,87 @@
+# Written by hand from the Zojirushi NS-TSC10/18 manual (cooking menus, times and recipes).
+# Needs the `rice_cooker` pool (library/kitchens/home.yaml).
+provenance:
+  url: https://m.media-amazon.com/images/I/C1aJKwozHQL.pdf
+  retrieved_at: '2026-11-22T21:04:06+00:00'
+  site: Zojirushi
+  original_title: Micom Rice Cooker & Warmer NS-TSC10 / NS-TSC18 Operating Instructions
+  source_sha256: 1a18b2ed287e0713ca3bf1b243de397e375c4631fa49068e7261782d863b71b6
+  generated_sha256: 9542e687a543357d5c6c6e0797761a0188bddc401f246d1d8251c20c019eb972
+  importer: hand-written from the manual (feast 0.1.0)
+title: Sponge cake baked in the rice cooker (Cake menu)
+servings: 6
+tags:
+  course: dessert
+  role:
+  - treat
+  cuisine:
+  - japanese
+  kind: cake
+  main:
+  - eggs
+  - flour
+  diet:
+  - vegetarian
+  vibes:
+  - sweet
+  - light
+ingredients:
+- quantity: 4.2
+  item: all-purpose flour
+  unit: ounce
+  note: sifted; 6.3 oz in the larger model
+- quantity: 4
+  item: eggs
+  note: yolks and whites separated (6 in the larger model)
+- quantity: 3.5
+  item: sugar
+  unit: ounce
+- quantity: 1
+  item: milk
+  unit: tablespoon
+- quantity: 0.7
+  item: butter
+  unit: ounce
+  note: melted
+- quantity: null
+  item: vanilla extract
+  note: to taste
+- quantity: null
+  item: butter
+  note: to grease the pot
+steps:
+  batter:
+    duration:
+    - 20
+    - 30
+    class: mixing
+    text: Grease the pot, whip whites with the sugar, beat in yolks and vanilla, fold in the flour then
+      the warm milk and butter (no baking powder)
+  bake:
+    duration:
+    - 45
+    - 65
+    class: general
+    chef: none
+    heat: true
+    uses:
+      rice_cooker: 1
+    after:
+    - batter
+    text: Pour the batter in, tap out air bubbles and run the CAKE menu
+  cool:
+    duration:
+    - 20
+    - 30
+    chef: none
+    after:
+    - bake
+    text: Turn the cake out straight away and let it cool
+  frost:
+    duration:
+    - 10
+    - 15
+    class: gathering
+    after:
+    - cool
+    text: Frost with whipped cream and fruit

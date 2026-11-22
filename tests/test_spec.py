@@ -75,7 +75,7 @@ def test_rejects_burner_too_big_and_unknown_pool():
     d["dishes"]["veg"]["steps"]["chop"]["uses"] = {"mixer": 1}
     with pytest.raises(ProblemError) as e:
         parse_problem(d)
-    assert "no burner of size large" in str(e.value) and "unknown resource pool" in str(e.value)
+    assert "no burner of size large" in str(e.value) and "no 'mixer'" in str(e.value)
 
 
 def test_optional_step_cannot_be_a_predecessor():

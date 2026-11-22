@@ -12,7 +12,7 @@ check each step's output before going on. Do not edit anything under `library/im
 ## 1. Name the dishes
 
 Split the request into dishes: "sesame chicken on rice with steamed bok choy" is
-`baked_sesame_chicken`, `steamed_jasmine_rice`, `steamed_garlic_bok_choy`.
+`baked_sesame_chicken`, `white_rice_rice_cooker`, `steamed_garlic_bok_choy`.
 
 **Dish names must be descriptive and unique: the library will hold hundreds of dishes.**
 Lowercase, underscores, at least two words and ideally three or four, built from
@@ -36,6 +36,16 @@ to `feast meal new` in step 5 (they are written into the meal file), or to `feas
     uv run feast search --no-oven --max-active 20
 
 If a result fits, use its name and skip to the next dish. `uv run feast show NAME` prints it.
+
+**Rice and steamed food: use the rice cooker.** The home kitchen has a Zojirushi rice cooker
+(a `rice_cooker` pool: one pot, one thing at a time). Plain rice, brown rice, sushi rice,
+porridge, quick rice and steamed vegetables, fish, chicken and dumplings already exist as
+`*_rice_cooker` dishes (`uv run feast search uses:rice-cooker`). Use those; do not import
+stovetop rice or steaming recipes. Only flavored rices (coconut, cilantro-lime) are stovetop
+dishes. These were written by hand from the manual and live in `library/dishes/`. If a request
+needs a new cooker dish, write it in `library/dishes/` the same way: `uses: {rice_cooker: 1}`,
+`chef: none`, `heat: true` on the cooking step, a short active prep step before and a stir or
+serve step after it, and `hot_hold: 720` for rice (it keeps warm for up to 12 hours).
 
 ## 3. Import a recipe for each missing dish
 
@@ -100,7 +110,7 @@ smoky creamy crispy festive fancy quick make-ahead crowd-pleaser kid-friendly wa
 
 ## 4c. Lint every dish you made
 
-    uv run feast lint baked_sesame_chicken steamed_jasmine_rice
+    uv run feast lint baked_sesame_chicken steamed_garlic_bok_choy
 
 It checks the name, tags, ingredient list, step count (2 to 10), fragment step names, sane
 hands-on time, provenance, and that the dish can be scheduled alone. Fix every problem it
@@ -108,7 +118,7 @@ lists (usually `feast tag` or the override file) and re-run until each dish says
 
 ## 5. Write and check the meal
 
-    uv run feast meal new sesame_chicken_dinner baked_sesame_chicken steamed_jasmine_rice steamed_garlic_bok_choy
+    uv run feast meal new sesame_chicken_dinner baked_sesame_chicken white_rice_rice_cooker steamed_garlic_bok_choy
     uv run feast check meals/sesame_chicken_dinner.yaml
 
 `OK` means a schedule exists. `INVALID` names the problem (unknown dish, bad temperature

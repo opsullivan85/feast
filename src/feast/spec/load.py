@@ -92,7 +92,10 @@ def _check(p: Problem) -> None:
                 errs.append(f"{where}: no burner of size {s.burner.value} or larger")
             for pool, n in s.uses.items():
                 if pool not in k.pools:
-                    errs.append(f"{where}: unknown resource pool '{pool}'")
+                    errs.append(
+                        f"{where}: this kitchen has no '{pool}' "
+                        f"(its pools: {', '.join(k.pools) or 'none'})"
+                    )
                 elif n > k.pools[pool]:
                     errs.append(f"{where}: needs {n} of '{pool}', kitchen has {k.pools[pool]}")
             if k.oven is not None and s.oven is not None:

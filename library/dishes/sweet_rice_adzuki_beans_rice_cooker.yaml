@@ -1,0 +1,94 @@
+# Written by hand from the Zojirushi NS-TSC10/18 manual (cooking menus, times and recipes).
+# Needs the `rice_cooker` pool (library/kitchens/home.yaml).
+provenance:
+  url: https://m.media-amazon.com/images/I/C1aJKwozHQL.pdf
+  retrieved_at: '2026-11-22T21:04:06+00:00'
+  site: Zojirushi
+  original_title: Micom Rice Cooker & Warmer NS-TSC10 / NS-TSC18 Operating Instructions
+  source_sha256: 1a18b2ed287e0713ca3bf1b243de397e375c4631fa49068e7261782d863b71b6
+  generated_sha256: 0e9493483475fd3ca0f375c10ed1754e9d2ca189d06190a8e03ead9886ef3783
+  importer: hand-written from the manual (feast 0.1.0)
+title: Sweet rice with adzuki beans (Sweet menu)
+servings: 5
+tags:
+  course: side
+  role:
+  - carb
+  cuisine:
+  - japanese
+  kind: rice-dish
+  main:
+  - sweet-rice
+  - adzuki-beans
+  diet:
+  - vegan
+  - gluten-free
+  vibes:
+  - sweet
+  - festive
+  - warm
+hot_hold: 720
+ingredients:
+- quantity: 3
+  item: sweet (glutinous) rice
+  unit: cup
+- quantity: 2
+  item: adzuki beans
+  unit: ounce
+- quantity: null
+  item: salt
+  note: with toasted sesame seeds, to taste
+steps:
+  wash:
+    duration:
+    - 5
+    - 5
+    class: gathering
+    text: Wash the rice and drain it
+  soak:
+    duration:
+    - 30
+    - 30
+    chef: none
+    after:
+    - wash
+    text: Let the rice drain and rest for about 30 minutes
+  boil_beans:
+    duration:
+    - 25
+    - 30
+    class: stove
+    chef: start_end
+    burner: medium
+    text: Boil the adzuki beans briefly, then simmer in fresh water until just soft; keep the cooking
+      liquid
+  load:
+    duration:
+    - 5
+    - 10
+    class: gathering
+    after:
+    - soak
+    - boil_beans
+    text: Put the rice in the pot, add the bean liquid to the sweet-rice line, stir and level the beans
+      on top
+  cook:
+    duration:
+    - 45
+    - 50
+    class: general
+    chef: none
+    heat: true
+    uses:
+      rice_cooker: 1
+    after:
+    - load
+    text: Cooker on the SWEET menu
+  serve:
+    duration:
+    - 5
+    - 5
+    class: serving
+    after:
+    - cook
+    text: Loosen the rice and sprinkle with sesame salt

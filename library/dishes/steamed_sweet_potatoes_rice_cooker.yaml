@@ -1,0 +1,61 @@
+# Written by hand from the Zojirushi NS-TSC10/18 manual (cooking menus, times and recipes).
+# Needs the `rice_cooker` pool (library/kitchens/home.yaml).
+provenance:
+  url: https://m.media-amazon.com/images/I/C1aJKwozHQL.pdf
+  retrieved_at: '2026-11-22T21:04:06+00:00'
+  site: Zojirushi
+  original_title: Micom Rice Cooker & Warmer NS-TSC10 / NS-TSC18 Operating Instructions
+  source_sha256: 1a18b2ed287e0713ca3bf1b243de397e375c4631fa49068e7261782d863b71b6
+  generated_sha256: d38be595031a46fd4c99d1f9504ef69ef269b1455a58a7a2221e9385d9054a8a
+  importer: hand-written from the manual (feast 0.1.0)
+title: Steamed sweet potatoes in the rice cooker
+servings: 2
+tags:
+  course: staple
+  role:
+  - carb
+  - vegetable
+  cuisine:
+  - international
+  kind: vegetables
+  diet:
+  - vegan
+  - gluten-free
+  vibes:
+  - sweet
+  - comforting
+  main:
+  - sweet-potato
+hot_hold: 20
+ingredients:
+- quantity: 10.5
+  item: sweet potato
+  unit: ounce
+  note: about 1
+steps:
+  prep:
+    duration:
+    - 5
+    - 10
+    class: chopping
+    text: Cut into bite-size pieces; add water to the pot
+  steam:
+    duration:
+    - 35
+    - 40
+    class: general
+    chef: none
+    heat: true
+    uses:
+      rice_cooker: 1
+    after:
+    - prep
+    text: 'Steam menu: water in the pot, food in the basket, set the time'
+  serve:
+    duration:
+    - 5
+    - 5
+    class: serving
+    after:
+    - steam
+    text: Lift out the basket at once and serve

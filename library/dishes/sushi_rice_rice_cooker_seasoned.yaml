@@ -1,0 +1,68 @@
+# Written by hand from the Zojirushi NS-TSC10/18 manual (cooking menus, times and recipes).
+# Needs the `rice_cooker` pool (library/kitchens/home.yaml).
+provenance:
+  url: https://m.media-amazon.com/images/I/C1aJKwozHQL.pdf
+  retrieved_at: '2026-11-22T21:04:06+00:00'
+  site: Zojirushi
+  original_title: Micom Rice Cooker & Warmer NS-TSC10 / NS-TSC18 Operating Instructions
+  source_sha256: 1a18b2ed287e0713ca3bf1b243de397e375c4631fa49068e7261782d863b71b6
+  generated_sha256: 489e3b95a5ddf474390e5a42a19edc477d7abb10b1e0c12ed2d25d64d5de0e71
+  importer: hand-written from the manual (feast 0.1.0)
+title: Sushi rice in the rice cooker with seasoned vinegar
+servings: 5
+tags:
+  course: staple
+  role:
+  - carb
+  cuisine:
+  - japanese
+  kind: rice-dish
+  main:
+  - sushi-rice
+  diet:
+  - vegan
+  - gluten-free
+  vibes:
+  - tangy
+  - light
+ingredients:
+- quantity: 3
+  item: short-grain white rice
+  unit: cup
+- quantity: 4
+  item: rice vinegar
+  unit: tablespoon
+- quantity: 1
+  item: sugar
+  unit: tablespoon
+- quantity: 1.5
+  item: salt
+  unit: teaspoon
+steps:
+  prep:
+    duration:
+    - 5
+    - 10
+    class: gathering
+    text: Rinse the rice well, fill to the sushi-rice line, close the lid and start
+  cook:
+    duration:
+    - 45
+    - 60
+    class: general
+    chef: none
+    heat: true
+    uses:
+      rice_cooker: 1
+    after:
+    - prep
+    text: Cooker on the WHITE/SUSHI menu
+  season:
+    duration:
+    - 10
+    - 15
+    class: mixing
+    after:
+    - cook
+    text: Turn the hot rice into a wooden tub, pour over the mixed vinegar, sugar and salt and fold while
+      fanning to cool

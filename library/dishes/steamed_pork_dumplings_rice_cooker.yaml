@@ -1,0 +1,59 @@
+# Written by hand from the Zojirushi NS-TSC10/18 manual (cooking menus, times and recipes).
+# Needs the `rice_cooker` pool (library/kitchens/home.yaml).
+provenance:
+  url: https://m.media-amazon.com/images/I/C1aJKwozHQL.pdf
+  retrieved_at: '2026-11-22T21:04:06+00:00'
+  site: Zojirushi
+  original_title: Micom Rice Cooker & Warmer NS-TSC10 / NS-TSC18 Operating Instructions
+  source_sha256: 1a18b2ed287e0713ca3bf1b243de397e375c4631fa49068e7261782d863b71b6
+  generated_sha256: 5f60b49819bb937c418ad522d17947e34d0dcc261e08c35a43a0b127373d4329
+  importer: hand-written from the manual (feast 0.1.0)
+title: Steamed dumplings in the rice cooker (fresh or frozen)
+servings: 2
+tags:
+  course: starter
+  role:
+  - protein
+  - carb
+  cuisine:
+  - chinese
+  kind: dumpling
+  main:
+  - pork
+  - dumplings
+  vibes:
+  - savory
+  - warm
+hot_hold: 20
+ingredients:
+- quantity: 7
+  item: dumplings
+  unit: ounce
+  note: pot stickers, jiaozi or xiaolongbao
+steps:
+  prep:
+    duration:
+    - 5
+    - 10
+    class: gathering
+    text: Space the dumplings in the basket, lined with cabbage so they do not stick
+  steam:
+    duration:
+    - 15
+    - 20
+    class: general
+    chef: none
+    heat: true
+    uses:
+      rice_cooker: 1
+    after:
+    - prep
+    text: 'Steam menu: water in the pot, food in the basket, set the time'
+  serve:
+    duration:
+    - 5
+    - 5
+    class: serving
+    after:
+    - steam
+    text: Serve with soy sauce and vinegar

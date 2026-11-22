@@ -39,7 +39,7 @@ CUISINE_GROUPS = {
 
 # Facets computed from the steps, searchable as `uses:oven`, `effort:low`, `time:quick`
 DERIVED = {
-    "uses": ("oven", "stove", "no-cook"),
+    "uses": ("oven", "stove", "no-cook", "rice-cooker", "broiler"),
     "effort": ("low", "medium", "high"),  # hands-on minutes: <= 20, <= 45, more
     "time": ("quick", "moderate", "long"),  # start to finish: <= 45, <= 120, more
 }

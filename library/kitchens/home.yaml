@@ -1,4 +1,6 @@
-# Our kitchen: slow old gas oven (3 racks), 4 burners, a broiler.
+# Our kitchen: slow old gas oven (3 racks), 4 burners, a broiler, and a Zojirushi NS-TSC10/18
+# micom rice cooker (one pot: only one rice-cooker dish can run at a time; dishes that use it
+# are named *_rice_cooker and need the `rice_cooker` pool).
 # Deg F per minute for the oven dial; measure yours!
 oven:
   slots: 3
@@ -12,3 +14,4 @@ burners:
   - {name: small2, size: small}
 pools:
   broiler: 1
+  rice_cooker: 1

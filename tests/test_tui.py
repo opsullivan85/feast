@@ -13,8 +13,23 @@ ROOT = Path(__file__).parent.parent
 FIXTURES = ROOT / "tests" / "fixtures" / "library"
 
 
+def _isolated_library() -> Path:
+    """Only the hand-written reference dishes, plus the real kitchens and chefs: the tracked
+    library's own dishes (rice cooker, ...) would change what the list shows."""
+    import tempfile
+
+    d = Path(tempfile.mkdtemp(prefix="feast-tui-lib-"))
+    (d / "dishes").symlink_to(FIXTURES / "dishes")
+    (d / "kitchens").symlink_to(ROOT / "library" / "kitchens")
+    (d / "chefs").symlink_to(ROOT / "library" / "chefs")
+    return d
+
+
+ISOLATED = _isolated_library()
+
+
 def roots():
-    return [ROOT / "library", FIXTURES]
+    return [ISOLATED]
 
 
 def run(coro):

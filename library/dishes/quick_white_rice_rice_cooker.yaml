@@ -1,0 +1,64 @@
+# Written by hand from the Zojirushi NS-TSC10/18 manual (cooking menus, times and recipes).
+# Needs the `rice_cooker` pool (library/kitchens/home.yaml).
+provenance:
+  url: https://m.media-amazon.com/images/I/C1aJKwozHQL.pdf
+  retrieved_at: '2026-11-22T21:04:06+00:00'
+  site: Zojirushi
+  original_title: Micom Rice Cooker & Warmer NS-TSC10 / NS-TSC18 Operating Instructions
+  source_sha256: 1a18b2ed287e0713ca3bf1b243de397e375c4631fa49068e7261782d863b71b6
+  generated_sha256: 707fe9ffdcf40f4059f3f086cf5c56df7c4695eba36ea0575699d84894e21734
+  importer: hand-written from the manual (feast 0.1.0)
+title: Quick white rice in the rice cooker (Quick menu)
+servings: 4
+tags:
+  course: staple
+  role:
+  - carb
+  cuisine:
+  - international
+  kind: rice-dish
+  main:
+  - rice
+  diet:
+  - vegan
+  - gluten-free
+  vibes:
+  - light
+  - quick
+  - warm
+hot_hold: 720
+ingredients:
+- quantity: 3
+  item: white rice
+  unit: cup
+- quantity: null
+  item: water
+  note: to the white-rice line
+steps:
+  prep:
+    duration:
+    - 5
+    - 10
+    class: gathering
+    text: Measure with the cup, rinse until the water is nearly clear, fill to the water line, close the
+      lid and start
+  cook:
+    duration:
+    - 30
+    - 45
+    class: general
+    chef: none
+    heat: true
+    uses:
+      rice_cooker: 1
+    after:
+    - prep
+    text: Cooker on the QUICK menu; it switches to keep-warm when done
+  fluff:
+    duration:
+    - 5
+    - 5
+    class: mixing
+    after:
+    - cook
+    text: Stir and loosen the rice right away; the texture is slightly firmer

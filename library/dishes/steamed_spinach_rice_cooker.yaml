@@ -1,0 +1,59 @@
+# Written by hand from the Zojirushi NS-TSC10/18 manual (cooking menus, times and recipes).
+# Needs the `rice_cooker` pool (library/kitchens/home.yaml).
+provenance:
+  url: https://m.media-amazon.com/images/I/C1aJKwozHQL.pdf
+  retrieved_at: '2026-11-22T21:04:06+00:00'
+  site: Zojirushi
+  original_title: Micom Rice Cooker & Warmer NS-TSC10 / NS-TSC18 Operating Instructions
+  source_sha256: 1a18b2ed287e0713ca3bf1b243de397e375c4631fa49068e7261782d863b71b6
+  generated_sha256: c4b046e3ddc2549b9fd301e52cd8ef63150fb249f25b9463caa28223103f8c4f
+  importer: hand-written from the manual (feast 0.1.0)
+title: Steamed spinach in the rice cooker
+servings: 2
+tags:
+  course: staple
+  role:
+  - vegetable
+  cuisine:
+  - international
+  kind: vegetables
+  diet:
+  - vegan
+  - gluten-free
+  vibes:
+  - light
+  - fresh
+  main:
+  - spinach
+hot_hold: 20
+ingredients:
+- quantity: 3.5
+  item: spinach
+  unit: ounce
+steps:
+  prep:
+    duration:
+    - 5
+    - 10
+    class: chopping
+    text: Wash the spinach; add water to the pot
+  steam:
+    duration:
+    - 15
+    - 15
+    class: general
+    chef: none
+    heat: true
+    uses:
+      rice_cooker: 1
+    after:
+    - prep
+    text: 'Steam menu: water in the pot, food in the basket, set the time'
+  serve:
+    duration:
+    - 5
+    - 5
+    class: serving
+    after:
+    - steam
+    text: Lift out at once and squeeze or serve

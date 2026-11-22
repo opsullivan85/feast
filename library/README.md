@@ -101,4 +101,21 @@ No recipe text is tracked in git. Dishes come from public recipes via `feast imp
   and with what it was imported, which keys the tuning touches, and warnings: the draft was
   edited by hand, or the tuning was made against an older draft than the current import.
 
-A tracked dish in `dishes/` (none right now) wins over an imported one of the same name.
+A tracked dish in `dishes/` wins over an imported one of the same name.
+
+## Hand-written dishes and the rice cooker
+
+Dishes that don't come from a web page live in `library/dishes/` (tracked), with a `provenance:`
+block naming their source. The 21 `*_rice_cooker` dishes are written from the Zojirushi
+NS-TSC10/18 manual: the White/Sushi, Quick, Brown, Porridge, Mixed, Sweet, Steam and Cake menus
+with the manual's times (the two models' ranges are merged), the steaming times per food, and
+its sushi, mixed-rice, sweet-rice, tuna-bowl and cake recipes. The home kitchen declares the
+cooker as a pool (`pools: {rice_cooker: 1}`), so the solver runs only one cooker dish at a time
+and the resource page shows a "Rice Cooker" lane. A cooking step looks like:
+
+    cook: {duration: [45, 60], chef: none, heat: true, uses: {rice_cooker: 1}}
+
+`chef: none` (nobody has to watch it), `heat: true` (it heats the dish even though it uses no oven
+or burner), and rice dishes carry `hot_hold: 720` because the cooker keeps rice warm for up to 12
+hours. Other kitchens have no `rice_cooker`, so those dishes are rejected there with a message
+naming the pools the kitchen does have. Find them with `feast search uses:rice-cooker`.

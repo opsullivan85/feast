@@ -1,3 +1,4 @@
+tags: {course: main, role: [protein], cuisine: [american], kind: roast, main: [ham], vibes: [savory, festive]}
 hot_hold: 30
 steps:
   glaze:         {duration: [10, 15], class: gathering}

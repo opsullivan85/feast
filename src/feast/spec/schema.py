@@ -15,9 +15,12 @@ from pydantic import (
     BeforeValidator,
     ConfigDict,
     Field,
+    ValidationInfo,
     field_validator,
     model_validator,
 )
+
+from feast.vocab import COURSES, DIETS, ROLES, VIBES, norm
 
 
 def _to_range(v: Any) -> Any:
@@ -176,8 +179,58 @@ class Provenance(_Model):
     importer: str  # e.g. "feast 0.1.0 / recipe-scrapers 15.11.0"
 
 
+class Tags(_Model):
+    """Searchable metadata about a dish (all optional). See feast.vocab for the vocabularies."""
+
+    course: str | None = None  # starter, main, side, soup, dessert, ...
+    role: list[str] = []  # protein, carb, vegetable, ...
+    cuisine: list[str] = []  # chinese, indian, italian, american, ... (groups: asian, ...)
+    kind: str | None = None  # soup, pasta, stir-fry, pie, ...
+    main: list[str] = []  # primary ingredients: chicken, rice
+    diet: list[str] = []  # vegetarian, gluten-free, ...
+    vibes: list[str] = []  # light, hearty, comforting, spicy, ...
+
+    @model_validator(mode="before")
+    @classmethod
+    def _scalars(cls, data: Any) -> Any:
+        if isinstance(data, dict):  # allow `role: protein` as well as `role: [protein]`
+            data = dict(data)
+            for k in ("role", "cuisine", "main", "diet", "vibes"):
+                if isinstance(data.get(k), str):
+                    data[k] = [x.strip() for x in data[k].split(",") if x.strip()]
+        return data
+
+    @field_validator("course")
+    @classmethod
+    def _course(cls, v: str | None) -> str | None:
+        if v is None:
+            return None
+        v = norm(v)
+        if v not in COURSES:
+            raise ValueError(f"unknown course '{v}'; use one of: {', '.join(COURSES)}")
+        return v
+
+    @field_validator("kind")
+    @classmethod
+    def _kind(cls, v: str | None) -> str | None:
+        return norm(v) if v else None
+
+    @field_validator("role", "diet", "vibes", "cuisine", "main")
+    @classmethod
+    def _lists(cls, v: list[str], info: ValidationInfo) -> list[str]:
+        out = list(dict.fromkeys(norm(x) for x in v))
+        closed = {"role": ROLES, "diet": DIETS, "vibes": VIBES}.get(info.field_name or "")
+        bad = [x for x in out if closed is not None and x not in closed]
+        if bad:
+            raise ValueError(
+                f"unknown {info.field_name} {bad}; use one of: {', '.join(closed or ())}"
+            )
+        return out
+
+
 class Dish(_Model):
     title: str | None = None
+    tags: Tags = Tags()
     provenance: Provenance | None = None
     servings: int | None = Field(None, gt=0)
     ingredients: list[Ingredient] = []

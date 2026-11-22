@@ -75,7 +75,10 @@ class MealBuilder(App[None]):
         yield Header()
         with Horizontal():
             with Vertical(id="left"):
-                yield Input(placeholder="filter: chicken -rice  (press / to focus)", id="filter")
+                yield Input(
+                    placeholder="chicken -rice cuisine:asian vibe:light role:protein  (/ to focus)",
+                    id="filter",
+                )
                 yield DataTable(id="dishes", cursor_type="row", zebra_stripes=True)
                 yield Input(placeholder="meal name, Enter to save, Esc to cancel", id="savebox")
                 yield Static(id="summary")
@@ -85,7 +88,7 @@ class MealBuilder(App[None]):
     def on_mount(self) -> None:
         self.title = "feast: build a meal"
         table = self.query_one("#dishes", DataTable)
-        table.add_columns("", "dish", "title", "hands-on", "total", "oven", "burners")
+        table.add_columns("", "dish", "title", "course", "cuisine", "hands-on", "total", "oven")
         self.refresh_table()
         table.focus()
 
@@ -103,11 +106,12 @@ class MealBuilder(App[None]):
             table.add_row(
                 "✓" if i.name in self.selected else " ",
                 i.name,
-                i.title[:32],
+                i.title[:30],
+                i.tags.course or "-",
+                ",".join(i.tags.cuisine) or "-",
                 f"{i.active_min}m",
                 f"{i.total_min}m",
                 temp,
-                "+".join(i.burners) or "-",
                 key=i.name,
             )
         if keep and keep in [i.name for i in self.matching()]:
@@ -141,6 +145,15 @@ class MealBuilder(App[None]):
             right.update(f"[red]{escape(i.error)}[/]")
             return
         lines = [f"[b]{escape(i.title)}[/b]", f"[dim]{escape(i.url or 'hand-written')}[/dim]", ""]
+        t = i.tags
+        tag_rows = [
+            ("course", t.course), ("role", ", ".join(t.role)), ("cuisine", ", ".join(t.cuisine)),
+            ("kind", t.kind), ("main", ", ".join(t.main)), ("diet", ", ".join(t.diet)),
+            ("vibes", ", ".join(t.vibes)),
+        ]  # fmt: skip
+        shown = [f"{k}: {escape(v)}" for k, v in tag_rows if v]
+        if shown:
+            lines += ["[b]Tags[/b]", *[f"  {x}" for x in shown], ""]
         lines.append("[b]Ingredients[/b]")
         lines += [f"  {escape(x)}" for x in i.ingredients] or ["  (none recorded)"]
         lines += ["", "[b]Steps[/b]"]

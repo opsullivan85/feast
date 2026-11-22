@@ -1,3 +1,4 @@
+tags: {course: side, role: [carb], cuisine: [american], kind: pasta, main: [macaroni], diet: [vegetarian], vibes: [comforting, rich]}
 hot_hold: 30
 steps:
   grate_cheese:  {duration: [8, 10],  class: chopping}

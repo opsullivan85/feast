@@ -59,7 +59,7 @@ def test_sort_oven_filter_and_detail(tmp_path):
             await pilot.press("s")  # name -> active
             assert app.sort == "active"
             t = app.query_one("#dishes", DataTable)
-            actives = [t.get_row_at(i)[3] for i in range(t.row_count)]
+            actives = [t.get_row_at(i)[5] for i in range(t.row_count)]
             assert actives == sorted(actives, key=lambda a: int(a[:-1]))
             await pilot.press("o", "o")  # any -> oven -> no oven
             assert app.oven is False and rows(app) == []

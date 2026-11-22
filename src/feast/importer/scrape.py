@@ -57,6 +57,10 @@ def fetch_recipe(url: str, html_file: Path | None = None) -> RawRecipe:
         servings=servings,
         site=_try(lambda: scraper.site_name()),
         author=_try(lambda: scraper.author()),
+        category=_try(lambda: scraper.category()),
+        cuisine=_try(lambda: scraper.cuisine()),
+        keywords=_try(lambda: scraper.keywords()),
+        diets=_try(lambda: scraper.dietary_restrictions()),
         retrieved_at=datetime.now(UTC).replace(microsecond=0).isoformat(),
     )
 

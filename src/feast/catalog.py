@@ -9,7 +9,8 @@ from pydantic import ValidationError
 
 from feast.spec.compose import _lookup, available, find
 from feast.spec.errors import ProblemError
-from feast.spec.schema import Dish, Size
+from feast.spec.schema import Dish, Size, Tags
+from feast.vocab import CUISINE_GROUPS, FACET_ALIASES, norm
 
 SORTS = ("name", "active", "total", "temp")
 
@@ -28,6 +29,7 @@ class DishInfo:
     oven_slots: int = 0  # most racks needed at once
     burners: list[str] = field(default_factory=list)  # burner sizes needed
     classes: list[str] = field(default_factory=list)
+    tags: Tags = field(default_factory=Tags)
     imported: bool = False
     tuned: bool = False
     error: str = ""
@@ -37,11 +39,39 @@ class DishInfo:
     def needs_oven(self) -> bool:
         return self.oven_temp is not None
 
+    def facets(self) -> dict[str, set[str]]:
+        """Facet -> values: the dish's tags plus facets derived from its steps. A cuisine also
+        matches its groups (chinese -> asian)."""
+        t = self.tags
+        cuisine = set(t.cuisine) | {
+            g for g, members in CUISINE_GROUPS.items() if set(t.cuisine) & set(members)
+        }
+        uses = set()
+        if self.oven_temp:
+            uses.add("oven")
+        if self.burners:
+            uses.add("stove")
+        effort = "low" if self.active_min <= 20 else "medium" if self.active_min <= 45 else "high"
+        span = "quick" if self.total_min <= 45 else "moderate" if self.total_min <= 120 else "long"
+        return {
+            "course": {t.course} if t.course else set(),
+            "role": set(t.role),
+            "cuisine": cuisine,
+            "kind": {t.kind} if t.kind else set(),
+            "main": set(t.main),
+            "diet": set(t.diet),
+            "vibes": set(t.vibes),
+            "uses": uses or {"no-cook"},
+            "effort": {effort},
+            "time": {span},
+        }
+
     def text(self) -> str:
         """Everything searchable, lowercased."""
-        return " ".join(
-            [self.name, self.title, self.site, *self.ingredients, *self.classes]
-        ).lower()
+        t = self.tags
+        tag_words = [t.course or "", t.kind or "", *t.role, *t.cuisine, *t.main, *t.diet, *t.vibes]
+        parts = [self.name, self.title, self.site, *self.ingredients, *self.classes, *tag_words]
+        return " ".join(parts).lower()
 
 
 def describe(name: str, roots: list[Path]) -> DishInfo:
@@ -53,6 +83,7 @@ def describe(name: str, roots: list[Path]) -> DishInfo:
         return info
     info.dish = dish
     info.title = dish.title or name.replace("_", " ")
+    info.tags = dish.tags
     info.servings = dish.servings
     info.ingredients = [i.item for i in dish.ingredients]
     prov = dish.provenance
@@ -99,15 +130,30 @@ def search(
     max_total: int | None = None,
     sort: str = "name",
 ) -> list[DishInfo]:
-    """Every word of ``query`` must appear in the dish's name / title / ingredients / classes.
-    A word starting with ``-`` excludes dishes containing it (``chicken -rice``)."""
-    words = query.lower().split()
-    want = [w for w in words if not w.startswith("-")]
-    avoid = [w[1:] for w in words if w.startswith("-") and len(w) > 1]
+    """Every word of ``query`` must appear in the dish's name / title / ingredients / tags.
+    ``-word`` excludes; ``key:value`` filters on a facet (``cuisine:asian role:protein
+    vibe:light uses:stove effort:low``), and ``-key:value`` excludes it."""
+    want: list[str] = []
+    avoid: list[str] = []
+    include: list[tuple[str, str]] = []  # (facet, value) that must hold
+    exclude: list[tuple[str, str]] = []
+    for word in query.lower().split():
+        neg = word.startswith("-") and len(word) > 1
+        body = word[1:] if neg else word
+        key, _, value = body.partition(":")
+        if value and key in FACET_ALIASES:
+            (exclude if neg else include).append((FACET_ALIASES[key], norm(value)))
+        elif neg:
+            avoid.append(body)
+        else:
+            want.append(body)
     out = []
     for i in infos:
         text = i.text()
         if any(w not in text for w in want) or any(w in text for w in avoid):
+            continue
+        facets = i.facets()
+        if any(v not in facets[f] for f, v in include) or any(v in facets[f] for f, v in exclude):
             continue
         if oven is not None and i.needs_oven != oven:
             continue

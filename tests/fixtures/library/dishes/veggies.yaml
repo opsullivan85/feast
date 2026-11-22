@@ -1,3 +1,4 @@
+tags: {course: side, role: [vegetable], cuisine: [american], kind: roast, main: [carrot, potato], diet: [vegetarian], vibes: [light, savory]}
 hot_hold: 30
 steps:
   chop_carrots:  {duration: [8, 12],  class: chopping}

@@ -116,3 +116,94 @@ def test_tune_scaffolds_an_override_that_keeps_the_lineage(tmp_path):
                     "dishes: [potatoes]\n")  # fmt: skip
     assert load_problem(meal, lib).dishes["potatoes"].steps
     assert library_roots(meal, lib)
+
+
+# ---- tags and facets ----------------------------------------------------------------------
+
+
+def fixture_infos():
+    return list_dishes([FIXTURES])
+
+
+def test_facet_search_tokens():
+    infos = fixture_infos()
+    assert names(search(infos, "course:side")) == ["mac_and_cheese", "veggies"]
+    assert names(search(infos, "role:carb vibe:comforting")) == ["biscuits", "mac_and_cheese"]
+    assert names(search(infos, "role:carb -vibe:rich")) == ["biscuits"]
+    assert names(search(infos, "diet:vegetarian -course:side -course:bread")) == ["pie"]
+    assert names(search(infos, "ingredient:ham")) == ["ham"]  # alias of main:
+    assert names(search(infos, "type:roast")) == ["ham", "veggies"]  # alias of kind:
+    assert names(search(infos, "pumpkin")) == ["pie"]  # tag values are free-text searchable too
+    assert search(infos, "cuisine:martian") == []
+
+
+def test_cuisine_groups_expand():
+    infos = fixture_infos()
+    assert names(search(infos, "cuisine:north-american")) == names(infos)  # american + southern
+    assert names(search(infos, "cuisine:southern")) == ["biscuits"]
+    assert search(infos, "cuisine:asian") == []
+
+
+def test_derived_facets_come_from_the_steps():
+    infos = fixture_infos()
+    assert names(search(infos, "uses:oven effort:high")) == ["mac_and_cheese"]  # 46 min hands-on
+    assert "ham" in names(search(infos, "uses:oven effort:medium"))
+    assert "mac_and_cheese" in names(search(infos, "uses:stove"))
+    assert names(search(infos, "time:long")) == ["ham"]
+    assert set(names(search(infos, "time:quick"))) <= {"biscuits"}
+
+
+def test_tag_validation_and_normalisation():
+    import pytest
+    from pydantic import ValidationError
+
+    from feast.spec.schema import Tags
+
+    t = Tags(
+        course="Main",
+        role="protein, carb",
+        cuisine=["Sri Lankan"],
+        vibes=["Light"],
+        main="Chicken Thigh",
+    )
+    assert t.course == "main" and t.role == ["protein", "carb"] and t.cuisine == ["sri-lankan"]
+    assert t.main == ["chicken-thigh"]
+    for bad in ({"course": "lunch"}, {"role": ["meat"]}, {"vibes": ["zesty"]}, {"diet": ["keto"]}):
+        with pytest.raises(ValidationError, match="use one of"):
+            Tags(**bad)
+
+
+def test_tag_command_writes_a_managed_block_and_keeps_the_rest(tmp_path):
+    lib = tmp_path / "library"
+    (lib / "kitchens").mkdir(parents=True)
+    (lib / "chefs").mkdir()
+    import_dish("https://example.com/p", lib, name="potatoes", html=SAMPLE)
+    f = lib / "overrides" / "dishes" / "potatoes.yaml"
+    f.write_text(f.read_text() + "# our note\nhot_hold: 10\n")
+    run = lambda *a: runner.invoke(app, ["tag", "potatoes", *a, "--library", str(lib)])  # noqa: E731
+    r = run("course=side", "vibes=light,fresh", "cuisine=American")
+    assert r.exit_code == 0, r.output
+    text = f.read_text()
+    assert text.count("\ntags:") == 1 and "# our note\nhot_hold: 10" in text
+    assert text.index("end lineage") < text.index("--- tags")  # tags sit after the lineage block
+    assert "vibes: [light, fresh]" in text and "cuisine: [american]" in text
+    assert run("vibes=crispy", "--add").exit_code == 0
+    assert "light, fresh, crispy" in f.read_text()
+    assert (
+        run("vibes=fresh", "--remove").exit_code == 0
+        and "fresh" not in f.read_text().split("vibes:")[1].split("\n")[0]
+    )
+    assert run("vibes=zesty").exit_code == 2  # not in the vocabulary
+    shown = run()
+    assert shown.exit_code == 0 and "course: side" in shown.output
+
+
+def test_tags_command_lists_vocabulary_and_counts():
+    r = runner.invoke(app, ["tags"])
+    assert r.exit_code == 0 and "course:" in r.output and "vibes:" in r.output
+    assert "uses:" in r.output and "effort:" in r.output
+
+
+def test_search_passes_dash_words_through():
+    r = runner.invoke(app, ["search", "-ham", "course:main"])
+    assert r.exit_code == 0 and "ham" not in r.output.split()[0:1]

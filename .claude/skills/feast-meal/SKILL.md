@@ -19,6 +19,7 @@ user said otherwise (then pass `--kitchen`, `--chefs`, `--serve-at`, `--start` i
 ## 2. Reuse what exists
 
     uv run feast search sesame chicken        # words must all match; -word excludes
+    uv run feast search cuisine:asian role:protein vibe:light     # facets, see `feast tags`
     uv run feast search --no-oven --max-active 20
 
 If a result fits, use its name and skip to the next dish. `uv run feast show NAME` prints it.
@@ -66,6 +67,22 @@ Rules of thumb:
 
 Then `uv run feast show sesame_chicken` again: hands-on time should be roughly what the recipe
 says (steamed rice about 15 min, a stir-fry 20 to 30), and every step should be a real action.
+
+## 4b. Tag the dish
+
+Imports pre-fill a guess. Check it and fix it so the dish can be found later:
+
+    uv run feast tag sesame_chicken            # show
+    uv run feast tag sesame_chicken course=main role=protein cuisine=chinese kind=stir-fry \
+        main=chicken diet= vibes=savory,crispy
+
+Values must come from the vocabulary (`uv run feast tags` lists it; unknown values are
+rejected with the allowed list). `course`: starter main side soup salad bread dessert drink
+sauce breakfast snack. `role`: protein carb vegetable fruit sauce dairy treat. `diet`:
+vegetarian vegan pescatarian gluten-free dairy-free nut-free (only if every ingredient
+qualifies). `vibes`: 1 to 4 of light hearty comforting fresh rich savory sweet spicy tangy
+smoky creamy crispy festive fancy quick make-ahead crowd-pleaser kid-friendly warm cold.
+`cuisine`, `kind` and `main` are free (lowercase): e.g. `main=chicken,broccoli`.
 
 ## 5. Write and check the meal
 

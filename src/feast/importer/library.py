@@ -46,6 +46,27 @@ def read_sources(library: Path) -> dict[str, dict[str, Any]]:
 
 _BEGIN = "# --- lineage: written by `feast import`, do not edit -------------------------------\n"
 _END = "# --- end lineage -------------------------------------------------------------------\n"
+_TAGS_BEGIN = (
+    "# --- tags: edit with `feast tag` ----------------------------------------------------\n"
+)
+_TAGS_END = (
+    "# --- end tags -----------------------------------------------------------------------\n"
+)
+
+
+def _put_block(
+    text: str, begin: str, end: str, content: str, *, after: tuple[str, str] | None
+) -> str:
+    """Replace the marked block in ``text`` (or add it: after the ``after`` block if that
+    exists, else at the top). Everything else, comments included, is left alone."""
+    block = begin + content + end
+    if begin in text and end in text:
+        head, _, rest = text.partition(begin)
+        return head + block + rest.partition(end)[2]
+    if after and after[0] in text and after[1] in text:
+        head, _, rest = text.partition(after[1])
+        return head + after[1] + block + rest
+    return block + text
 
 
 def write_lineage(library: Path, name: str, provenance: dict[str, Any]) -> Path:
@@ -53,15 +74,26 @@ def write_lineage(library: Path, name: str, provenance: dict[str, Any]) -> Path:
     needed) and leave everything else in it, comments included, untouched."""
     path = override_path(library, name)
     path.parent.mkdir(parents=True, exist_ok=True)
-    block = _BEGIN + yaml.safe_dump({"provenance": provenance}, sort_keys=False) + _END
+    content = yaml.safe_dump({"provenance": provenance}, sort_keys=False)
     text = path.read_text() if path.exists() else ""
-    if _BEGIN in text and _END in text:
-        head, _, rest = text.partition(_BEGIN)
-        _, _, tail = rest.partition(_END)
-        text = head + block + tail
-    else:
-        text = block + text
-    path.write_text(text)
+    path.write_text(_put_block(text, _BEGIN, _END, content, after=None))
+    return path
+
+
+def read_tags(library: Path, name: str) -> dict[str, Any]:
+    f = override_path(library, name)
+    if not f.exists():
+        return {}
+    return dict((yaml.safe_load(f.read_text()) or {}).get("tags") or {})
+
+
+def write_tags(library: Path, name: str, tags: dict[str, Any]) -> Path:
+    """Put the tags block in the dish's tracked file, right after the lineage block."""
+    path = override_path(library, name)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    content = yaml.safe_dump({"tags": tags}, sort_keys=False, default_flow_style=None)
+    text = path.read_text() if path.exists() else ""
+    path.write_text(_put_block(text, _TAGS_BEGIN, _TAGS_END, content, after=(_BEGIN, _END)))
     return path
 
 

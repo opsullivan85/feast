@@ -9,6 +9,15 @@ provenance:
   generated_sha256: 8ba9b2f1b06e8d399c1b6243b239206bcda82acdaf499cfe8647d53df96dad07
   importer: feast 0.1.0 / recipe-scrapers 15.14.0
 # --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: main
+  role: [protein]
+  cuisine: [american]
+  kind: roast
+  main: [ham]
+  vibes: [savory, hearty, festive]
+# --- end tags -----------------------------------------------------------------------
 # Tuning for the imported ham (precooked spiral, ~10 lb): our step structure and numbers.
 # The source says ~10 min/lb covered at 275F, then glaze and a short uncovered finish.
 hot_hold: 30

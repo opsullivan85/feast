@@ -1,3 +1,4 @@
+tags: {course: dessert, role: [treat], cuisine: [american], kind: pie, main: [pumpkin], diet: [vegetarian], vibes: [sweet, comforting]}
 hot_hold: 30            # warm pie at the table: reheat if baked earlier
 steps:
   assemble:    {duration: [15, 25], class: baking}

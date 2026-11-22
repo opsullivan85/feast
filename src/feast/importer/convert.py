@@ -11,6 +11,7 @@ from typing import Any
 
 from feast.importer.ingredients import parse_ingredient
 from feast.importer.steps import draft_steps, to_steps
+from feast.importer.tags import infer_tags
 
 
 @dataclass
@@ -23,6 +24,10 @@ class RawRecipe:
     site: str | None = None
     author: str | None = None
     retrieved_at: str | None = None  # ISO 8601 UTC
+    category: str | None = None
+    cuisine: str | None = None
+    keywords: str | None = None
+    diets: str | None = None
     notes: list[str] = field(default_factory=list)
 
 
@@ -59,6 +64,16 @@ def recipe_to_dish(raw: RawRecipe) -> dict[str, Any]:
     dish: dict[str, Any] = {"title": raw.title}
     if raw.servings:
         dish["servings"] = raw.servings
+    tags = infer_tags(
+        raw.title,
+        [str(parse_ingredient(i)["item"]) for i in raw.ingredients],
+        category=raw.category,
+        cuisine=raw.cuisine,
+        keywords=raw.keywords,
+        diets=raw.diets,
+    )
+    if tags:
+        dish["tags"] = tags
     if heats:
         dish["hot_hold"] = 30
     dish["ingredients"] = [

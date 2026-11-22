@@ -9,6 +9,16 @@ provenance:
   generated_sha256: e9798be89968119182b57f43f47e258858a8a84b81a0d2627bc5ac6da5c57723
   importer: feast 0.1.0 / recipe-scrapers 15.14.0
 # --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: side
+  role: [carb]
+  cuisine: [american]
+  kind: pasta
+  main: [macaroni, cheddar]
+  diet: [vegetarian]
+  vibes: [comforting, rich, creamy, savory, crowd-pleaser]
+# --- end tags -----------------------------------------------------------------------
 # Tuning for the imported baked mac and cheese: pasta and sauce in parallel, topping, one bake.
 hot_hold: 30
 steps:

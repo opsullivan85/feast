@@ -8,6 +8,16 @@ provenance:
   generated_sha256: 8c526efa48355e4ad898cfc37ad539b1f83314b163aa43847c98d52df67e42a2
   importer: feast 0.1.0 / recipe-scrapers 15.14.0
 # --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: bread
+  role: [carb]
+  cuisine: [american]
+  kind: bread
+  main: [flour, butter]
+  diet: [vegetarian]
+  vibes: [comforting, savory]
+# --- end tags -----------------------------------------------------------------------
 # Tuning for the imported buttermilk biscuits: source bakes at ~425F (our oven dial is shared).
 hot_hold: 20
 steps:

@@ -122,3 +122,28 @@ def test_shopping_list_sums_units_across_dishes(tmp_path):
     assert "1½ cup  flour" in text  # 1 cup + 6 tbsp = 1.375 cup -> nearest quarter
     assert "3 " in text and "egg" in text  # 2 eggs + 1 egg
     assert "(a, b)" in text
+
+
+def test_infer_tags_from_title_ingredients_and_page_metadata():
+    from feast.importer.tags import infer_tags
+
+    t = infer_tags(
+        "Baked Sesame Chicken",
+        ["boneless skinless chicken", "cornstarch", "soy sauce", "garlic", "jalapeno"],
+        category="Main Course",
+    )
+    assert t["course"] == "main" and t["main"][0] == "chicken" and t["role"] == ["protein"]
+    assert t["cuisine"] == ["asian"] and "spicy" in t["vibes"] and "diet" not in t
+    d = infer_tags("Homemade Pumpkin Pie", ["pie crust", "pumpkin", "sugar"], category="Dessert")
+    assert d["kind"] == "pie" and d["course"] == "dessert" and d["role"] == ["treat"]
+    assert "sweet" in d["vibes"] and d["diet"] == ["vegetarian"]
+    m = infer_tags("Steamed Rice", ["white rice", "water"], cuisine="Chinese", diets="Vegan Diet")
+    assert m["kind"] == "rice-dish" and m["cuisine"] == ["chinese"] and "vegan" in m["diet"]
+    assert infer_tags("Mystery", []) == {}  # no evidence, no tags
+
+
+def test_imported_dish_carries_validated_tags():
+    dish = recipe_to_dish(fetch_recipe(URL, SAMPLE))
+    parsed = Dish.model_validate(dish)
+    assert parsed.tags.main and "potato" in parsed.tags.main[0]
+    assert parsed.tags.diet == ["vegetarian"]

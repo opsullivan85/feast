@@ -1,3 +1,4 @@
+tags: {course: bread, role: [carb], cuisine: [southern], kind: bread, main: [flour], diet: [vegetarian], vibes: [comforting]}
 hot_hold: 20
 steps:
   mix:           {duration: [10, 15], class: baking}

@@ -34,6 +34,42 @@ Stick to this vocabulary so chefs' preferences apply across dishes:
 | `mixing`    | stirring, whisking, mashing (bench work)        |
 | `serving`   | plating, garnishing                             |
 
+## Tags: finding dishes
+
+Every dish can carry a `tags:` block (all optional; `feast import` pre-fills a guess from the
+page's category/cuisine/keywords, the title and the ingredients; fix it with `feast tag`):
+
+    tags:
+      course: main                    # starter main side soup salad bread dessert drink sauce breakfast snack
+      role: [protein]                 # protein carb vegetable fruit sauce dairy treat
+      cuisine: [chinese]              # open list; groups work in search: asian, south-asian,
+                                      # european, mediterranean, middle-eastern, latin-american, north-american
+      kind: stir-fry                  # open list: soup stew curry pasta noodles rice-dish salad casserole
+                                      # roast stir-fry grill bake bread sandwich pie cake cookie pudding dip ...
+      main: [chicken, broccoli]       # primary ingredients
+      diet: [gluten-free]             # vegetarian vegan pescatarian gluten-free dairy-free nut-free
+      vibes: [savory, crispy]         # light hearty comforting fresh rich savory sweet spicy tangy smoky
+                                      # creamy crispy festive fancy quick make-ahead crowd-pleaser
+                                      # kid-friendly warm cold
+
+Closed lists (`course`, `role`, `diet`, `vibes`) reject typos; `feast tags` prints them with
+counts. Imported dishes keep their tags in the tracked file (`library/overrides/dishes/`), in a
+block `feast tag` manages:
+
+    feast tag sesame_chicken                         # show
+    feast tag sesame_chicken course=main vibes=savory,crispy
+    feast tag sesame_chicken vibes=light --add       # add to a list;  --remove removes
+
+Search with words and facets (`-` excludes):
+
+    feast search chicken -rice
+    feast search cuisine:asian role:protein vibe:light
+    feast search course:side -diet:vegetarian uses:stove effort:low
+
+Derived facets need no tagging: `uses:` oven / stove / no-cook; `effort:` low / medium / high
+(hands-on <= 20 / <= 45 / more minutes); `time:` quick / moderate / long (start to finish
+<= 45 / <= 120 / more). The same filters work in the TUI's filter box.
+
 ## Imported recipes and lineage
 
 No recipe text is tracked in git. Dishes come from public recipes via `feast import`:

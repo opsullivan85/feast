@@ -9,6 +9,16 @@ provenance:
   generated_sha256: c3500cb6951e3a36eae55a6084340178c8c8620873d5a655c7c709bb41e300e2
   importer: feast 0.1.0 / recipe-scrapers 15.14.0
 # --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: side
+  role: [vegetable]
+  cuisine: [american]
+  kind: roast
+  main: [carrot, potato, onion]
+  diet: [vegetarian, gluten-free]
+  vibes: [savory, light, hearty]
+# --- end tags -----------------------------------------------------------------------
 # Tuning for the imported roast carrots/potatoes/onions: prep in parallel, then one roast at ~400F.
 hot_hold: 30
 steps:

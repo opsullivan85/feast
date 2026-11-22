@@ -22,7 +22,7 @@ def _roots(library: Path | None) -> list[Path]:
 
 
 def register(app: typer.Typer) -> None:
-    @app.command("search")
+    @app.command("search", context_settings={"ignore_unknown_options": True})
     def search_cmd(
         query: Annotated[list[str] | None, typer.Argument(help="words; -word excludes")] = None,
         oven: Annotated[
@@ -33,7 +33,9 @@ def register(app: typer.Typer) -> None:
         sort: Annotated[str, typer.Option(help="name | active | total | temp")] = "name",
         library: Annotated[Path | None, LIBRARY_OPT] = None,
     ) -> None:
-        """Find dishes by name, title or ingredient (e.g. `feast search chicken -rice`)."""
+        """Find dishes by words and facets: `feast search chicken -rice cuisine:asian vibe:light`.
+
+        Facets: course role cuisine kind main diet vibe uses effort time (see `feast tags`)."""
         from feast.catalog import SORTS, list_dishes, search
 
         if sort not in SORTS:
@@ -161,6 +163,95 @@ def register(app: typer.Typer) -> None:
             typer.secho(str(e), fg="red", err=True)
             raise typer.Exit(2) from e
         typer.echo(f"wrote {target}; next: feast check {target}")
+
+    @app.command("tags")
+    def tags_cmd(library: Annotated[Path | None, LIBRARY_OPT] = None) -> None:
+        """List the tag vocabulary and how many library dishes use each value."""
+        from collections import Counter
+
+        from feast.catalog import list_dishes
+        from feast.vocab import COURSES, DERIVED, DIETS, ROLES, VIBES
+
+        infos = [i for i in list_dishes(_roots(library)) if not i.error]
+        counts: dict[str, Counter[str]] = {k: Counter() for k in (
+            "course", "role", "cuisine", "kind", "main", "diet", "vibes", "uses", "effort", "time"
+        )}  # fmt: skip
+        for i in infos:
+            for facet, values in i.facets().items():
+                counts[facet].update(values)
+        closed = {"course": COURSES, "role": ROLES, "diet": DIETS, "vibes": VIBES, **DERIVED}
+        typer.echo(f"{len(infos)} dishes. Search with key:value, e.g. cuisine:asian -vibe:spicy\n")
+        for facet, counter in counts.items():
+            fixed = closed.get(facet)
+            shown = (
+                [f"{v}({counter[v]})" for v in fixed]
+                if fixed
+                else [f"{v}({n})" for v, n in counter.most_common(12)]
+            )
+            typer.echo(f"{facet}: " + " ".join(shown))
+
+    @app.command("tag")
+    def tag_cmd(
+        dish: Annotated[str, typer.Argument(help="dish name")],
+        assignments: Annotated[
+            list[str] | None, typer.Argument(help="key=value[,value...] e.g. vibes=light,fresh")
+        ] = None,
+        add: Annotated[
+            bool, typer.Option("--add", help="add to list tags instead of replacing")
+        ] = False,
+        remove: Annotated[bool, typer.Option("--remove", help="remove the given values")] = False,
+        library: Annotated[Path, typer.Option(help="library directory")] = Path("library"),
+    ) -> None:
+        """Show or set a dish's tags (stored in its tracked file), e.g.
+        `feast tag sesame_chicken course=main cuisine=chinese vibes=savory,crispy`."""
+        from pydantic import ValidationError
+
+        from feast.catalog import describe
+        from feast.importer.library import read_tags, write_tags
+        from feast.spec.schema import Tags
+        from feast.vocab import FACET_ALIASES
+
+        roots = _roots(library)
+        info = describe(dish, roots)
+        if info.error:
+            typer.secho(info.error, fg="red", err=True)
+            raise typer.Exit(1)
+        current = {k: v for k, v in info.tags.model_dump().items() if v}
+        if not assignments:
+            typer.echo(
+                yaml.safe_dump({"tags": current}, sort_keys=False, default_flow_style=None).strip()
+            )
+            return
+        mine = read_tags(library, dish) or dict(current)  # start from what is in effect
+        for item in assignments:
+            key, _, value = item.partition("=")
+            key = FACET_ALIASES.get(key.strip(), key.strip())
+            if key not in Tags.model_fields or not value:
+                typer.secho(
+                    f"expected key=value with key in {list(Tags.model_fields)}: {item}",
+                    fg="red",
+                    err=True,
+                )
+                raise typer.Exit(2)
+            values = [v.strip() for v in value.split(",") if v.strip()]
+            if key in ("course", "kind"):
+                mine[key] = values[0]
+            else:
+                old = list(mine.get(key) or [])
+                mine[key] = (
+                    [*old, *[v for v in values if v not in old]] if add
+                    else [v for v in old if v not in values] if remove
+                    else values
+                )  # fmt: skip
+        try:
+            checked = Tags.model_validate(mine)
+        except ValidationError as e:
+            typer.secho(str(e.errors()[0]["msg"]), fg="red", err=True)
+            raise typer.Exit(2) from e
+        write_tags(library, dish, {k: v for k, v in checked.model_dump().items() if v})
+        typer.echo(f"tagged {dish}: " + yaml.safe_dump(
+            {k: v for k, v in checked.model_dump().items() if v}, default_flow_style=True, width=200
+        ).strip())  # fmt: skip
 
     @app.command("tune")
     def tune_cmd(

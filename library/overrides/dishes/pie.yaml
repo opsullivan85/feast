@@ -9,6 +9,16 @@ provenance:
   generated_sha256: 16fefcd2c75a2271118b2963a6486b36e7ed7246f17f4816d046b55e8a79daf2
   importer: feast 0.1.0 / recipe-scrapers 15.14.0
 # --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: dessert
+  role: [treat]
+  cuisine: [american]
+  kind: pie
+  main: [pumpkin]
+  diet: [vegetarian]
+  vibes: [sweet, comforting, festive]
+# --- end tags -----------------------------------------------------------------------
 # Tuning for the imported pumpkin pie: 425F start, then drop to 350F; cools >= 2 h; served warm.
 hot_hold: 30
 steps:

@@ -1,0 +1,197 @@
+"""CLI commands for finding dishes and assembling meals: search, show, check, meal new, tune."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Annotated
+
+import typer
+import yaml
+
+from feast.schedule import fmt_clock
+from feast.solver import Infeasible, solve
+from feast.spec import ProblemError, load_problem
+
+LIBRARY_OPT = typer.Option(help="library directory")
+
+
+def _roots(library: Path | None) -> list[Path]:
+    from feast.spec.compose import library_roots
+
+    return library_roots(Path("meals") / "x.yaml", library)
+
+
+def register(app: typer.Typer) -> None:
+    @app.command("search")
+    def search_cmd(
+        query: Annotated[list[str] | None, typer.Argument(help="words; -word excludes")] = None,
+        oven: Annotated[
+            bool | None, typer.Option("--oven/--no-oven", help="needs the oven")
+        ] = None,
+        max_active: Annotated[int | None, typer.Option(help="most hands-on minutes")] = None,
+        max_total: Annotated[int | None, typer.Option(help="most minutes start to finish")] = None,
+        sort: Annotated[str, typer.Option(help="name | active | total | temp")] = "name",
+        library: Annotated[Path | None, LIBRARY_OPT] = None,
+    ) -> None:
+        """Find dishes by name, title or ingredient (e.g. `feast search chicken -rice`)."""
+        from feast.catalog import SORTS, list_dishes, search
+
+        if sort not in SORTS:
+            typer.secho(f"--sort must be one of {', '.join(SORTS)}", fg="red", err=True)
+            raise typer.Exit(2)
+        found = search(
+            list_dishes(_roots(library)),
+            " ".join(query or []),
+            oven=oven,
+            max_active=max_active,
+            max_total=max_total,
+            sort=sort,
+        )
+        for i in found:
+            temp = f"{i.oven_temp[0]}-{i.oven_temp[1]}F" if i.oven_temp else "no oven"
+            burners = "+".join(i.burners) or "-"
+            err = f"  !! {i.error}" if i.error else ""
+            typer.echo(
+                f"{i.name:<22} {i.title[:34]:<34} {i.active_min:>3}m active "
+                f"{i.total_min:>4}m total  {temp:<11} burners:{burners}{err}"
+            )
+        if not found:
+            typer.echo("(no dishes match)")
+
+    @app.command("show")
+    def show_cmd(
+        dish: Annotated[str, typer.Argument(help="dish name")],
+        library: Annotated[Path | None, LIBRARY_OPT] = None,
+    ) -> None:
+        """Show a dish as it will be used: source, ingredients and steps (after tuning)."""
+        from feast.catalog import describe
+
+        info = describe(dish, _roots(library))
+        if info.error or info.dish is None:
+            typer.secho(info.error or f"unknown dish '{dish}'", fg="red", err=True)
+            raise typer.Exit(1)
+        typer.echo(f"{info.name}: {info.title}")
+        if info.url:
+            typer.echo(f"  source: {info.url}")
+        typer.echo(f"  {info.active_min} min hands-on, {info.total_min} min start to finish")
+        typer.echo("  ingredients: " + (", ".join(info.ingredients) or "(none recorded)"))
+        for name, st in info.dish.steps.items():
+            res = []
+            if st.oven:
+                res.append(f"oven {st.oven.temp[0]}-{st.oven.temp[1]}F x{st.oven.slots}")
+            if st.burner:
+                res.append(f"burner {st.burner.value}")
+            after = ", ".join(e.step for e in st.after)
+            opt = " (optional)" if st.optional else ""
+            typer.echo(
+                f"  - {name}{opt}: {st.duration[0]}-{st.duration[1]}m {st.step_class} "
+                f"chef={st.chef.value} {' '.join(res)}" + (f" after [{after}]" if after else "")
+            )
+
+    @app.command("check")
+    def check_cmd(
+        problem_file: Annotated[Path, typer.Argument(help="meal YAML")],
+        library: Annotated[Path | None, LIBRARY_OPT] = None,
+        time_limit: Annotated[float, typer.Option(help="solver time limit (s)")] = 10.0,
+    ) -> None:
+        """Validate a meal file and check that a schedule exists (fast; writes nothing)."""
+        try:
+            problem = load_problem(problem_file, library)
+        except ProblemError as e:
+            typer.secho(f"INVALID: {e}", fg="red", err=True)
+            raise typer.Exit(2) from e
+        problem = problem.model_copy(update={"chef_planning": "after"})
+        try:
+            solve(problem, time_limit=time_limit, assign=False)
+        except Infeasible as e:
+            typer.secho(f"INFEASIBLE: {e}", fg="red", err=True)
+            raise typer.Exit(1) from e
+        typer.echo(
+            f"OK: {len(problem.dishes)} dishes ({', '.join(problem.dishes)}) "
+            f"can be ready by {fmt_clock(problem.serve_at)}"
+        )
+
+    @app.command("tui")
+    def tui_cmd(
+        meal: Annotated[Path | None, typer.Argument(help="start from this meal file")] = None,
+        library: Annotated[Path | None, LIBRARY_OPT] = None,
+    ) -> None:
+        """Browse the dish library, pick dishes, check feasibility and save a meal file."""
+        from feast.tui import run
+
+        run(_roots(library), meal)
+
+    meal_app = typer.Typer(help="Create meal files.")
+    app.add_typer(meal_app, name="meal")
+
+    @meal_app.command("new")
+    def meal_new_cmd(
+        name: Annotated[str, typer.Argument(help="meal name; writes meals/<name>.yaml")],
+        dishes: Annotated[list[str], typer.Argument(help="dish names from the library")],
+        kitchen: Annotated[str | None, typer.Option(help="default: feast.yaml")] = None,
+        chefs: Annotated[
+            str | None, typer.Option(help="comma-separated; default: feast.yaml")
+        ] = None,
+        serve_at: Annotated[
+            str | None, typer.Option(help="e.g. 19:00; default: feast.yaml")
+        ] = None,
+        start: Annotated[
+            str | None, typer.Option(help="earliest start; default: feast.yaml")
+        ] = None,
+        out_dir: Annotated[Path, typer.Option(help="where meal files live")] = Path("meals"),
+        library: Annotated[Path | None, LIBRARY_OPT] = None,
+        force: Annotated[bool, typer.Option(help="overwrite an existing file")] = False,
+    ) -> None:
+        """Write a small meal file: just dishes, plus whatever differs from feast.yaml."""
+        from feast.meals import write_meal
+
+        try:
+            target = write_meal(
+                name,
+                dishes,
+                _roots(library),
+                out_dir=out_dir,
+                force=force,
+                kitchen=kitchen,
+                chefs=chefs,
+                serve_at=serve_at,
+                start=start,
+            )
+        except ProblemError as e:
+            typer.secho(str(e), fg="red", err=True)
+            raise typer.Exit(2) from e
+        typer.echo(f"wrote {target}; next: feast check {target}")
+
+    @app.command("tune")
+    def tune_cmd(
+        dish: Annotated[str, typer.Argument(help="imported dish name")],
+        library: Annotated[Path, typer.Option(help="library directory")] = Path("library"),
+        force: Annotated[bool, typer.Option(help="replace existing tuning")] = False,
+    ) -> None:
+        """Start tuning an imported dish: copy its draft steps into the tracked override file,
+        where you edit durations, temperatures, parallelism (`after`) and burner sizes."""
+        from feast.importer.library import imported_path, override_path
+
+        draft = imported_path(library, dish)
+        if not draft.is_file():
+            typer.secho(
+                f"no imported draft for '{dish}' (feast import / sync first)", fg="red", err=True
+            )
+            raise typer.Exit(1)
+        target = override_path(library, dish)
+        body = target.read_text() if target.exists() else ""
+        if "steps:" in body and not force:
+            typer.secho(f"{target} already has steps (use --force)", fg="red", err=True)
+            raise typer.Exit(1)
+        marker = "# --- end lineage"
+        head, _, rest = body.partition(marker)
+        keep = head + marker + rest.split("\n", 1)[0] + "\n" if marker in body else ""
+        steps = yaml.safe_load(draft.read_text())["steps"]
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(
+            keep
+            + "# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp\n"
+            + "# window, burner size. Vocabulary: library/README.md.\n"
+            + yaml.safe_dump({"steps": {"$replace": True, **steps}}, sort_keys=False, width=100)
+        )
+        typer.echo(f"wrote {target}; edit it, then `feast show {dish}` and `feast check <meal>`")

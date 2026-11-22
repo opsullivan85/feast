@@ -1,0 +1,7 @@
+# Project defaults: anything a meal file leaves out comes from here, so a meal can be just
+#   dishes: [ham, pie]
+# (see meals/). Override any of these in a meal file.
+kitchen: home
+chefs: [owen, selina]
+serve_at: "19:00"
+earliest_start: "14:00"

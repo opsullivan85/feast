@@ -9,7 +9,7 @@ from typing import Any
 import yaml
 from pydantic import ValidationError
 
-from feast.spec.compose import compose, library_roots
+from feast.spec.compose import compose, library_roots, with_defaults
 from feast.spec.errors import ProblemError
 from feast.spec.schema import Problem
 
@@ -20,7 +20,7 @@ def load_problem(path: str | Path, library: str | Path | None = None) -> Problem
     path = Path(path)
     with open(path) as f:
         data = yaml.safe_load(f)
-    return parse_problem(compose(data, library_roots(path, library)))
+    return parse_problem(compose(with_defaults(data, path), library_roots(path, library)))
 
 
 def parse_problem(data: Any) -> Problem:

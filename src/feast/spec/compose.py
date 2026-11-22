@@ -57,6 +57,32 @@ def library_roots(meal_path: Path, explicit: str | Path | None = None) -> list[P
     return seen
 
 
+DEFAULT_KEYS = ("kitchen", "chefs", "serve_at", "earliest_start")
+
+
+def find_defaults(meal_path: Path) -> Path | None:
+    """``feast.yaml`` next to the meal file, in a parent directory, or in the working directory."""
+    here = meal_path.resolve().parent
+    for d in [here, *here.parents[:3], Path.cwd()]:
+        f = d / "feast.yaml"
+        if f.is_file():
+            return f
+    return None
+
+
+def with_defaults(data: Any, meal_path: Path) -> Any:
+    """Fill in kitchen / chefs / serve_at / earliest_start the meal file leaves out from the
+    project's ``feast.yaml``: the usual kitchen, cooks and times, so a meal can be just dishes."""
+    f = find_defaults(meal_path)
+    if f is None or not isinstance(data, dict):
+        return data
+    defaults = yaml.safe_load(f.read_text()) or {}
+    extra = {k: v for k, v in defaults.items() if k in DEFAULT_KEYS and k not in data}
+    if isinstance(data.get("kitchen"), dict) and "chefs" in data.get("kitchen", {}):
+        extra.pop("chefs", None)  # chefs given inside an inline kitchen
+    return {**extra, **data}
+
+
 def available(roots: list[Path], kind: str) -> list[str]:
     names: set[str] = set()
     for r in roots:

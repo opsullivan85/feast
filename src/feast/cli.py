@@ -8,12 +8,14 @@ from typing import Annotated
 import typer
 from matplotlib.backends.backend_pdf import PdfPages
 
+from feast.cli_browse import register as register_browse
 from feast.render import checklist, plot_chefs, plot_gantt, plot_resources
 from feast.schedule import fmt_clock
 from feast.solver import Infeasible, solve
 from feast.spec import ProblemError, load_problem
 
 app = typer.Typer(add_completion=False, help="Declarative kitchen scheduler.")
+register_browse(app)
 
 
 @app.callback()

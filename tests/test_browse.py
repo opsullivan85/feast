@@ -1,0 +1,118 @@
+"""Searching the library, project defaults, and the meal-assembly commands."""
+
+from pathlib import Path
+
+import yaml
+from typer.testing import CliRunner
+
+from feast.catalog import describe, list_dishes, search
+from feast.cli import app
+from feast.importer.library import import_dish
+from feast.spec import load_problem
+from feast.spec.compose import library_roots
+
+ROOT = Path(__file__).parent.parent
+FIXTURES = ROOT / "tests" / "fixtures" / "library"
+SAMPLE = Path(__file__).parent / "data" / "sample_recipe.html"
+runner = CliRunner()
+
+
+def roots():
+    return [ROOT / "library", FIXTURES]
+
+
+def names(found):
+    return [i.name for i in found]
+
+
+def test_search_words_exclusions_and_filters():
+    infos = list_dishes(roots())
+    assert set(names(search(infos, ""))) >= {"ham", "pie", "veggies", "mac_and_cheese"}
+    assert names(search(infos, "ham")) == ["ham"]
+    assert "ham" not in names(search(infos, "-ham"))
+    assert "ham" not in names(search(infos, "", oven=False))  # ham needs the oven
+    assert all(i.needs_oven for i in search(infos, "", oven=True))
+    by_active = search(infos, "", sort="active")
+    assert [i.active_min for i in by_active] == sorted(i.active_min for i in by_active)
+    assert all(i.active_min <= 30 for i in search(infos, "", max_active=30))
+
+
+def test_describe_summarises_a_dish():
+    only = [FIXTURES]  # the hand-written reference dishes, so the numbers are stable
+    info = describe("ham", only)
+    assert info.oven_slots == 2 and info.oven_temp == (250, 300)
+    assert info.total_min >= 115 and info.active_min > 0
+    mac = describe("mac_and_cheese", only)
+    assert mac.burners == ["medium", "large"]
+    assert describe("nope", only).error
+
+
+def test_cli_search_and_show():
+    r = runner.invoke(app, ["search", "ham"])
+    assert r.exit_code == 0 and "ham" in r.output
+    r = runner.invoke(app, ["show", "ham"])
+    assert r.exit_code == 0 and "heat" in r.output and "oven" in r.output
+    assert runner.invoke(app, ["show", "nope"]).exit_code == 1
+    assert runner.invoke(app, ["search", "x", "--sort", "bogus"]).exit_code == 2
+
+
+def test_meal_new_writes_only_what_differs_and_loads_with_defaults(tmp_path):
+    r = runner.invoke(app, ["meal", "new", "demo", "ham", "pie", "--out-dir", str(tmp_path)])
+    assert r.exit_code == 0, r.output
+    data = yaml.safe_load((tmp_path / "demo.yaml").read_text())
+    assert data == {"name": "Demo", "dishes": ["ham", "pie"]}
+    again = runner.invoke(app, ["meal", "new", "demo", "ham", "--out-dir", str(tmp_path)])
+    assert again.exit_code == 2 and "--force" in again.output
+    bad = runner.invoke(app, ["meal", "new", "x", "ha", "--out-dir", str(tmp_path)])
+    assert bad.exit_code == 2 and "did you mean ham" in bad.output
+    custom = runner.invoke(
+        app,
+        ["meal", "new", "c", "ham", "--out-dir", str(tmp_path), "--serve-at", "18:00",
+         "--chefs", "owen,selina,alex"],
+    )  # fmt: skip
+    assert custom.exit_code == 0
+    assert yaml.safe_load((tmp_path / "c.yaml").read_text())["chefs"] == ["owen", "selina", "alex"]
+
+
+def test_defaults_file_fills_in_kitchen_chefs_and_times(tmp_path):
+    (tmp_path / "feast.yaml").write_text(
+        "kitchen: home\nchefs: [owen]\nserve_at: '18:00'\nearliest_start: '14:00'\n"
+    )
+    meal = tmp_path / "m.yaml"
+    meal.write_text("dishes: [ham]\n")
+    p = load_problem(meal, ROOT / "library")
+    assert p.serve_at == 18 * 60 and [c.name for c in p.kitchen.chefs] == ["Owen"]
+    meal.write_text("serve_at: '19:30'\nchefs: [owen, selina]\ndishes: [ham]\n")
+    p = load_problem(meal, ROOT / "library")  # the meal wins over the defaults
+    assert p.serve_at == 19 * 60 + 30 and len(p.kitchen.chefs) == 2
+
+
+def test_check_command(tmp_path):
+    meal = tmp_path / "m.yaml"
+    meal.write_text("dishes: [pie, biscuits]\n")
+    r = runner.invoke(app, ["check", str(meal)])
+    assert r.exit_code == 0 and r.output.startswith("OK"), r.output
+    meal.write_text("dishes: [nonexistent]\n")
+    r = runner.invoke(app, ["check", str(meal)])
+    assert r.exit_code == 2 and "INVALID" in r.output
+
+
+def test_tune_scaffolds_an_override_that_keeps_the_lineage(tmp_path):
+    lib = tmp_path / "library"
+    (lib / "kitchens").mkdir(parents=True)
+    (lib / "chefs").mkdir()
+    (lib / "kitchens" / "k.yaml").write_text("oven: {slots: 2}\n")
+    (lib / "chefs" / "a.yaml").write_text("name: A\n")
+    import_dish("https://example.com/p", lib, name="potatoes", html=SAMPLE)
+    r = runner.invoke(app, ["tune", "potatoes", "--library", str(lib)])
+    assert r.exit_code == 0, r.output
+    text = (lib / "overrides" / "dishes" / "potatoes.yaml").read_text()
+    assert text.count("provenance:") == 1 and "$replace" in text
+    assert runner.invoke(app, ["tune", "potatoes", "--library", str(lib)]).exit_code == 1  # exists
+    ok = runner.invoke(app, ["tune", "potatoes", "--library", str(lib), "--force"])
+    assert ok.exit_code == 0 and text.count("provenance:") == 1
+    meal = lib / "m.yaml"
+    meal.write_text("serve_at: '19:00'\nearliest_start: '16:00'\nkitchen: k\nchefs: [a]\n"
+                    "dishes: [potatoes]\n")  # fmt: skip
+    assert load_problem(meal, lib).dishes["potatoes"].steps
+    assert library_roots(meal, lib)

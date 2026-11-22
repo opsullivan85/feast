@@ -1,0 +1,89 @@
+---
+name: feast-meal
+description: Build a cooking schedule for a meal from a request like "make me sesame chicken on rice with steamed bok choy". Finds or imports a recipe for each dish into the feast library, tunes it, writes the meal file, checks it and solves it.
+---
+
+# Make a meal with feast
+
+Run every command from the repo root with `uv run feast ...`. Work one dish at a time and
+check each step's output before going on. Do not edit anything under `library/imported/`
+(it is git-ignored scratch output) and never commit recipe text.
+
+## 1. Name the dishes
+
+Split the request into dishes: "sesame chicken on rice with steamed bok choy" is
+`sesame_chicken`, `steamed_rice`, `steamed_bok_choy`. Names are lowercase with underscores.
+Defaults for kitchen, cooks and serve time come from `feast.yaml`; keep them unless the
+user said otherwise (then pass `--kitchen`, `--chefs`, `--serve-at`, `--start` in step 5).
+
+## 2. Reuse what exists
+
+    uv run feast search sesame chicken        # words must all match; -word excludes
+    uv run feast search --no-oven --max-active 20
+
+If a result fits, use its name and skip to the next dish. `uv run feast show NAME` prints it.
+
+## 3. Import a recipe for each missing dish
+
+1. WebSearch for `<dish> recipe`. Pick a page from a real recipe site (not a video, a
+   roundup list, or a paywalled page) with an ingredient list, explicit times and
+   temperatures.
+2. `uv run feast import URL --name sesame_chicken`
+   - Exit 0: continue. Exit 1 ("no recipe found" etc.): try a different URL, up to 3 times,
+     then tell the user which dish failed.
+3. `uv run feast show sesame_chicken` and read the steps.
+
+## 4. Always tune the draft
+
+The importer only guesses a chain of steps from the text: expect 10 to 20 steps with
+fragments for names (`add`, `general`, `turn`) and inflated hands-on time. Treat the draft
+as a skeleton and always rewrite it:
+
+    uv run feast tune sesame_chicken          # copies the draft steps into the tracked override
+    # now edit library/overrides/dishes/sesame_chicken.yaml (keep the lineage block on top)
+
+Rewrite the `steps:` block (keep `$replace: true`) using only these fields:
+
+| field | meaning |
+|---|---|
+| `duration: [lo, hi]` | minutes, whole numbers, at least 5 for anything that matters |
+| `class` | `chopping` knife work; `gathering` measuring/seasoning/marinating setup; `baking` oven or dough; `stove` pan on a burner; `mixing` whisk/stir/mash; `serving` plate/garnish |
+| `chef` | `active` (default: someone is busy the whole time); `start_end` (only needed at the start and end: oven, simmer, steam); `none` (nobody: rest, cool, marinate) |
+| `oven: {temp: [lo, hi]}` | window of about +-25F around the recipe temperature; add `slots: 2` for a big roast |
+| `burner` | `small`, `medium` or `large` (pot of water/rice = large) |
+| `after: [step, ...]` | steps that must finish first; leave it out for steps that can start immediately |
+| `after: [{step: x, max_lag: 10}]` | must start within 10 minutes of x ending (keeps food hot) |
+| `optional: true` | reheat steps only: needs `after`, and an oven or burner |
+| `text` | one short paraphrase of what to do (your own words, not copied) |
+
+Rules of thumb:
+- Independent prep (chop, make sauce, marinate) has no `after`, and the cooking step lists all of it.
+- One step per real action; merge tiny steps. 3 to 8 steps per dish is typical.
+- Hot dishes get `hot_hold: 30` at the top level and, when the dish uses the oven or a
+  burner, an `optional: true` `reheat` step (10 to 15 minutes, oven `[300, 375]` or a small burner).
+  Cold dishes (salad) get neither.
+- Rice, noodles and steamed vegetables use a burner (`stove`, `chef: start_end`).
+
+Then `uv run feast show sesame_chicken` again: hands-on time should be roughly what the recipe
+says (steamed rice about 15 min, a stir-fry 20 to 30), and every step should be a real action.
+
+## 5. Write and check the meal
+
+    uv run feast meal new sesame_chicken_dinner sesame_chicken steamed_rice steamed_bok_choy
+    uv run feast check meals/sesame_chicken_dinner.yaml
+
+`OK` means a schedule exists. `INVALID` names the problem (unknown dish, bad temperature
+range, unreachable oven transition): fix the dish's override and re-run. `INFEASIBLE` means
+the dishes cannot all be ready in time: ask the user for an earlier `--start`, or drop to
+fewer dishes.
+
+## 6. Solve and report
+
+    uv run feast solve meals/sesame_chicken_dinner.yaml --out out/sesame_chicken_dinner
+    uv run feast shopping meals/sesame_chicken_dinner.yaml
+    uv run feast lineage meals/sesame_chicken_dinner.yaml
+
+Tell the user: the dishes and their source URLs, which dishes you hand-tuned and why, the
+shopping list, where the PDF/PNGs are (`out/<name>/schedule.pdf`), and any assumption you made
+(serve time, kitchen, cooks). Do not invent ingredient quantities for dishes without an
+ingredient list; say they have none.

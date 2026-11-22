@@ -117,6 +117,27 @@ Joint mode keeps searching until `--time-limit`; ~10-30 s is plenty for a meal t
 Known simplifications: the dial value applies to a whole tick; no door-open temperature drop;
 chefs are interchangeable except for preferences; cleaning is not modeled.
 
+## Building a meal
+
+`feast.yaml` holds the defaults (kitchen, cooks, serve time), so a meal file can be just dishes:
+
+    uv run feast search chicken -rice --no-oven --sort active   # find dishes (-word excludes)
+    uv run feast show ham                                       # a dish as it will be used
+    uv run feast meal new friday ham pie                        # writes meals/friday.yaml
+    uv run feast check meals/friday.yaml                        # valid, and can a schedule exist?
+    uv run feast tui                                            # browse, pick, check, save
+
+The TUI lists every dish with hands-on / total time, oven range and burners; type to filter
+(`chicken -rice`), `space` to pick, `s` to sort, `o` to filter by oven use, `c` to check the
+selection, `ctrl+s` to save a meal file.
+
+### Letting an agent do it
+
+`.claude/skills/feast-meal/` is a Claude Code skill (and `.claude/agents/meal-builder.md` a
+small-model agent that uses it) for requests like "make me sesame chicken on rice with
+steamed bok choy": it searches the library, finds and imports a recipe for each missing dish,
+tunes it, writes the meal, checks it and solves it, reporting sources and assumptions.
+
 ## Importing recipes, lineage and shopping lists
 
     uv run feast sync                                        # fetch every recipe recorded in library/overrides/

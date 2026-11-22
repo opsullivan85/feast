@@ -1,7 +1,9 @@
 # Project defaults: anything a meal file leaves out comes from here, so a meal can be just
 #   dishes: [ham, pie]
-# (see meals/). Override any of these in a meal file.
+# Most days: start at 6pm and cook until it is done. For a meal with a fixed dinner time (a
+# holiday), put `earliest_start` and `serve_at: "19:00"` in the meal file, or pass
+# `--start 2pm --serve 7pm` on the command line.
 kitchen: home
 chefs: [owen, selina]
-serve_at: "19:00"
-earliest_start: "14:00"
+earliest_start: "18:00"
+serve_at: asap

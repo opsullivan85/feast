@@ -266,6 +266,9 @@ class Problem(_Model):
     serve_at: Clock
     earliest_start: Clock
     tick_minutes: int = Field(5, ge=1)
+    # True when the meal file said ``serve_at: asap``: the solver finds the earliest finish
+    # time (``serve_at`` then holds a provisional far-off bound until it does).
+    asap: bool = False
     # "joint": who does what is planned together with timing, so the solver can line up same-type
     # and same-dish work for one person (best results, slower). "after": timing first, then
     # assign chefs to the fixed schedule (fast; switching can only be reduced by reshuffling).

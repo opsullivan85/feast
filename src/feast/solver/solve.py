@@ -6,7 +6,8 @@ from dataclasses import replace
 
 from ortools.sat.python import cp_model
 
-from feast.schedule import Placement, Schedule
+from feast.schedule import Placement, Schedule, fmt_clock
+from feast.solver.asap import earliest_serve
 from feast.solver.assign import assign_chefs
 from feast.solver.chef_joint import add_chef_plan
 from feast.solver.context import Ctx, build_step_vars
@@ -31,6 +32,26 @@ def solve(
     seed: int = 0,
     assign: bool = True,
 ) -> Schedule:
+    """Solve a problem. When the finish time is "as soon as possible" (``problem.asap``) the
+    earliest feasible serve time is found first (see :mod:`feast.solver.asap`)."""
+    if problem.asap:
+        fixed = earliest_serve(problem, workers=workers, seed=seed)
+        schedule = _solve_fixed(
+            fixed, time_limit=time_limit, workers=workers, seed=seed, assign=assign
+        )
+        note = f"finish time chosen by the solver: earliest possible, {fmt_clock(fixed.serve_at)}"
+        return replace(schedule, notes=[*schedule.notes, note])
+    return _solve_fixed(problem, time_limit=time_limit, workers=workers, seed=seed, assign=assign)
+
+
+def _solve_fixed(
+    problem: Problem,
+    *,
+    time_limit: float,
+    workers: int,
+    seed: int,
+    assign: bool,
+) -> Schedule:
     """Pass 1 (timing, oven, burners, and - when ``chef_planning == "joint"`` - which chef),
     pass 2 (which chef, for ``"after"``), pass 3 (which rack/burner)."""
     joint = problem.chef_planning == "joint"
@@ -53,7 +74,9 @@ def solve(
     if status == cp_model.UNKNOWN and joint:
         # The richer joint model found nothing in time: fall back to the cheaper two-step plan.
         fallback = problem.model_copy(update={"chef_planning": "after"})
-        result = solve(fallback, time_limit=time_limit, workers=workers, seed=seed, assign=assign)
+        result = _solve_fixed(
+            fallback, time_limit=time_limit, workers=workers, seed=seed, assign=assign
+        )
         note = "joint chef planning timed out; chefs were assigned after timing"
         return replace(result, notes=[*result.notes, note])
     if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):

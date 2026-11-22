@@ -17,7 +17,9 @@ picks, and ``:`` opens a command line: ``:w [name]`` save, ``:q`` quit, ``:wq [n
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import yaml
 from rich.markup import escape
@@ -25,7 +27,18 @@ from textual import on
 from textual.app import App, ComposeResult
 from textual.binding import Binding
 from textual.containers import Horizontal, Vertical, VerticalScroll
-from textual.widgets import DataTable, Footer, Header, Input, Static
+from textual.screen import ModalScreen
+from textual.widgets import (
+    Button,
+    DataTable,
+    Footer,
+    Header,
+    Input,
+    Label,
+    Select,
+    SelectionList,
+    Static,
+)
 
 from feast.catalog import SORTS, DishInfo, list_dishes, search
 from feast.importer.shopping import shopping_list
@@ -35,7 +48,9 @@ from feast.render import checklist
 from feast.schedule import fmt_clock
 from feast.solver import Infeasible, solve
 from feast.spec import ProblemError
+from feast.spec.compose import available, find_defaults
 from feast.spec.schema import Problem
+from feast.times import ASAP, parse_clock, parse_relative
 
 # (column label, the sort that orders by it; "" = not sortable)
 COLUMNS = (
@@ -48,6 +63,123 @@ SORT_LABEL = {
     "total": "total time",
     "temp": "oven temperature",
 }
+
+
+def check_time(text: str, *, finish: bool = False) -> str:
+    """Validate a start / finish entry (raises ProblemError); returns it trimmed."""
+    text = text.strip()
+    if finish and (text.lower() == ASAP or parse_relative(text) is not None):
+        return text
+    parse_clock(text)
+    return text
+
+
+@dataclass
+class Settings:
+    """Kitchen, cooks and times used when checking and solving (start from feast.yaml)."""
+
+    kitchen: str | None = None
+    chefs: list[str] | None = None
+    start: str = "18:00"
+    serve: str = "asap"
+
+    def overrides(self) -> dict[str, Any]:
+        return {
+            "kitchen": self.kitchen,
+            "chefs": self.chefs,
+            "earliest_start": self.start,
+            "serve_at": self.serve,
+        }
+
+    def describe(self) -> str:
+        finish = "as soon as possible" if self.serve.lower() == ASAP else self.serve
+        cooks = ", ".join(self.chefs) if self.chefs else "default cooks"
+        return (
+            f"{self.kitchen or 'default kitchen'} | {cooks} | start {self.start} -> finish {finish}"
+        )
+
+
+class SettingsScreen(ModalScreen[Settings | None]):
+    """Pick the kitchen, the cooks and the start / finish times before solving."""
+
+    BINDINGS = [Binding("escape", "cancel", "Cancel")]
+    DEFAULT_CSS = """
+    SettingsScreen { align: center middle; }
+    #dialog { width: 64; height: auto; max-height: 90%; border: thick $primary;
+              background: $surface; padding: 1 2; }
+    #dialog SelectionList { height: 7; }
+    #error { color: $error; height: auto; }
+    #buttons { height: 3; margin-top: 1; }
+    """
+
+    def __init__(self, settings: Settings, kitchens: list[str], chefs: list[str]):
+        super().__init__()
+        self.settings = settings
+        self.kitchens = kitchens
+        self.chefs = chefs
+
+    def compose(self) -> ComposeResult:
+        s = self.settings
+        with Vertical(id="dialog"):
+            yield Label("[b]Solve settings[/b]")
+            yield Label("Kitchen")
+            yield Select(
+                [(k, k) for k in self.kitchens],
+                value=s.kitchen if s.kitchen in self.kitchens else Select.BLANK,
+                allow_blank=True,
+                id="kitchen",
+            )
+            yield Label("Cooks (space toggles)")
+            yield SelectionList[str](
+                *[(c, c, c in (s.chefs or [])) for c in self.chefs], id="chefs"
+            )
+            yield Label("Start no earlier than (18:00, 6pm, now)")
+            yield Input(s.start, id="start")
+            yield Label("Finish (19:00, 7pm, +4h after the start, or asap)")
+            yield Input(s.serve, id="serve")
+            yield Static(id="error")
+            with Horizontal(id="buttons"):
+                yield Button("Solve", variant="primary", id="go")
+                yield Button("Cancel", id="cancel")
+
+    @on(Button.Pressed, "#cancel")
+    def _cancel(self) -> None:
+        self.dismiss(None)
+
+    def action_cancel(self) -> None:
+        self.dismiss(None)
+
+    @on(Button.Pressed, "#go")
+    def _go(self) -> None:
+        self.submit()
+
+    @on(Input.Submitted)
+    def _submitted(self) -> None:
+        self.submit()
+
+    def submit(self) -> None:
+        kitchen = self.query_one("#kitchen", Select).value
+        chefs = list(self.query_one("#chefs", SelectionList).selected)
+        error = self.query_one("#error", Static)
+        try:
+            start = check_time(self.query_one("#start", Input).value)
+            serve = check_time(self.query_one("#serve", Input).value, finish=True)
+        except ProblemError as e:
+            error.update(str(e))
+            return
+        if not chefs:
+            error.update("pick at least one cook")
+            return
+        self.dismiss(
+            Settings(
+                kitchen=None if kitchen is Select.BLANK else str(kitchen),
+                chefs=chefs,
+                start=start,
+                serve=serve,
+            )
+        )
+
+
 OVEN_MODES = (None, True, False)
 OVEN_LABEL = {None: "any", True: "oven", False: "no oven"}
 
@@ -70,7 +202,8 @@ class MealBuilder(App[None]):
         Binding("o", "cycle_oven", "Oven"),
         Binding("c", "check", "Check"),
         Binding("p", "shopping", "Shopping"),
-        Binding("r", "solve", "Solve"),
+        Binding("r", "solve", "Solve..."),
+        Binding("R", "solve_now", "Solve", show=False),
         Binding("d", "detail", "Detail"),
         Binding("ctrl+s", "save", "Save meal"),
         Binding("escape", "escape", "Back", show=False),
@@ -113,6 +246,7 @@ class MealBuilder(App[None]):
         self.scale = 1.0
         self.time_limit = 20.0
         self.meal_name = "tui"
+        self.settings = self._initial_settings(meal)
         if meal is not None:
             self.meal_name = meal.stem
             data = yaml.safe_load(meal.read_text()) or {}
@@ -123,6 +257,24 @@ class MealBuilder(App[None]):
                 else [d if isinstance(d, str) else next(iter(d)) for d in dishes]
             )
             self.selected = [n for n in names if n in self.by_name]
+
+    def _initial_settings(self, meal: Path | None) -> Settings:
+        """From feast.yaml, then the meal file (if one was given) on top."""
+        data: dict[str, Any] = {}
+        defaults = find_defaults((meal or self.out_dir / "x.yaml").resolve())
+        if defaults:
+            data.update(yaml.safe_load(defaults.read_text()) or {})
+        if meal is not None:
+            data.update(yaml.safe_load(meal.read_text()) or {})
+        chefs = data.get("chefs")
+        return Settings(
+            kitchen=data["kitchen"] if isinstance(data.get("kitchen"), str) else None,
+            chefs=list(chefs)
+            if isinstance(chefs, list) and all(isinstance(c, str) for c in chefs)
+            else None,
+            start=str(data.get("earliest_start", "18:00")),
+            serve=str(data.get("serve_at", ASAP)),
+        )
 
     # ---- layout --------------------------------------------------------------------------
     def compose(self) -> ComposeResult:
@@ -259,6 +411,7 @@ class MealBuilder(App[None]):
                 f"[b]{len(picked)} picked:[/b] {', '.join(self.selected)}\n"
                 f"hands-on {active} min total | oven {oven}"
             )
+        body += f"\n[dim]{escape(self.settings.describe())}  (r: change)[/dim]"
         if self.status:
             body += f"\n{self.status}"
         self.query_one("#summary", Static).update(body)
@@ -332,7 +485,9 @@ class MealBuilder(App[None]):
                 self.status = f"[red]:solve takes seconds, not {escape(arg)}[/]"
                 self.update_summary()
                 return
-            self.action_solve()
+            self.solve_now()
+        elif cmd == "set":
+            self.apply_settings(arg)
         elif cmd == "scale":
             try:
                 self.scale = float(arg)
@@ -455,7 +610,9 @@ class MealBuilder(App[None]):
 
     # ---- shopping list and solving ---------------------------------------------------------
     def _problem(self) -> Problem:
-        problem = build_problem(self.selected, self.roots, meal_dir=self.out_dir)
+        problem = build_problem(
+            self.selected, self.roots, meal_dir=self.out_dir, overrides=self.settings.overrides()
+        )
         return problem.model_copy(update={"name": self.meal_name.replace("_", " ").title()})
 
     def _shopping_text(self) -> str:
@@ -470,11 +627,62 @@ class MealBuilder(App[None]):
         self.pane = "shopping"
         self.update_detail()
 
+    def apply_settings(self, text: str) -> None:
+        """``:set kitchen=big chefs=owen,selina start=6pm serve=asap`` (``:set asap`` too)."""
+        new = Settings(**vars(self.settings))
+        try:
+            for word in text.split():
+                key, _, value = word.partition("=")
+                if word.lower() == ASAP:
+                    key, value = "serve", ASAP
+                if key == "kitchen" and value in available(self.roots, "kitchen"):
+                    new.kitchen = value
+                elif key in ("chefs", "cooks"):
+                    names = [c for c in value.split(",") if c]
+                    unknown = [c for c in names if c not in available(self.roots, "chef")]
+                    if unknown or not names:
+                        raise ProblemError(f"unknown cook {unknown or value!r}")
+                    new.chefs = names
+                elif key == "start":
+                    new.start = check_time(value)
+                elif key in ("serve", "finish", "end"):
+                    new.serve = check_time(value, finish=True)
+                else:
+                    raise ProblemError(f"can't set '{word}'")
+        except ProblemError as e:
+            self.status = f"[red]{escape(str(e))}[/]"
+        else:
+            self.settings = new
+            self.status = "[green]settings updated[/]"
+        self.update_summary()
+
     def action_detail(self) -> None:
         self.pane = "detail"
         self.update_detail()
 
     def action_solve(self) -> None:
+        """``r``: confirm the kitchen, cooks and times, then solve."""
+        if not self.selected:
+            self.status = "[yellow]pick some dishes first[/]"
+            self.update_summary()
+            return
+        self.push_screen(
+            SettingsScreen(
+                self.settings, available(self.roots, "kitchen"), available(self.roots, "chef")
+            ),
+            self._settings_chosen,
+        )
+
+    def _settings_chosen(self, result: Settings | None) -> None:
+        if result is not None:
+            self.settings = result
+            self.solve_now()
+
+    def action_solve_now(self) -> None:
+        """``R``: solve with the current settings, no dialog."""
+        self.solve_now()
+
+    def solve_now(self) -> None:
         if not self.selected:
             self.status = "[yellow]pick some dishes first[/]"
             self.update_summary()
@@ -521,8 +729,7 @@ class MealBuilder(App[None]):
 
     def _check(self) -> None:
         try:
-            problem = build_problem(self.selected, self.roots, meal_dir=self.out_dir)
-            problem = problem.model_copy(update={"chef_planning": "after"})
+            problem = self._problem().model_copy(update={"chef_planning": "after"})
             solve(problem, time_limit=8, assign=False)
             msg = f"[green]OK: can be ready by {fmt_clock(problem.serve_at)}[/]"
         except (ProblemError, Infeasible) as e:

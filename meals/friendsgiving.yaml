@@ -1,5 +1,7 @@
-# Friendsgiving 2026. Kitchen, chefs and times come from feast.yaml.
+# Friendsgiving 2026: a fixed dinner time. Kitchen and chefs come from feast.yaml.
 # The dishes are imported recipes: run `uv run feast sync` once to fetch them
 # (lineage + our tuning in library/overrides/dishes/).
 name: Friendsgiving 2026
+serve_at: "19:00"
+earliest_start: "14:00"
 dishes: [ham, pie, veggies, mac_and_cheese, biscuits]

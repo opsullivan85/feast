@@ -61,13 +61,18 @@ DEFAULT_KEYS = ("kitchen", "chefs", "serve_at", "earliest_start")
 
 
 def find_defaults(meal_path: Path) -> Path | None:
-    """``feast.yaml`` next to the meal file, in a parent directory, or in the working directory."""
+    """``feast.yaml`` next to the meal file or in a parent directory, else ``$FEAST_DEFAULTS``,
+    else the working directory."""
     here = meal_path.resolve().parent
-    for d in [here, *here.parents[:3], Path.cwd()]:
+    for d in [here, *here.parents[:3]]:
         f = d / "feast.yaml"
         if f.is_file():
             return f
-    return None
+    env = os.environ.get("FEAST_DEFAULTS")
+    if env and Path(env).is_file():
+        return Path(env)
+    f = Path.cwd() / "feast.yaml"
+    return f if f.is_file() else None
 
 
 def with_defaults(data: Any, meal_path: Path) -> Any:

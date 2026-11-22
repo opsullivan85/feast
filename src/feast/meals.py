@@ -9,9 +9,9 @@ from typing import Any
 import yaml
 
 from feast.catalog import exists
-from feast.spec.compose import available, compose, with_defaults
+from feast.spec.compose import available, compose
 from feast.spec.errors import ProblemError
-from feast.spec.load import parse_problem
+from feast.spec.load import parse_problem, prepare
 from feast.spec.schema import Problem
 
 
@@ -71,8 +71,13 @@ def write_meal(
 
 
 def build_problem(
-    dishes: list[str], roots: list[Path], *, meal_dir: Path = Path("meals")
+    dishes: list[str],
+    roots: list[Path],
+    *,
+    meal_dir: Path = Path("meals"),
+    overrides: dict[str, Any] | None = None,
 ) -> Problem:
-    """A problem for these dishes with the project defaults (nothing written)."""
-    data = with_defaults({"dishes": list(dishes)}, meal_dir / "x.yaml")
+    """A problem for these dishes with the project defaults and any overrides (kitchen, chefs,
+    earliest_start, serve_at); nothing is written."""
+    data = prepare({"dishes": list(dishes)}, meal_dir / "x.yaml", overrides)
     return parse_problem(compose(data, roots))

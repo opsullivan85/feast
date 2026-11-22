@@ -117,6 +117,26 @@ Joint mode keeps searching until `--time-limit`; ~10-30 s is plenty for a meal t
 Known simplifications: the dial value applies to a whole tick; no door-open temperature drop;
 chefs are interchangeable except for preferences; cleaning is not modeled.
 
+## Start and finish times
+
+Two ways to run a meal. A holiday cares about the **finish**: `serve_at: "19:00"` (the solver
+picks when to start, no earlier than `earliest_start`). An ordinary day cares about the
+**start**: `earliest_start: 6pm` and `serve_at: asap`, and the solver finds the earliest the
+whole meal can be done. `feast.yaml` holds the everyday default (6pm, asap); a meal file or the
+command line overrides it:
+
+    uv run feast solve meals/friday.yaml                         # 6pm start, finish asap (feast.yaml)
+    uv run feast solve meals/friendsgiving.yaml                  # fixed 7pm dinner (in the file)
+    uv run feast solve meals/friday.yaml --start now --asap      # start right now
+    uv run feast solve meals/friday.yaml --serve 8pm             # be done by 8, start when needed
+    uv run feast solve meals/friday.yaml --start 5pm --serve +3h # a 3 hour window
+    uv run feast solve meals/friday.yaml --kitchen apartment --chefs owen,alex
+
+Times can be written `18:00`, `6pm`, `6:30pm`, `now`, or (for the finish) `+4h` / `+90m` after
+the start. `--asap` searches for the shortest horizon that works (a handful of quick timing-only
+solves) and then solves it properly; the schedule's notes say what it found. The same
+`--start/--serve/--asap/--kitchen/--chefs` options work on `feast check`.
+
 ## Building a meal
 
 `feast.yaml` holds the defaults (kitchen, cooks, serve time), so a meal file can be just dishes:
@@ -129,8 +149,9 @@ chefs are interchangeable except for preferences; cleaning is not modeled.
 
 The TUI lists every dish with hands-on / total time, oven range and burners; type to filter
 (`chicken -rice`), `space` to pick, `s` to sort, `o` to filter by oven use, `c` to check the
-selection, `p` for the combined shopping list (`:scale 1.5` to scale it), `r` to run the solver
-(writes `out/<meal>/` with the PDF, PNGs, checklist and shopping list, and shows the checklist
+selection, `p` for the combined shopping list (`:scale 1.5` to scale it), `r` to pick the kitchen,
+cooks and start/finish times in a dialog and run the solver (`R` re-runs with the current
+settings; `:set kitchen=big chefs=owen,alex start=5pm serve=asap` changes them; writes `out/<meal>/` with the PDF, PNGs, checklist and shopping list, and shows the checklist
 in the right pane; `:solve 60` sets the time limit), `d` back to the dish detail, `ctrl+s` to
 save a meal file.
 

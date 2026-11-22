@@ -1,0 +1,5 @@
+# Fixed defaults for the tests (the project's own feast.yaml starts at 6pm and finishes asap).
+kitchen: home
+chefs: [owen, selina]
+serve_at: "19:00"
+earliest_start: "14:00"

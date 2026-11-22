@@ -12,15 +12,31 @@ from pydantic import ValidationError
 from feast.spec.compose import compose, library_roots, with_defaults
 from feast.spec.errors import ProblemError
 from feast.spec.schema import Problem
+from feast.times import resolve_times
 
 
-def load_problem(path: str | Path, library: str | Path | None = None) -> Problem:
+def prepare(data: Any, meal_path: Path, overrides: dict[str, Any] | None = None) -> Any:
+    """A meal's data with ``feast.yaml`` defaults, then command-line overrides (kitchen, chefs,
+    earliest_start, serve_at), applied and the friendly times resolved."""
+    data = with_defaults(data, meal_path)
+    if isinstance(data, dict):
+        data = {**data, **{k: v for k, v in (overrides or {}).items() if v is not None}}
+        data = resolve_times(data)
+    return data
+
+
+def load_problem(
+    path: str | Path,
+    library: str | Path | None = None,
+    overrides: dict[str, Any] | None = None,
+) -> Problem:
     """Load a problem file. References to kitchens / chefs / dishes are resolved from the
-    library (see :mod:`feast.spec.compose`); a fully inline file works too."""
+    library (see :mod:`feast.spec.compose`); a fully inline file works too. ``overrides``
+    replace the file's kitchen / chefs / earliest_start / serve_at (see ``feast solve --start``)."""
     path = Path(path)
     with open(path) as f:
         data = yaml.safe_load(f)
-    return parse_problem(compose(with_defaults(data, path), library_roots(path, library)))
+    return parse_problem(compose(prepare(data, path, overrides), library_roots(path, library)))
 
 
 def parse_problem(data: Any) -> Problem:

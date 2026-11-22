@@ -294,3 +294,96 @@ def test_sort_is_visible_in_the_list_bar_and_column_header(tmp_path):
         return True
 
     assert run(go())
+
+
+# ---- solve settings: kitchen, cooks, start / finish ---------------------------------------
+
+
+def test_settings_start_from_the_project_defaults(tmp_path):
+    app = MealBuilder(roots(), out_dir=tmp_path, results_dir=tmp_path)
+    s = app.settings  # tests/fixtures/feast.yaml
+    assert s.kitchen == "home" and s.chefs == ["owen", "selina"]
+    assert s.start == "14:00" and s.serve == "19:00"
+    meal = tmp_path / "m.yaml"
+    meal.write_text("serve_at: asap\nearliest_start: 6pm\nchefs: [owen]\ndishes: [ham]\n")
+    s2 = MealBuilder(roots(), meal=meal, out_dir=tmp_path).settings
+    assert (s2.start, s2.serve, s2.chefs, s2.kitchen) == ("6pm", "asap", ["owen"], "home")
+
+
+def test_set_command_validates_and_updates(tmp_path):
+    async def go():
+        app = MealBuilder(roots(), out_dir=tmp_path, results_dir=tmp_path)
+        async with app.run_test(size=(140, 40)) as pilot:
+            app.run_command(":set kitchen=studio chefs=jordan start=6pm serve=+3h")
+            s = app.settings
+            assert (s.kitchen, s.chefs, s.start, s.serve) == ("studio", ["jordan"], "6pm", "+3h")
+            app.run_command(":set asap")
+            assert app.settings.serve == "asap"
+            app.run_command(":set start=teatime")
+            assert "can't read the time" in app.status and app.settings.start == "6pm"
+            app.run_command(":set kitchen=nowhere")
+            assert "can't set" in app.status
+            app.run_command(":set chefs=ghost")
+            assert "unknown cook" in app.status and app.settings.chefs == ["jordan"]
+            await pilot.pause()
+            summary = str(app.query_one("#summary", Static).render())
+            assert "studio" in summary and "as soon as possible" in summary
+        return True
+
+    assert run(go())
+
+
+def test_r_opens_the_settings_dialog_and_solves_with_the_choices(tmp_path):
+    async def go():
+        app = MealBuilder(roots(), out_dir=tmp_path, results_dir=tmp_path / "results")
+        async with app.run_test(size=(140, 50)) as pilot:
+            app.selected = ["pie", "biscuits"]
+            app.time_limit = 5
+            await pilot.press("r")
+            await pilot.pause()
+            assert type(app.screen).__name__ == "SettingsScreen"
+            screen = app.screen
+            screen.query_one("#start").value = "5pm"
+            screen.query_one("#serve").value = "+4h"
+            screen.query_one("#chefs").deselect_all()
+            screen.query_one("#chefs").select("owen")
+            await pilot.click("#go")
+            for _ in range(200):
+                await pilot.pause(0.2)
+                if app.pane == "schedule" or "red" in app.status:
+                    break
+            assert app.pane == "schedule", app.status
+            assert (app.settings.start, app.settings.serve, app.settings.chefs) == (
+                "5pm", "+4h", ["owen"],
+            )  # fmt: skip
+            assert "ready for 9:00 PM" in pane_text(app)  # 5pm + 4h
+        return True
+
+    assert run(go())
+    import json
+
+    plan = json.loads((tmp_path / "results" / "tui" / "schedule.json").read_text())
+    chefs = {c for p in plan["placements"] for c in p["block_chefs"]}
+    assert chefs == {"Owen"}  # only the cook picked in the dialog
+
+
+def test_settings_dialog_rejects_bad_input_and_can_be_cancelled(tmp_path):
+    async def go():
+        app = MealBuilder(roots(), out_dir=tmp_path, results_dir=tmp_path)
+        async with app.run_test(size=(140, 50)) as pilot:
+            app.selected = ["pie"]
+            await pilot.press("r")
+            await pilot.pause()
+            screen = app.screen
+            screen.query_one("#start").value = "whenever"
+            await pilot.click("#go")
+            await pilot.pause()
+            assert type(app.screen).__name__ == "SettingsScreen"  # still open
+            assert "can't read the time" in str(screen.query_one("#error").render())
+            await pilot.press("escape")
+            await pilot.pause()
+            assert type(app.screen).__name__ != "SettingsScreen"
+            assert app.settings.start == "14:00"  # unchanged
+        return True
+
+    assert run(go())

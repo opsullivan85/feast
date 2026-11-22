@@ -7,6 +7,14 @@ from typing import Annotated
 
 import typer
 
+from feast.cli_browse import (
+    ASAP_OPT,
+    CHEFS_OPT,
+    KITCHEN_OPT,
+    SERVE_OPT,
+    START_OPT,
+    time_overrides,
+)
 from feast.cli_browse import register as register_browse
 from feast.outputs import write_outputs
 from feast.schedule import fmt_clock
@@ -159,10 +167,20 @@ def solve_cmd(
         str | None,
         typer.Option(help="'joint' (best, slower) or 'after' (fast); default: from file"),
     ] = None,
+    start: Annotated[str | None, START_OPT] = None,
+    serve: Annotated[str | None, SERVE_OPT] = None,
+    asap: Annotated[bool, ASAP_OPT] = False,
+    kitchen: Annotated[str | None, KITCHEN_OPT] = None,
+    chefs: Annotated[str | None, CHEFS_OPT] = None,
 ) -> None:
-    """Solve a problem file; write schedule.json, checklist.txt and a 3-page schedule.pdf + PNGs."""
+    """Solve a problem file; write schedule.json, checklist.txt and a 3-page schedule.pdf + PNGs.
+
+    Times: `--serve 7pm` fixes the finish (the usual dinner); `--start 6pm --asap` starts at 6
+    and finds the earliest the meal can be done. `--kitchen` / `--chefs` swap the setup."""
     try:
-        problem = load_problem(problem_file, library)
+        problem = load_problem(
+            problem_file, library, time_overrides(start, serve, asap, kitchen, chefs)
+        )
     except ProblemError as e:
         typer.secho(f"Invalid problem file:\n{e}", fg="red", err=True)
         raise typer.Exit(2) from e

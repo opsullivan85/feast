@@ -14,6 +14,31 @@ from feast.spec import ProblemError, load_problem
 
 LIBRARY_OPT = typer.Option(help="library directory")
 
+# Options that override the meal file's kitchen / cooks / times (shared by solve and check)
+START_OPT = typer.Option(help="start no earlier than: 18:00, 6pm, now")
+SERVE_OPT = typer.Option(help="finish at: 19:00, 7pm, +4h (after the start) or asap")
+ASAP_OPT = typer.Option("--asap", help="finish as early as possible (same as --serve asap)")
+KITCHEN_OPT = typer.Option(help="kitchen from the library, e.g. big")
+CHEFS_OPT = typer.Option(help="comma-separated cooks from the library, e.g. owen,selina,alex")
+
+
+def time_overrides(
+    start: str | None,
+    serve: str | None,
+    asap: bool,
+    kitchen: str | None,
+    chefs: str | None,
+) -> dict[str, object]:
+    """Command-line overrides for load_problem (None values are ignored there)."""
+    if asap and serve and serve.lower() != "asap":
+        raise ProblemError("--asap and --serve conflict: use one")
+    return {
+        "earliest_start": start,
+        "serve_at": "asap" if asap else serve,
+        "kitchen": kitchen,
+        "chefs": [c.strip() for c in chefs.split(",") if c.strip()] if chefs else None,
+    }
+
 
 def _roots(library: Path | None) -> list[Path]:
     from feast.spec.compose import library_roots
@@ -95,22 +120,30 @@ def register(app: typer.Typer) -> None:
         problem_file: Annotated[Path, typer.Argument(help="meal YAML")],
         library: Annotated[Path | None, LIBRARY_OPT] = None,
         time_limit: Annotated[float, typer.Option(help="solver time limit (s)")] = 10.0,
+        start: Annotated[str | None, START_OPT] = None,
+        serve: Annotated[str | None, SERVE_OPT] = None,
+        asap: Annotated[bool, ASAP_OPT] = False,
+        kitchen: Annotated[str | None, KITCHEN_OPT] = None,
+        chefs: Annotated[str | None, CHEFS_OPT] = None,
     ) -> None:
         """Validate a meal file and check that a schedule exists (fast; writes nothing)."""
         try:
-            problem = load_problem(problem_file, library)
+            problem = load_problem(
+                problem_file, library, time_overrides(start, serve, asap, kitchen, chefs)
+            )
         except ProblemError as e:
             typer.secho(f"INVALID: {e}", fg="red", err=True)
             raise typer.Exit(2) from e
         problem = problem.model_copy(update={"chef_planning": "after"})
         try:
-            solve(problem, time_limit=time_limit, assign=False)
+            schedule = solve(problem, time_limit=time_limit, assign=False)
         except Infeasible as e:
             typer.secho(f"INFEASIBLE: {e}", fg="red", err=True)
             raise typer.Exit(1) from e
         typer.echo(
             f"OK: {len(problem.dishes)} dishes ({', '.join(problem.dishes)}) "
-            f"can be ready by {fmt_clock(problem.serve_at)}"
+            f"can be ready by {fmt_clock(schedule.serve_at)}"
+            + (" (earliest possible)" if problem.asap else "")
         )
 
     @app.command("tui")

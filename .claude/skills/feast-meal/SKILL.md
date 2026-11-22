@@ -13,8 +13,12 @@ check each step's output before going on. Do not edit anything under `library/im
 
 Split the request into dishes: "sesame chicken on rice with steamed bok choy" is
 `sesame_chicken`, `steamed_rice`, `steamed_bok_choy`. Names are lowercase with underscores.
-Defaults for kitchen, cooks and serve time come from `feast.yaml`; keep them unless the
-user said otherwise (then pass `--kitchen`, `--chefs`, `--serve-at`, `--start` in step 5).
+Defaults for kitchen, cooks and times come from `feast.yaml` (usually: start 6pm, finish as
+soon as possible); keep them unless the user said otherwise. A fixed dinner time ("ready by
+7") means `--serve-at 19:00`; "start at 5" means `--start 5pm`; times can be written 18:00,
+6pm, now, +3h (after the start) or asap. Pass `--kitchen`, `--chefs`, `--serve-at`, `--start`
+to `feast meal new` in step 5 (they are written into the meal file), or to `feast solve` /
+`feast check` to try other settings without editing the file.
 
 ## 2. Reuse what exists
 

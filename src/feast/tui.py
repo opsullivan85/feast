@@ -37,6 +37,17 @@ from feast.solver import Infeasible, solve
 from feast.spec import ProblemError
 from feast.spec.schema import Problem
 
+# (column label, the sort that orders by it; "" = not sortable)
+COLUMNS = (
+    ("", ""), ("dish", "name"), ("title", ""), ("course", ""), ("cuisine", ""),
+    ("hands-on", "active"), ("total", "total"), ("oven", "temp"),
+)  # fmt: skip
+SORT_LABEL = {
+    "name": "dish name",
+    "active": "hands-on time",
+    "total": "total time",
+    "temp": "oven temperature",
+}
 OVEN_MODES = (None, True, False)
 OVEN_LABEL = {None: "any", True: "oven", False: "no oven"}
 
@@ -47,6 +58,7 @@ class MealBuilder(App[None]):
     #rightpane { width: 38%; border-left: solid $primary; padding: 0 1; }
     #filter { margin: 0 0 1 0; }
     #dishes { height: 1fr; }
+    #listbar { height: 1; color: $text-muted; }
     #summary { height: auto; min-height: 3; border-top: solid $primary; padding: 0 1; }
     #savebox, #cmdbox { display: none; }
     #savebox.shown, #cmdbox.shown { display: block; }
@@ -121,6 +133,7 @@ class MealBuilder(App[None]):
                     placeholder="chicken -rice cuisine:asian vibe:light role:protein  (/ to focus)",
                     id="filter",
                 )
+                yield Static(id="listbar")
                 yield DataTable(id="dishes", cursor_type="row", zebra_stripes=True)
                 yield Input(placeholder="meal name, Enter to save, Esc to cancel", id="savebox")
                 yield Input(
@@ -135,7 +148,6 @@ class MealBuilder(App[None]):
     def on_mount(self) -> None:
         self.title = "feast: build a meal"
         table = self.query_one("#dishes", DataTable)
-        table.add_columns("", "dish", "title", "course", "cuisine", "hands-on", "total", "oven")
         self.refresh_table()
         table.focus()
 
@@ -147,7 +159,10 @@ class MealBuilder(App[None]):
     def refresh_table(self) -> None:
         table = self.query_one("#dishes", DataTable)
         keep = self.current_name()
-        table.clear()
+        table.clear(columns=True)
+        # the sorted column carries a marker, so the header itself says what we sort by
+        for label, sort_key in COLUMNS:
+            table.add_column(f"{label} ▲" if sort_key == self.sort else label)
         for i in self.matching():
             temp = f"{i.oven_temp[0]}-{i.oven_temp[1]}F" if i.oven_temp else "-"
             table.add_row(
@@ -163,11 +178,14 @@ class MealBuilder(App[None]):
             )
         if keep and keep in [i.name for i in self.matching()]:
             table.move_cursor(row=table.get_row_index(keep))
-        self.query_one(
-            "#dishes", DataTable
-        ).border_title = (
-            f"sort: {self.sort} | oven: {OVEN_LABEL[self.oven]} | {table.row_count} dishes"
+        query = self.query_one("#filter", Input).value.strip()
+        bar = (
+            f"sorted by [b]{SORT_LABEL[self.sort]}[/b] ▲ (s: next) | "
+            f"oven: [b]{OVEN_LABEL[self.oven]}[/b] (o) | {table.row_count} dishes"
         )
+        if query:
+            bar += f" | filter: [b]{escape(query)}[/b]"
+        self.query_one("#listbar", Static).update(bar)
         self.update_summary()
         self.update_detail()
 

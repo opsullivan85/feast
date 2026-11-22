@@ -266,3 +266,31 @@ def test_solve_requires_picks(tmp_path):
         return True
 
     assert run(go())
+
+
+def test_sort_is_visible_in_the_list_bar_and_column_header(tmp_path):
+    async def go():
+        app = MealBuilder(roots(), out_dir=tmp_path)
+        async with app.run_test(size=(140, 40)) as pilot:
+
+            def bar():
+                return str(app.query_one("#listbar", Static).render())
+
+            def labels():
+                return [str(c.label) for c in app.query_one("#dishes", DataTable).ordered_columns]
+
+            assert "dish name" in bar() and "dish ▲" in labels()
+            await pilot.press("s")
+            assert (
+                "hands-on time" in bar() and "hands-on ▲" in labels() and "dish ▲" not in labels()
+            )
+            await pilot.press("s")
+            assert "total time" in bar() and "total ▲" in labels()
+            await pilot.press("s")
+            assert "oven temperature" in bar() and "oven ▲" in labels()
+            app.query_one("#filter", Input).value = "ham"
+            await pilot.pause()
+            assert "filter: ham" in bar() and "1 dishes" in bar()
+        return True
+
+    assert run(go())

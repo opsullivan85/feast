@@ -125,10 +125,20 @@ def _temp_f(tokens: list[Token]) -> int | None:
     return None
 
 
+def _is_action(t: Token, clause: list[Token]) -> bool:
+    """A cooking verb used as a command ("bake", "stir"), not a gerund or noun ("baking
+    powder", "melted butter") and not "bring together"."""
+    if t.pos_ != "VERB" or t.tag_ not in ("VB", "VBP") or t.lemma_.lower() not in _ACTIONS:
+        return False
+    return t.lemma_.lower() != "bring" or any(
+        x.lemma_.lower() in ("boil", "simmer") for x in clause
+    )
+
+
 def _clauses(sentence: Span) -> list[list[Token]]:
     """Split a sentence into one token list per cooking verb ("reduce ... and roast ...")."""
     toks = [t for t in sentence if not t.is_space]
-    starts = [i for i, t in enumerate(toks) if t.pos_ == "VERB" and t.lemma_.lower() in _ACTIONS]
+    starts = [i for i, t in enumerate(toks) if _is_action(t, toks)]
     if not starts:
         return [toks] if toks else []
     # words before the first verb ("Meanwhile," / "You") belong with it
@@ -149,13 +159,16 @@ def _text(tokens: list[Token]) -> str:
 
 def classify(tokens: list[Token], oven_temp: int | None) -> Draft | None:
     """One clause -> a Draft, or None if it only sets the oven (preheat / change temperature)."""
-    verb = next((t for t in tokens if t.pos_ == "VERB" and t.lemma_.lower() in _ACTIONS), None)
+    verb = next((t for t in tokens if _is_action(t, tokens)), None)
     lemmas = {t.lemma_.lower() for t in tokens}
     d = Draft(text=_text(tokens))
     t = _temp_f(tokens)
     mins = _minutes(tokens)
     if verb is None:
-        d.duration = mins or (5, 10)
+        # no cooking verb: a heading or aside ("Baking dish", "Serve with") unless it has a time
+        if mins is None:
+            return None
+        d.duration = mins
         return d
     v = verb.lemma_.lower()
     if v == "bring":  # "bring to a boil"

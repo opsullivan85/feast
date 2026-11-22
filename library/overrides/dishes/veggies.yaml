@@ -1,0 +1,14 @@
+# Tuning for the imported roast carrots/potatoes/onions: prep in parallel, then one roast at ~400F.
+hot_hold: 30
+steps:
+  $replace: true
+  chop_carrots:  {duration: [8, 12], class: chopping}
+  chop_potatoes: {duration: [8, 12], class: chopping}
+  chop_onion:    {duration: [5, 8], class: chopping}
+  season:        {duration: [5, 10], class: gathering,
+                  after: [chop_carrots, chop_potatoes, chop_onion],
+                  text: "Toss with butter, olive oil, seasonings and parmesan on a lined sheet"}
+  roast:         {duration: [40, 50], class: baking, chef: start_end,
+                  oven: {temp: [375, 425]}, after: [season]}
+  reheat:        {duration: [10, 15], class: baking, chef: start_end, optional: true,
+                  oven: {temp: [300, 375]}, after: [roast]}

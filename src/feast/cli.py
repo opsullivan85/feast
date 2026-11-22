@@ -43,37 +43,79 @@ def import_cmd(
     ] = None,
     library: Annotated[Path, typer.Option(help="library directory")] = Path("library"),
     force: Annotated[bool, typer.Option(help="overwrite an existing imported dish")] = False,
+    record: Annotated[bool, typer.Option(help="add the URL to library/sources.yaml")] = True,
 ) -> None:
-    """Import a web recipe as a draft dish in library/imported/dishes/ (git-ignored)."""
-    import yaml
+    """Import a web recipe as a draft dish in library/imported/dishes/ (git-ignored).
 
-    from feast.importer import fetch_recipe, recipe_to_dish
-    from feast.importer.convert import slugify
-    from feast.spec.schema import Dish
+    The dish records its provenance (URL, time, hashes); the URL is also added to the tracked
+    library/sources.yaml so `feast sync` can rebuild the imported library on another machine."""
+    from feast.importer.library import import_dish
 
     try:
-        raw = fetch_recipe(url, html)
-        dish = recipe_to_dish(raw)
-        Dish.model_validate(dish)
+        target, _, dish = import_dish(
+            url, library, name=name, html=html, force=force, record=record
+        )
     except ProblemError as e:
         typer.secho(str(e), fg="red", err=True)
         raise typer.Exit(1) from e
-    dish_name = name or slugify(raw.title)
-    target = library / "imported" / "dishes" / f"{dish_name}.yaml"
-    if target.exists() and not force:
-        typer.secho(f"{target} exists (use --force to overwrite)", fg="red", err=True)
-        raise typer.Exit(1)
-    target.parent.mkdir(parents=True, exist_ok=True)
-    header = (
-        f"# Imported from {url}\n"
-        "# DRAFT: steps are a sequential chain guessed from the instructions. Check durations,\n"
-        "# temperatures and burner sizes, and make independent prep steps parallel.\n"
-    )
-    target.write_text(header + yaml.safe_dump(dish, sort_keys=False, width=100, allow_unicode=True))
     typer.echo(
         f"wrote {target}  ({len(dish['steps'])} steps, {len(dish['ingredients'])} ingredients)"
     )
-    typer.echo(f"use it in a meal file as:  dishes: [{dish_name}]")
+    typer.echo(f"use it in a meal file as:  dishes: [{target.stem}]")
+
+
+@app.command("sync")
+def sync_cmd(
+    library: Annotated[Path, typer.Option(help="library directory")] = Path("library"),
+    refresh: Annotated[
+        bool, typer.Option(help="re-fetch everything, report changed sources")
+    ] = False,
+    force: Annotated[bool, typer.Option(help="also overwrite hand-edited imported files")] = False,
+) -> None:
+    """Import every recipe listed in library/sources.yaml that you don't have yet."""
+    from feast.importer.library import sync
+
+    results = sync(library, refresh=refresh, force=force)
+    for name, what in results:
+        typer.echo(f"  {name:<24} {what}")
+    if any(w.startswith("FAILED") for _, w in results):
+        raise typer.Exit(1)
+
+
+@app.command("lineage")
+def lineage_cmd(
+    problem_file: Annotated[Path, typer.Argument(help="meal YAML")],
+    library: Annotated[Path | None, typer.Option(help="library directory")] = None,
+) -> None:
+    """Where each dish in a meal came from: source URL, import time, tooling, tuning."""
+    import yaml
+
+    from feast.importer.library import lineage
+    from feast.spec.compose import library_roots
+
+    roots = library_roots(problem_file, library)
+    entries = yaml.safe_load(problem_file.read_text()).get("dishes") or []
+    names = (
+        list(entries)
+        if isinstance(entries, dict)
+        else [e if isinstance(e, str) else next(iter(e)) for e in entries]
+    )
+    for n in names:
+        try:
+            ln = lineage(n, roots)
+        except ProblemError as e:
+            typer.secho(f"{n}: {e}", fg="red")
+            continue
+        if ln.tracked:
+            typer.echo(f"{n}: hand-written ({ln.path})")
+        else:
+            typer.echo(f"{n}: {ln.url}")
+            typer.echo(f"    imported {ln.retrieved_at} by {ln.importer}")
+            if ln.edited:
+                typer.secho("    imported file was edited by hand after generation", fg="yellow")
+        if ln.override_keys is not None:
+            keys = [k for k in ln.override_keys if k != "steps.$replace"]
+            typer.echo(f"    tuned by {ln.override}: {', '.join(keys) or '(empty)'}")
 
 
 @app.command("shopping")

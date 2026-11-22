@@ -1,0 +1,14 @@
+# Tuning for the imported pumpkin pie: 425F start, then drop to 350F; cools >= 2 h; served warm.
+hot_hold: 30
+steps:
+  $replace: true
+  mix_filling: {duration: [10, 15], class: mixing, text: "Whisk eggs, pumpkin, sugar, spices, evaporated milk"}
+  assemble:    {duration: [10, 15], class: baking, after: [mix_filling], text: "Crust in dish on a baking sheet; pour in filling"}
+  bake_hot:    {duration: [15, 15], class: baking, chef: start_end,
+                oven: {temp: [400, 430]}, after: [assemble], text: "Bake hot to set the crust"}
+  bake:        {duration: [45, 55], class: baking, chef: start_end,
+                oven: {temp: [350, 380]}, after: [{step: bake_hot, max_lag: 5}],
+                text: "Lower the oven and bake until the centre is just set"}
+  cool:        {duration: [120, 150], chef: none, after: [bake], text: "Cool completely (at least 2 hours)"}
+  reheat:      {duration: [10, 15], class: baking, chef: start_end, optional: true,
+                oven: {temp: [300, 375]}, after: [cool], text: "Warm through to serve"}

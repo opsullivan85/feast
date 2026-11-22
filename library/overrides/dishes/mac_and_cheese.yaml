@@ -1,0 +1,16 @@
+# Tuning for the imported baked mac and cheese: pasta and sauce in parallel, topping, one bake.
+hot_hold: 30
+steps:
+  $replace: true
+  grate_cheese: {duration: [8, 10], class: chopping}
+  boil_pasta:   {duration: [10, 14], class: stove, burner: large, text: "Cook macaroni al dente, drain"}
+  cheese_sauce: {duration: [15, 25], class: stove, burner: medium, after: [grate_cheese],
+                 text: "Butter, onion, flour, mustard, milk; thicken; melt in the cheese"}
+  topping:      {duration: [5, 8], class: gathering, text: "Toss bread crumbs with melted butter"}
+  combine:      {duration: [5, 10], class: mixing,
+                 after: [{step: boil_pasta, max_lag: 15}, {step: cheese_sauce, max_lag: 15}],
+                 text: "Fold macaroni into the sauce, pour into the baking dish"}
+  bake:         {duration: [30, 35], class: baking, chef: start_end,
+                 oven: {temp: [325, 375]}, after: [combine, topping], text: "Bake uncovered with crumbs"}
+  reheat:       {duration: [10, 15], class: baking, chef: start_end, optional: true,
+                 oven: {temp: [300, 375]}, after: [bake]}

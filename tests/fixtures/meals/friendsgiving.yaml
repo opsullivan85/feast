@@ -1,0 +1,8 @@
+# Friendsgiving 2026: this kitchen, these chefs, these dishes (see library/).
+name: Friendsgiving 2026
+serve_at: "19:00"
+earliest_start: "14:00"
+
+kitchen: home
+chefs: [owen, selina]
+dishes: [ham, pie, veggies, mac_and_cheese, biscuits]

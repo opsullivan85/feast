@@ -66,24 +66,55 @@ def available(roots: list[Path], kind: str) -> list[str]:
     return sorted(names)
 
 
-def _lookup(kind: str, name: str, roots: list[Path]) -> dict[str, Any]:
+def find(kind: str, name: str, roots: list[Path]) -> Path | None:
     for r in roots:
         f = r / KINDS[kind] / f"{name}.yaml"
         if f.is_file():
-            with open(f) as fh:
-                data = yaml.safe_load(fh)
-            if not isinstance(data, dict):
-                raise ProblemError(f"{f}: expected a mapping")
-            return data
-    have = ", ".join(available(roots, kind)) or "(none found)"
-    searched = ", ".join(str(r) for r in roots)
-    raise ProblemError(f"unknown {kind} '{name}'. Available: {have}\n  searched: {searched}")
+            return f
+    return None
+
+
+def find_override(name: str, roots: list[Path]) -> Path | None:
+    """Tracked tuning of a dish: ``<root>/overrides/dishes/<name>.yaml``.
+    It is merged over the dish; ``key: null`` removes a key (e.g. a step)."""
+    for r in roots:
+        f = r / "overrides" / "dishes" / f"{name}.yaml"
+        if f.is_file():
+            return f
+    return None
+
+
+def _load(f: Path) -> dict[str, Any]:
+    with open(f) as fh:
+        data = yaml.safe_load(fh)
+    if not isinstance(data, dict):
+        raise ProblemError(f"{f}: expected a mapping")
+    return data
+
+
+def _lookup(kind: str, name: str, roots: list[Path]) -> dict[str, Any]:
+    f = find(kind, name, roots)
+    if f is None:
+        have = ", ".join(available(roots, kind)) or "(none found)"
+        searched = ", ".join(str(r) for r in roots)
+        raise ProblemError(f"unknown {kind} '{name}'. Available: {have}\n  searched: {searched}")
+    data = _load(f)
+    if kind == "dish":
+        over = find_override(name, roots)
+        if over is not None:
+            data = deep_merge(data, _load(over))
+    return data
 
 
 def deep_merge(base: dict[str, Any], over: dict[str, Any]) -> dict[str, Any]:
     out = copy.deepcopy(base)
     for k, v in over.items():
-        if isinstance(v, dict) and isinstance(out.get(k), dict):
+        if v is None:
+            out.pop(k, None)  # null removes a key
+        elif isinstance(v, dict) and v.get("$replace"):
+            # "$replace: true" discards the base value and uses the rest of this mapping
+            out[k] = deep_merge({}, {kk: vv for kk, vv in v.items() if kk != "$replace"})
+        elif isinstance(v, dict) and isinstance(out.get(k), dict):
             out[k] = deep_merge(out[k], v)
         else:
             out[k] = copy.deepcopy(v)

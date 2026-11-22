@@ -11,7 +11,8 @@ from feast.spec.compose import KINDS, available
 from feast.verify import assert_valid
 
 ROOT = Path(__file__).parent.parent
-ROOTS = [ROOT / "library"]  # tracked items only: imported recipes are per-user
+FIXTURES = ROOT / "tests" / "fixtures" / "library"  # hand-written reference dishes
+ROOTS = [ROOT / "library", FIXTURES]  # not library/imported: those are per-user
 DISHES = available(ROOTS, "dish")
 KITCHENS = available(ROOTS, "kitchen")
 CHEFS = available(ROOTS, "chef")

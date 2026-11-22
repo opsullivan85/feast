@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from datetime import UTC, datetime
 from pathlib import Path
 
 from feast.importer.convert import RawRecipe, parse_servings
@@ -34,25 +36,33 @@ def fetch_recipe(url: str, html_file: Path | None = None) -> RawRecipe:
             if generic:
                 from recipe_scrapers._factory import SchemaScraperFactory
 
-                s = SchemaScraperFactory.generate(html, url)
+                scraper = SchemaScraperFactory.generate(html, url)
             else:
-                s = scrape_html(html, org_url=url, supported_only=False)
-            title = s.title()
-            ingredients = list(s.ingredients())
-            instructions = [i for i in s.instructions().split("\n") if i.strip()]
-            servings = parse_servings(s.yields())
+                scraper = scrape_html(html, org_url=url, supported_only=False)
+            title = scraper.title()
+            ingredients = list(scraper.ingredients())
+            instructions = [i for i in scraper.instructions().split("\n") if i.strip()]
+            servings = parse_servings(scraper.yields())
             if ingredients and instructions:
                 break
         except Exception as e:  # recipe-scrapers raises assorted exception types
             errors.append(f"{type(e).__name__}: {e}")
     if not (ingredients and instructions):
         raise ProblemError(f"no recipe found at {url} ({'; '.join(errors) or 'empty result'})")
-    if not ingredients or not instructions:
-        raise ProblemError(f"{url}: page has no ingredient or instruction list")
     return RawRecipe(
         title=title,
         ingredients=ingredients,
         instructions=instructions,
         source=url,
         servings=servings,
+        site=_try(lambda: scraper.site_name()),
+        author=_try(lambda: scraper.author()),
+        retrieved_at=datetime.now(UTC).replace(microsecond=0).isoformat(),
     )
+
+
+def _try(get: Callable[[], str | None]) -> str | None:
+    try:
+        return get() or None
+    except Exception:  # optional metadata: sites vary in what they provide
+        return None

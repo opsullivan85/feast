@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import re
 from dataclasses import dataclass, field
+from importlib import metadata
 from typing import Any
 
 from feast.importer.ingredients import parse_ingredient
@@ -17,6 +20,9 @@ class RawRecipe:
     instructions: list[str]
     source: str | None = None
     servings: int | None = None
+    site: str | None = None
+    author: str | None = None
+    retrieved_at: str | None = None  # ISO 8601 UTC
     notes: list[str] = field(default_factory=list)
 
 
@@ -29,6 +35,21 @@ def parse_servings(yields: str | None) -> int | None:
     return int(m.group()) if m else None
 
 
+def digest(data: Any) -> str:
+    return hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+
+
+def importer_version() -> str:
+    return (
+        f"feast {metadata.version('feast')} / recipe-scrapers {metadata.version('recipe-scrapers')}"
+    )
+
+
+def generated_digest(dish: dict[str, Any]) -> str:
+    """Hash of a dish minus its provenance block: changes iff someone edited the dish."""
+    return digest({k: v for k, v in dish.items() if k != "provenance"})
+
+
 def recipe_to_dish(raw: RawRecipe) -> dict[str, Any]:
     """Dish mapping that validates against :class:`feast.spec.schema.Dish`."""
     steps = to_steps(draft_steps(raw.instructions))
@@ -36,8 +57,6 @@ def recipe_to_dish(raw: RawRecipe) -> dict[str, Any]:
         steps = {"make": {"duration": [20, 30], "class": "general"}}
     heats = any("oven" in s or "burner" in s for s in steps.values())
     dish: dict[str, Any] = {"title": raw.title}
-    if raw.source:
-        dish["source"] = raw.source
     if raw.servings:
         dish["servings"] = raw.servings
     if heats:
@@ -47,4 +66,20 @@ def recipe_to_dish(raw: RawRecipe) -> dict[str, Any]:
         for line in raw.ingredients
     ]
     dish["steps"] = steps
+    if raw.source:
+        dish = {
+            "provenance": {
+                "url": raw.source,
+                "retrieved_at": raw.retrieved_at or "",
+                **({"site": raw.site} if raw.site else {}),
+                **({"author": raw.author} if raw.author else {}),
+                "original_title": raw.title,
+                "source_sha256": digest(
+                    {"title": raw.title, "ingredients": raw.ingredients, "steps": raw.instructions}
+                ),
+                "generated_sha256": generated_digest(dish),
+                "importer": importer_version(),
+            },
+            **dish,
+        }
     return dish

@@ -154,9 +154,22 @@ class Ingredient(_Model):
     text: str | None = None  # the original line, if imported
 
 
+class Provenance(_Model):
+    """Where an imported dish came from and what was done to it (written by ``feast import``)."""
+
+    url: str
+    retrieved_at: str  # ISO 8601, UTC
+    site: str | None = None
+    author: str | None = None
+    original_title: str | None = None
+    source_sha256: str  # of the recipe as scraped (title, ingredients, instructions)
+    generated_sha256: str  # of the dish as generated; if it differs now, the file was hand-edited
+    importer: str  # e.g. "feast 0.1.0 / recipe-scrapers 15.11.0"
+
+
 class Dish(_Model):
     title: str | None = None
-    source: str | None = None  # where the recipe came from (URL)
+    provenance: Provenance | None = None
     servings: int | None = Field(None, gt=0)
     ingredients: list[Ingredient] = []
     steps: dict[str, Step] = Field(min_length=1)

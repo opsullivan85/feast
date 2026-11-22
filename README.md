@@ -6,6 +6,7 @@ finds a schedule with [OR-Tools CP-SAT](https://developers.google.com/optimizati
 everything is ready at serving time.
 
     uv sync
+    uv run feast sync                                              # first time: fetch the recipes
     uv run feast solve meals/friendsgiving.yaml --out out          # color
     uv run feast solve meals/friendsgiving.yaml --out out --bw     # printer friendly (hatched)
     uv run feast solve meals/friendsgiving.yaml --chef-planning after   # fast mode
@@ -110,23 +111,27 @@ Joint mode keeps searching until `--time-limit`; ~10-30 s is plenty for a meal t
 Known simplifications: the dial value applies to a whole tick; no door-open temperature drop;
 chefs are interchangeable except for preferences; cleaning is not modeled.
 
-## Importing recipes and shopping lists
+## Importing recipes, lineage and shopping lists
 
+    uv run feast sync                                        # fetch every recipe in library/sources.yaml
     uv run feast import https://example.com/some-recipe      # -> library/imported/dishes/<title>.yaml
     uv run feast import URL --html saved_page.html --name my_dish
+    uv run feast lineage meals/friendsgiving.yaml            # where did each dish come from?
     uv run feast shopping meals/friendsgiving.yaml [--scale 1.5]
 
 `feast import` reads the page's schema.org recipe data with
-[recipe-scrapers](https://github.com/hhursev/recipe-scrapers) and writes a **draft** dish: parsed
-ingredients (`quantity`/`unit`/`item`), servings, the source URL, and the instructions turned into
-a sequential chain of steps (oven temperatures/times, burners, chopping/mixing classes guessed
-from the wording; temperatures in °C are converted; a reheat step is added after the last
-heating step). It is a starting point: check the numbers and make independent prep steps parallel.
+[recipe-scrapers](https://github.com/hhursev/recipe-scrapers) and writes a **draft** dish:
+parsed ingredients (`quantity`/`unit`/`item`), servings, a `provenance:` block, and the
+instructions turned into a sequential chain of steps (oven temperatures/times, burners and
+step classes guessed from the wording; °C converted; a reheat step after the last heating
+step). Parsing uses spaCy (instructions), ingredient-slicer (ingredient lines) and pint
+(units); the spaCy model is a pinned dependency, nothing downloads at run time.
 
-Parsing uses spaCy (instructions), ingredient-slicer (ingredient lines) and pint (units); the spaCy model is a normal pinned dependency, nothing downloads at run time.
+The draft is only a starting point; real pages are messy. The meal's own step structure and
+numbers live in tracked `library/overrides/dishes/`, merged over the draft. Recipe text is
+never committed: `library/imported/` is git-ignored (recipe text can be copyrighted) and each
+user rebuilds it with `feast sync`. See `library/README.md` for the lineage model.
 
-Imported dishes live in `library/imported/`, which is git-ignored (recipe text can be copyrighted;
-each user builds their own library). They are used by name like any other dish. Only the original
-friendsgiving dishes are tracked. `feast shopping` sums ingredients across the meal's dishes
-(cups with tablespoons, pounds with ounces) and lists each item with the dishes that use it; dishes without an
-ingredient list are reported.
+`feast shopping` sums ingredients across the meal's dishes (cups with tablespoons, pounds with
+ounces) and lists each item with the dishes that use it; dishes without an ingredient list are
+reported.

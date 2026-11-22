@@ -56,7 +56,7 @@ def test_scrape_saved_page_and_convert_to_valid_dish():
     assert raw.title == "Sample Roast Potatoes" and raw.servings == 6
     dish = recipe_to_dish(raw)
     parsed = Dish.model_validate(dish)
-    assert len(parsed.ingredients) == 5 and parsed.source == URL
+    assert len(parsed.ingredients) == 5 and parsed.provenance.url == URL
     roast = [n for n, s in parsed.steps.items() if s.oven and not s.optional]
     assert len(roast) == 2
     assert parsed.steps["reheat"].optional

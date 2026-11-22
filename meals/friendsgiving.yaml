@@ -1,4 +1,6 @@
 # Friendsgiving 2026: this kitchen, these chefs, these dishes (see library/).
+# The dishes are imported recipes: run `uv run feast sync` once to fetch them
+# (sources in library/sources.yaml, our tuning in library/overrides/).
 name: Friendsgiving 2026
 serve_at: "19:00"
 earliest_start: "14:00"

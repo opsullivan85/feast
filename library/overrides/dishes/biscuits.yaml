@@ -1,0 +1,10 @@
+# Tuning for the imported buttermilk biscuits: source bakes at ~425F (our oven dial is shared).
+hot_hold: 20
+steps:
+  $replace: true
+  mix_dough: {duration: [20, 30], class: mixing, text: "Dry ingredients, cut in cold butter, stir in buttermilk"}
+  shape:     {duration: [15, 25], class: baking, after: [mix_dough], text: "Fold dough in thirds, cut into squares onto the sheet"}
+  bake:      {duration: [13, 15], class: baking, chef: start_end,
+              oven: {temp: [400, 450]}, after: [shape]}
+  reheat:    {duration: [8, 12], class: baking, chef: start_end, optional: true,
+              oven: {temp: [300, 375]}, after: [bake]}

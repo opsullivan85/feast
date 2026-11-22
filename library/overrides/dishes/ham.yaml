@@ -1,0 +1,14 @@
+# Tuning for the imported ham (precooked spiral, ~10 lb): our step structure and numbers.
+# The source says ~10 min/lb covered at 275F, then glaze and a short uncovered finish.
+hot_hold: 30
+steps:
+  $replace: true
+  prep:   {duration: [10, 15], class: gathering, text: "Unwrap ham, set cut-side down in pan with a little water, wrap in foil"}
+  heat:   {duration: [95, 125], class: baking, chef: start_end,
+           oven: {slots: 2, temp: [250, 300]}, after: [prep],
+           text: "Heat covered, about 10-12 min per pound"}
+  glaze:  {duration: [5, 10], class: gathering, after: [heat], text: "Uncover and brush on the glaze"}
+  finish: {duration: [10, 15], class: baking, chef: start_end,
+           oven: {slots: 2, temp: [275, 325]}, after: [glaze], text: "Back in the oven uncovered to set the glaze"}
+  rest:   {duration: [10, 15], chef: none, after: [finish]}
+  carve:  {duration: [8, 12], class: chopping, after: [rest]}

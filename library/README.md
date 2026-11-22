@@ -34,9 +34,26 @@ Stick to this vocabulary so chefs' preferences apply across dishes:
 | `mixing`    | stirring, whisking, mashing (bench work)        |
 | `serving`   | plating, garnishing                             |
 
-## Imported recipes
+## Imported recipes and lineage
 
-The tracked `dishes/` hold only the original friendsgiving meal. Recipes you pull in with
-`feast import` go to `library/imported/dishes/`, which is git-ignored (recipe text can be
-copyrighted, so each user builds their own library). They are found by name exactly like
-tracked dishes; a tracked dish wins if names collide.
+No recipe text is tracked in git. Dishes come from public recipes via `feast import`:
+
+    library/sources.yaml                  tracked: dish name -> source URL
+    library/imported/dishes/<name>.yaml   git-ignored: the draft, with a `provenance:` block
+    library/overrides/dishes/<name>.yaml  tracked: our own tuning merged over the draft
+
+* **Rebuild on a new machine:** `uv run feast sync` imports whatever `sources.yaml` lists and
+  you lack. `--refresh` re-fetches and reports `SOURCE CHANGED` if a page was edited since;
+  it skips (without `--force`) any imported file that was hand-edited.
+* **Provenance** (in each imported file): source URL, site, author, original title, UTC
+  retrieval time, a hash of the scraped recipe (`source_sha256`), a hash of the generated
+  dish (`generated_sha256`, so hand edits are detectable) and the importer/scraper versions.
+* **Overrides** are where tuning lives, so it survives re-imports and is versioned. They merge
+  over the dish like a meal-file override, plus: `key: null` deletes a key (e.g. a step), and
+  `steps: {$replace: true, ...}` discards the imported steps and uses the ones given. Imported
+  ingredients and provenance are kept.
+* **`uv run feast lineage meals/friendsgiving.yaml`** prints, per dish, the source URL, when and
+  with what it was imported, whether the imported file was edited, and which keys the override
+  touches.
+
+A tracked dish in `dishes/` (none right now) wins over an imported one of the same name.

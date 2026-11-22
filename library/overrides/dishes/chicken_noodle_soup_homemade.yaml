@@ -1,0 +1,61 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.wellplated.com/chicken-noodle-soup/
+  retrieved_at: '2026-11-22T20:27:23+00:00'
+  site: Well Plated
+  author: Erin Clarke
+  original_title: Chicken Noodle Soup Recipe
+  source_sha256: b36cca101d5308d3520ca5c85baff6d72caac8b53137834fe2b99a3a3a8e7b6d
+  generated_sha256: 2fd7d5940fb71cd3ca99445132ac1aadd568929e69241ffa271ec0cfbbb852eb
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: soup
+  role: [protein]
+  cuisine: [american]
+  kind: soup
+  main: [chicken, noodles]
+  vibes: [comforting, warm, hearty]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  chop_vegetables:
+    duration: [10, 15]
+    class: chopping
+    text: Dice the onion, carrots and celery, and mince the garlic.
+  saute_vegetables:
+    duration: [6, 10]
+    class: stove
+    burner: medium
+    after: [chop_vegetables]
+    text: Soften the vegetables in oil in a heavy pot.
+  simmer_broth:
+    duration: [25, 35]
+    class: stove
+    burner: large
+    chef: start_end
+    after: [saute_vegetables]
+    text: Add the chicken, broth, thyme and bay leaf, and simmer until the chicken is cooked through.
+  cook_noodles:
+    duration: [8, 10]
+    class: stove
+    burner: large
+    chef: start_end
+    text: Boil the egg noodles in a separate pot of salted water until just tender, then drain.
+  shred_and_combine:
+    duration: [8, 12]
+    class: chopping
+    after: [simmer_broth, cook_noodles]
+    text: Lift out the chicken, shred it, return it to the pot with the noodles, and season to taste with parsley and pepper.
+  reheat_soup:
+    duration: [8, 12]
+    class: stove
+    burner: small
+    chef: start_end
+    optional: true
+    after: [shred_and_combine]
+    text: Bring the soup back to a simmer before serving.

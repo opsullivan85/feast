@@ -1,0 +1,69 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://omnivorescookbook.com/kung-pao-chicken/
+  retrieved_at: '2026-11-22T20:25:09+00:00'
+  site: Omnivore's Cookbook
+  author: Maggie Zhu
+  original_title: "Kung Pao Chicken (\u5BAB\u4FDD\u9E21\u4E01)"
+  source_sha256: 62aca500be16a69117ebf1b7e3f157dfae68b708eb8d141b51c79c6ab975900b
+  generated_sha256: 0bb67d277b574e2500a72b041b6c4376f0508fd88cf2702e64958833e450c762
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: main
+  role: [protein]
+  cuisine: [chinese]
+  kind: stir-fry
+  main: [chicken]
+  vibes: [spicy, savory]
+# --- end tags -----------------------------------------------------------------------
+steps:
+  $replace: true
+  marinate:
+    duration: [20, 30]
+    class: gathering
+    chef: none
+    text: Cube the chicken and toss it with soy sauce, wine and cornstarch
+  sauce:
+    duration: [5, 10]
+    class: mixing
+    text: Whisk vinegar, sugar, soy, broth and cornstarch into a bowl
+  chop_aromatics:
+    duration: [8, 12]
+    class: chopping
+    text: Mince garlic and ginger, slice scallions, and roughly chop the peanuts
+  sear_chicken:
+    duration: [5, 8]
+    class: stove
+    burner: large
+    chef: active
+    after: [marinate, chop_aromatics]
+    text: Sear the chicken in hot oil in a wok until just cooked, then set it aside
+  bloom_aromatics:
+    duration: [5, 8]
+    class: stove
+    burner: large
+    chef: active
+    after: [sear_chicken, sauce]
+    text: Fry dried chilies and Sichuan peppercorns, then add garlic and ginger until fragrant
+  combine:
+    duration: [5, 8]
+    class: stove
+    burner: large
+    chef: active
+    after: [bloom_aromatics]
+    text: Return the chicken, add the sauce and peanuts, and toss until glossy and thickened
+  serve:
+    duration: [3, 5]
+    class: serving
+    after: [combine]
+    text: Plate with scallions and serve over rice
+  reheat:
+    duration: [10, 15]
+    class: stove
+    chef: start_end
+    burner: small
+    optional: true
+    after: [combine]
+hot_hold: 30

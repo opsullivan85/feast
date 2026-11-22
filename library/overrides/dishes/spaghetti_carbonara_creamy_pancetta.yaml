@@ -1,0 +1,91 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.recipetineats.com/carbonara/
+  retrieved_at: '2026-11-22T20:25:36+00:00'
+  site: RecipeTin Eats
+  author: Nagi
+  original_title: Carbonara (real)
+  source_sha256: 31c5b3a64117cf352b8b08c1bcf1e63c985aef25f91f1c68d1ce7a564e65e050
+  generated_sha256: 2a4af8e2ea90d1cd8fdf43c80f5ba4b9becb8f20c3b3ae8ed8188002c74c6daf
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: main
+  role: [protein]
+  cuisine: [italian]
+  kind: pasta
+  main: [pancetta, egg]
+  vibes: [rich, savory, comforting]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  chop_pancetta:
+    duration:
+    - 6
+    - 10
+    class: chopping
+    text: Cut the pancetta into small strips
+  whisk_eggs:
+    duration:
+    - 4
+    - 6
+    class: mixing
+    text: Beat the eggs and yolks with grated Pecorino, Parmesan and black pepper
+  boil:
+    duration:
+    - 10
+    - 14
+    class: stove
+    chef: start_end
+    burner: large
+    text: Bring a large pot of well salted water to the boil
+  cook_pasta:
+    duration:
+    - 9
+    - 12
+    class: stove
+    burner: large
+    after:
+    - boil
+    text: Cook the spaghetti until al dente, reserving a cup of the pasta water before draining
+  render:
+    duration:
+    - 6
+    - 9
+    class: stove
+    burner: medium
+    after:
+    - chop_pancetta
+    text: Render the pancetta in a skillet over medium heat until crisp, leaving the fat in the pan
+  toss_sauce:
+    duration:
+    - 3
+    - 5
+    class: mixing
+    after:
+    - cook_pasta
+    - render
+    - whisk_eggs
+    text: Off the heat, toss the hot pasta in the pancetta fat, then stir in the egg mix and splashes of pasta water until creamy
+  serve:
+    duration:
+    - 3
+    - 5
+    class: serving
+    after:
+    - toss_sauce
+    text: Plate right away with extra cheese, black pepper and parsley
+  reheat:
+    duration:
+    - 10
+    - 15
+    class: stove
+    chef: start_end
+    optional: true
+    after:
+    - toss_sauce
+    burner: small

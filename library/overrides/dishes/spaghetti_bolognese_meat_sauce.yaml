@@ -1,0 +1,93 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.recipetineats.com/spaghetti-bolognese/
+  retrieved_at: '2026-11-22T20:25:52+00:00'
+  site: RecipeTin Eats
+  author: Nagi | RecipeTin Eats
+  original_title: Spaghetti Bolognese
+  source_sha256: a84ed360f0081cfc0b6265b421b3ff559332a7c3a0545dfcfc963f02130f8a6f
+  generated_sha256: bb7f80caf179266550ee6945cfc49f64171bffa380c8450173e156f6c02fc74d
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: main
+  role: [protein]
+  cuisine: [italian]
+  kind: pasta
+  main: [beef, pork]
+  vibes: [hearty, comforting]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  chop_base:
+    duration:
+    - 8
+    - 12
+    class: chopping
+    text: Finely chop the onion, garlic, celery and carrot
+  brown_meat:
+    duration:
+    - 10
+    - 14
+    class: stove
+    burner: large
+    text: Brown the beef in batches in a large heavy pot so it sears rather than steams
+  soften_reduce:
+    duration:
+    - 6
+    - 8
+    class: stove
+    burner: medium
+    after:
+    - chop_base
+    - brown_meat
+    text: Add the chopped base to the meat, cook until soft, then add red wine and let it reduce
+  simmer_sauce:
+    duration:
+    - 40
+    - 60
+    class: stove
+    chef: start_end
+    burner: medium
+    after:
+    - soften_reduce
+    text: Add crushed tomatoes, tomato paste, stock and seasoning, then simmer partly covered until thick
+  boil_pasta:
+    duration:
+    - 10
+    - 14
+    class: stove
+    chef: start_end
+    burner: large
+    text: Bring a large pot of salted water to the boil for the spaghetti
+  combine:
+    duration:
+    - 5
+    - 8
+    class: mixing
+    after:
+    - simmer_sauce
+    - boil_pasta
+    text: Drain the spaghetti and toss it through the sauce with a splash of reserved pasta water
+  serve:
+    duration:
+    - 3
+    - 5
+    class: serving
+    after:
+    - combine
+    text: Serve topped with grated Parmesan and parsley
+  reheat:
+    duration:
+    - 10
+    - 15
+    class: stove
+    chef: start_end
+    optional: true
+    after:
+    - combine
+    burner: small

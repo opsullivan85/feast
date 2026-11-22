@@ -1,0 +1,107 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.onceuponachef.com/recipes/classic-lasagna.html
+  retrieved_at: '2026-11-22T20:25:31+00:00'
+  site: Once Upon a Chef
+  original_title: Classic Lasagna
+  source_sha256: 7aee60a50d9c678d1dc006e06f99422f33091bf4e97bd3093ff2e227c9a2d1e2
+  generated_sha256: ea9b0736e94076ad221080dc2de55451641e3c05b32ee35afa41c2acc91ec021
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: main
+  role: [protein]
+  cuisine: [italian]
+  kind: casserole
+  main: [beef, ricotta]
+  vibes: [hearty, comforting, crowd-pleaser]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  chop_veg:
+    duration:
+    - 8
+    - 12
+    class: chopping
+    text: Finely chop the onion, carrot and celery
+  brown_beef:
+    duration:
+    - 10
+    - 14
+    class: stove
+    burner: large
+    text: Brown the ground beef and sausage in a large pot, draining off excess fat
+  simmer_sauce:
+    duration:
+    - 35
+    - 45
+    class: stove
+    chef: start_end
+    burner: medium
+    after:
+    - chop_veg
+    - brown_beef
+    text: Add the vegetables, tomatoes, wine and herbs, then simmer covered until thick
+  mix_ricotta:
+    duration:
+    - 5
+    - 8
+    class: mixing
+    text: Stir the ricotta, egg, Parmesan, basil and seasoning together
+  boil_noodles:
+    duration:
+    - 10
+    - 12
+    class: stove
+    chef: start_end
+    burner: large
+    text: Boil lasagna noodles until just pliable, then drain and lay flat
+  assemble:
+    duration:
+    - 12
+    - 18
+    class: gathering
+    after:
+    - simmer_sauce
+    - mix_ricotta
+    - boil_noodles
+    text: Layer noodles, sauce, ricotta and mozzarella in a 9 by 13 dish, repeating twice
+  bake:
+    duration:
+    - 40
+    - 50
+    class: baking
+    chef: start_end
+    oven:
+      temp:
+      - 350
+      - 400
+    after:
+    - assemble
+    text: Cover with foil and bake, then uncover until bubbling and golden at the edges
+  rest:
+    duration:
+    - 15
+    - 15
+    class: general
+    chef: none
+    after:
+    - bake
+    text: Let the lasagna rest before slicing
+  reheat:
+    duration:
+    - 10
+    - 15
+    class: baking
+    chef: start_end
+    optional: true
+    after:
+    - bake
+    oven:
+      temp:
+      - 300
+      - 375

@@ -1,0 +1,59 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://thebakermama.com/recipes/classic-french-toast/
+  retrieved_at: '2026-11-22T20:26:24+00:00'
+  site: The BakerMama
+  author: The BakerMama
+  original_title: Classic French Toast
+  source_sha256: 830b6c44cdde76fdce48f9cc91a18a754d00d23fe9a9e7b5b8d55ca2093bac5d
+  generated_sha256: 3dd4fce5bf79a7558811decb02d65905972bd296cde1c735d346a29c3f741d84
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: breakfast
+  role: [carb]
+  cuisine: [american]
+  kind: griddle
+  main: [bread, egg]
+  diet: [vegetarian]
+  vibes: [sweet, warm, comforting]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  whisk_custard:
+    duration: [3, 5]
+    class: mixing
+    text: Whisk eggs, milk, sugar, vanilla, cinnamon and a pinch of salt in a shallow dish
+  heat_pan:
+    duration: [3, 5]
+    class: stove
+    burner: medium
+    text: Melt butter in a skillet over medium heat
+  soak:
+    duration: [4, 6]
+    class: gathering
+    after: [whisk_custard]
+    text: Dip day-old bread slices in the custard, turning to coat both sides
+  cook:
+    duration: [10, 15]
+    class: stove
+    burner: medium
+    after: [heat_pan, soak]
+    text: Fry the slices until golden on both sides, adding butter as needed
+  serve:
+    duration: [5, 8]
+    class: serving
+    after: [cook]
+    text: Serve warm with maple syrup or powdered sugar
+  reheat:
+    duration: [5, 8]
+    class: stove
+    chef: start_end
+    burner: small
+    optional: true
+    after: [cook]
+    text: Warm leftover slices briefly in a dry pan

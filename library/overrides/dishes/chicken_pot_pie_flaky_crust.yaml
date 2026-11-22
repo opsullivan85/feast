@@ -1,0 +1,81 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://sallysbakingaddiction.com/double-crust-chicken-pot-pie/
+  retrieved_at: '2026-11-22T20:25:35+00:00'
+  site: Sally's Baking
+  author: Sally
+  original_title: Double Crust Chicken Pot Pie
+  source_sha256: cc8ec821ea3b79d7124b0fed8f0fd99ac4ce07477b09c6cb981b8489b1bb27de
+  generated_sha256: ce210763879f580dba3d6b5269e39f1658aa5ac1909b5754a136606d7ee26079
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: main
+  role: [protein]
+  cuisine: [american]
+  kind: pie
+  main: [chicken]
+  vibes: [comforting, creamy, crispy]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  dough:
+    duration: [15, 20]
+    class: baking
+    text: Make the flaky butter crust and shape it into two disks
+  chill:
+    duration: [120, 150]
+    class: general
+    chef: none
+    after: [dough]
+    text: Chill the dough disks until firm
+  prep:
+    duration: [15, 20]
+    class: chopping
+    text: Dice the carrots, celery, onion and potatoes and cube the cooked chicken
+  filling:
+    duration: [15, 20]
+    class: stove
+    burner: medium
+    after: [prep]
+    text: Cook butter with flour, whisk in broth and cream, then fold in the chicken and vegetables
+  roll:
+    duration: [10, 15]
+    class: gathering
+    after: [chill]
+    text: Roll out the bottom crust and the top crust
+  assemble:
+    duration: [8, 12]
+    class: gathering
+    after: [filling, roll]
+    text: Fill the dish, lay the top crust over, vent it and brush with egg wash
+  bake:
+    duration: [35, 45]
+    class: baking
+    chef: start_end
+    oven: {temp: [375, 425]}
+    after: [assemble]
+    text: Bake until the crust is deep golden and the filling bubbles
+  rest:
+    duration: [15, 20]
+    class: general
+    chef: none
+    after: [bake]
+    text: Let the pie rest so the filling sets
+  serve:
+    duration: [3, 5]
+    class: serving
+    after: [rest]
+    text: Cut into wedges and serve
+  reheat:
+    duration: [10, 15]
+    class: baking
+    chef: start_end
+    optional: true
+    oven: {temp: [300, 350]}
+    after: [bake]
+    text: Warm the slices in the oven

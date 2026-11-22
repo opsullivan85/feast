@@ -1,0 +1,87 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.food.com/recipe/creamy-chicken-enchiladas-verde-453910
+  retrieved_at: '2026-11-22T20:26:19+00:00'
+  site: Food.com
+  author: Kraft Natural Cheese
+  original_title: Creamy Chicken Enchiladas Verde
+  source_sha256: c4a94c2853666c9ec508d35aaa847e770182a55d446554016052edf35bc24270
+  generated_sha256: b09cd62c9416e12a4ebf7dd73e582a2fcb3da424e5d1e2ebe8a24222179bd777
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: main
+  role: [protein]
+  cuisine: [mexican]
+  kind: casserole
+  main: [chicken]
+  vibes: [creamy, comforting, crowd-pleaser]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  chop:
+    duration:
+    - 8
+    - 12
+    class: chopping
+    text: Shred the cooked chicken and chop the onion
+  sauce:
+    duration:
+    - 5
+    - 8
+    class: mixing
+    text: Stir the sour cream and salsa verde together into a creamy sauce
+  filling:
+    duration:
+    - 8
+    - 12
+    class: stove
+    burner: medium
+    after:
+    - chop
+    text: Soften the onion in a skillet, then mix it with the chicken, half the sauce and cheese
+  assemble:
+    duration:
+    - 8
+    - 12
+    class: gathering
+    after:
+    - filling
+    - sauce
+    text: Fill the tortillas, roll them into a dish and spoon the remaining sauce and cheese on top
+  bake:
+    duration:
+    - 20
+    - 25
+    class: baking
+    chef: start_end
+    oven:
+      temp:
+      - 325
+      - 375
+    after:
+    - assemble
+    text: Bake until bubbling and the cheese is melted
+  serve:
+    duration:
+    - 3
+    - 5
+    class: serving
+    after:
+    - bake
+    text: Garnish with cilantro and serve
+  reheat:
+    duration:
+    - 10
+    - 15
+    class: stove
+    chef: start_end
+    optional: true
+    burner: small
+    after:
+    - bake
+    text: Rewarm leftover enchiladas gently in a small covered pan

@@ -1,0 +1,84 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.acozykitchen.com/tres-leches-cake/
+  retrieved_at: '2026-11-22T20:27:34+00:00'
+  site: A Cozy Kitchen
+  author: Adrianna Adarme
+  original_title: Tres Leches Cake
+  source_sha256: 639522033780659f043e51388d242406090e2915651bf1d87d3cce8ad5d7edd7
+  generated_sha256: 87bc317e76c7ea13793d337f1c68c97cfba6763d0fa6e348bf04fbe29b2fcd32
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: dessert
+  role: [treat]
+  cuisine: [mexican]
+  kind: cake
+  main: [milk]
+  diet: [vegetarian]
+  vibes: [sweet, make-ahead, crowd-pleaser]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: null  # served cold: no "heated recently" requirement
+steps:
+  $replace: true
+  batter:
+    duration:
+    - 10
+    - 15
+    class: mixing
+    text: Beat the eggs and sugar until pale, then fold in the flour and pour into a pan
+  bake:
+    duration:
+    - 25
+    - 35
+    class: baking
+    chef: start_end
+    oven:
+      temp:
+      - 325
+      - 375
+    after:
+    - batter
+    text: Bake until a toothpick comes out clean, then let the cake cool
+  milks:
+    duration:
+    - 5
+    - 8
+    class: mixing
+    text: Whisk the evaporated milk, condensed milk and whole milk together
+  soak:
+    duration:
+    - 10
+    - 15
+    class: mixing
+    after:
+    - bake
+    - milks
+    text: Poke holes in the warm cake and pour the milk mixture over it slowly
+  whip:
+    duration:
+    - 5
+    - 8
+    class: mixing
+    text: Whip the cream with sugar to soft peaks
+  chill:
+    duration:
+    - 60
+    - 90
+    class: general
+    chef: none
+    after:
+    - soak
+    text: Chill the cake until it is set and well soaked
+  serve:
+    duration:
+    - 5
+    - 8
+    class: serving
+    after:
+    - chill
+    - whip
+    text: Spread the whipped cream on top and serve cold

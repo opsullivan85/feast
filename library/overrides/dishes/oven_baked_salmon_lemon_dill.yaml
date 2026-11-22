@@ -1,0 +1,64 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.evolvingtable.com/lemon-dill-salmon/
+  retrieved_at: '2026-11-22T20:26:16+00:00'
+  site: Evolving Table
+  author: London Lea
+  original_title: Lemon Dill Salmon Recipe
+  source_sha256: 32624fd5ff01d985395b7551f9c21e0c4d37e4cbc7124e017c9871cada4c2477
+  generated_sha256: 2e737f0e8078a99cff90dac1ca711208e06287e951518f772c62517d43b83d6a
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: main
+  role: [protein]
+  cuisine: [american]
+  kind: roast
+  main: [salmon]
+  vibes: [fresh, light, savory]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  prep:
+    duration: [8, 10]
+    class: chopping
+    text: Slice the lemon and chop the dill and garlic
+  sauce:
+    duration: [5, 8]
+    class: mixing
+    text: Melt butter with garlic and lemon juice and stir in the dill
+  arrange:
+    duration: [5, 8]
+    class: gathering
+    after: [prep, sauce]
+    text: Lay the salmon on a lined sheet pan, spoon the sauce over and top with lemon slices
+  bake:
+    duration: [15, 22]
+    class: baking
+    chef: start_end
+    oven: {temp: [375, 425]}
+    after: [arrange]
+    text: Bake until the fish flakes easily
+  rest:
+    duration: [3, 5]
+    class: general
+    chef: none
+    after: [bake]
+    text: Rest the fish briefly
+  serve:
+    duration: [3, 5]
+    class: serving
+    after: [rest]
+    text: Plate with the pan sauce and lemon wedges
+  reheat:
+    duration: [8, 12]
+    class: baking
+    chef: start_end
+    optional: true
+    oven: {temp: [275, 325]}
+    after: [bake]
+    text: Rewarm the fish gently in the oven

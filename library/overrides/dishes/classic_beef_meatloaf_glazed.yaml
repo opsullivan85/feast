@@ -1,0 +1,71 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://theforkedspoon.com/meatloaf-recipe/
+  retrieved_at: '2026-11-22T20:25:47+00:00'
+  site: The Forked Spoon
+  author: Jessica Randhawa
+  original_title: Best Meatloaf Recipe
+  source_sha256: 386499f807780961befe8aae548231cb4487cd00ed2d3a84efa18e5900fcbdd7
+  generated_sha256: be5b061f5846cda4befef7c7c615e264ca740bcf85c99dfe2688db0ff1ddc946
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: main
+  role: [protein]
+  cuisine: [american]
+  kind: meatloaf
+  main: [beef]
+  vibes: [comforting, savory, crowd-pleaser]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  mix:
+    duration: [10, 15]
+    class: mixing
+    text: Mix the beef with breadcrumbs, grated onion, egg, milk and seasonings, then shape it in a lined pan
+  glaze_mix:
+    duration: [3, 5]
+    class: mixing
+    text: Whisk ketchup, brown sugar, vinegar and mustard into a glaze
+  bake:
+    duration: [40, 55]
+    class: baking
+    chef: start_end
+    oven: {temp: [325, 375]}
+    after: [mix]
+    text: Bake covered until the loaf is nearly set
+  glaze:
+    duration: [3, 5]
+    class: gathering
+    after: [bake, glaze_mix]
+    text: Spread the glaze over the top of the loaf
+  bake_final:
+    duration: [15, 20]
+    class: baking
+    chef: start_end
+    oven: {temp: [325, 375]}
+    after: [glaze]
+    text: Bake uncovered until the center reaches 160F
+  rest:
+    duration: [10, 15]
+    class: general
+    chef: none
+    after: [bake_final]
+    text: Rest the loaf before slicing
+  serve:
+    duration: [5, 8]
+    class: serving
+    after: [rest]
+    text: Slice and serve
+  reheat:
+    duration: [10, 15]
+    class: baking
+    chef: start_end
+    optional: true
+    oven: {temp: [300, 375]}
+    after: [bake_final]
+    text: Rewarm the slices in the oven

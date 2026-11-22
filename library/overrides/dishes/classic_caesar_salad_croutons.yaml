@@ -1,0 +1,55 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://preppykitchen.com/caesar-salad/
+  retrieved_at: '2026-11-22T20:27:33+00:00'
+  site: Preppy Kitchen
+  author: John Kanell
+  original_title: Caesar Salad Recipe
+  source_sha256: 915876cecd73b5e9e364eb915798b9d855987a17ffccf2a00ca18864f4182e63
+  generated_sha256: a23ee8867105782f6dc5fd8f7a6c1bcf26118d67cec1d51aa8637f888617f8fd
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: salad
+  role: [vegetable]
+  cuisine: [american]
+  kind: salad
+  main: [romaine]
+  vibes: [fresh, tangy, savory]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+steps:
+  $replace: true
+  cube_bread:
+    duration: [5, 8]
+    class: chopping
+    text: Cut bread into cubes and toss them with olive oil and garlic.
+  bake_croutons:
+    duration: [8, 12]
+    class: baking
+    chef: start_end
+    oven:
+      temp: [375, 400]
+    after: [cube_bread]
+    text: Toast the croutons on a sheet pan until golden and crisp.
+  cool_croutons:
+    duration: [10, 15]
+    class: general
+    chef: none
+    after: [bake_croutons]
+    text: Let the croutons cool so they crisp further.
+  make_dressing:
+    duration: [8, 10]
+    class: mixing
+    text: Whisk garlic, anchovy, lemon juice, Dijon, Worcestershire, egg yolk and oil into a creamy dressing, then stir in grated parmesan.
+  chop_romaine:
+    duration: [5, 8]
+    class: chopping
+    text: Wash, dry and chop the romaine into bite-sized pieces.
+  toss_salad:
+    duration: [3, 5]
+    class: serving
+    after: [cool_croutons, make_dressing, chop_romaine]
+    text: Toss the romaine with dressing, top with croutons and extra parmesan, and serve.

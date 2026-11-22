@@ -1,0 +1,62 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://southernbite.com/bacon-brown-sugar-baked-beans/
+  retrieved_at: '2026-11-22T20:26:05+00:00'
+  site: Southern Bite
+  author: Stacey Little
+  original_title: Bacon Brown Sugar Baked Beans
+  source_sha256: 1016387442e0c787992ddd00f5e532c5e52db43b73f6d437cab12767384f8c69
+  generated_sha256: fbe8beec57aa33ff2765be3dd66ef02bac4abb8ad885b34d75cadcd855b0dfae
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: side
+  role: [vegetable]
+  cuisine: [american]
+  kind: baked
+  main: [beans, bacon]
+  vibes: [sweet, smoky, savory, comforting]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  dice_onion:
+    duration: [5, 8]
+    class: chopping
+    text: Dice the onion
+  cook_bacon:
+    duration: [10, 15]
+    class: stove
+    burner: medium
+    text: Cook the diced bacon until crisp, then spoon off most of the fat
+  soften_onion:
+    duration: [5, 8]
+    class: stove
+    burner: medium
+    after: [dice_onion, cook_bacon]
+    text: Soften the onion in the bacon fat
+  combine:
+    duration: [3, 5]
+    class: mixing
+    after: [soften_onion]
+    text: Stir in the beans, brown sugar, ketchup, mustard and bacon
+  bake:
+    duration: [40, 50]
+    class: baking
+    chef: start_end
+    oven:
+      temp: [350, 400]
+    after: [combine]
+    text: Bake uncovered until bubbling and thickened, stirring once halfway
+  reheat:
+    duration: [10, 15]
+    class: baking
+    chef: start_end
+    optional: true
+    oven:
+      temp: [300, 350]
+    after: [bake]
+    text: Rewarm in a moderate oven until bubbling

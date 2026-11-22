@@ -1,0 +1,91 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.justonecookbook.com/chicken-yakisoba
+  retrieved_at: '2026-11-22T20:28:31+00:00'
+  site: Just One Cookbook
+  author: Namiko Hirasawa Chen
+  original_title: Easy Chicken Yakisoba
+  source_sha256: b574b235b8c1e6632425b8357298b63d41c4b68d4770b0dd974aa3338385528a
+  generated_sha256: cad88f75f0ec1e38c022ea1bedfa50e5e12556930c731150eee5a1445aacf614
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: main
+  role: [protein]
+  cuisine: [japanese]
+  kind: noodles
+  main: [chicken, cabbage]
+  vibes: [savory, hearty, warm]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  slice:
+    duration:
+    - 8
+    - 12
+    class: chopping
+    text: Thinly slice the chicken thigh, cabbage, onion and carrot
+  mix_sauce:
+    duration:
+    - 3
+    - 5
+    class: gathering
+    text: Stir the yakisoba sauce ingredients together in a small bowl
+  loosen_noodles:
+    duration:
+    - 5
+    - 5
+    class: gathering
+    text: Loosen the yakisoba noodles and separate them with your fingers
+  cook_chicken:
+    duration:
+    - 5
+    - 7
+    class: stove
+    burner: medium
+    after:
+    - slice
+    text: Stir-fry the chicken in a little oil in a large pan until just cooked through
+  cook_veg:
+    duration:
+    - 5
+    - 7
+    class: stove
+    burner: medium
+    after:
+    - cook_chicken
+    text: Add the onion, carrot and cabbage and stir-fry until tender-crisp
+  sauce_toss:
+    duration:
+    - 4
+    - 6
+    class: stove
+    burner: medium
+    after:
+    - cook_veg
+    - loosen_noodles
+    - mix_sauce
+    text: Add the noodles and sauce and toss until everything is hot and coated
+  serve:
+    duration:
+    - 3
+    - 5
+    class: serving
+    after:
+    - sauce_toss
+    text: Top with scallions and pickled ginger if you like, then serve
+  reheat:
+    duration:
+    - 10
+    - 15
+    class: stove
+    chef: start_end
+    optional: true
+    after:
+    - sauce_toss
+    burner: small
+    text: Re-warm leftover yakisoba in a small pan with a splash of water

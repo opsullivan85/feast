@@ -1,0 +1,79 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.budgetbytes.com/easy-vegetarian-minestrone/
+  retrieved_at: '2026-11-22T20:26:04+00:00'
+  site: Budget Bytes
+  author: Beth Moncel
+  original_title: Easy Minestrone Soup
+  source_sha256: 4ebdd00f7a4ac132120a876123d581b7ff7dbe9ea26254b0bfd543b3fe3e18f6
+  generated_sha256: 211881f17fad8e32b4995f3a19ae28ad6ac4483ff31b381e546d024f2ba6db4e
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: soup
+  role: [vegetable]
+  cuisine: [italian]
+  kind: soup
+  main: [bean, carrot]
+  diet: [vegetarian]
+  vibes: [hearty, comforting, warm]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  chop_veg:
+    duration:
+    - 15
+    - 20
+    class: chopping
+    text: Dice the onion, mince the garlic, and slice the carrots, celery, zucchini and green beans
+  soffritto:
+    duration:
+    - 6
+    - 8
+    class: stove
+    burner: medium
+    after:
+    - chop_veg
+    text: Soften the onion, carrot and celery in olive oil, then stir in the tomato paste until it darkens
+  simmer_soup:
+    duration:
+    - 20
+    - 25
+    class: stove
+    chef: start_end
+    burner: large
+    after:
+    - soffritto
+    text: Add drained beans, diced tomatoes, broth and Italian seasoning, then simmer
+  add_veg:
+    duration:
+    - 8
+    - 12
+    class: stove
+    chef: start_end
+    burner: medium
+    after:
+    - simmer_soup
+    text: Add the zucchini and green beans and simmer until just tender, then season to taste
+  serve:
+    duration:
+    - 3
+    - 5
+    class: serving
+    after:
+    - add_veg
+    text: Serve hot with crusty bread
+  reheat:
+    duration:
+    - 10
+    - 15
+    class: stove
+    chef: start_end
+    optional: true
+    after:
+    - add_veg
+    burner: small

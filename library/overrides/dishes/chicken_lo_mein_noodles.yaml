@@ -1,0 +1,70 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.chilipeppermadness.com/recipes/chicken-lo-mein
+  retrieved_at: '2026-11-22T20:26:08+00:00'
+  site: Chili Pepper Madness
+  author: Mike Hultquist
+  original_title: Chicken Lo Mein Recipe
+  source_sha256: c41f116dccc7a1d42f711d36651e2b43f9df18338ada92f0388ac9d419cc7a75
+  generated_sha256: 9c147999aed97cb2cba5de137f48b992533b5b822287e047c7052f7ae1e777af
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: main
+  role: [protein]
+  cuisine: [chinese]
+  kind: noodles
+  main: [chicken, noodles]
+  vibes: [savory, hearty]
+# --- end tags -----------------------------------------------------------------------
+steps:
+  $replace: true
+  cut_veg:
+    duration: [8, 12]
+    class: chopping
+    text: Slice the chicken, cabbage, bell pepper, mushrooms, carrot and snap peas; mince garlic and ginger
+  make_sauce:
+    duration: [5, 8]
+    class: mixing
+    text: Whisk dark and light soy, oyster sauce, sesame oil, honey, sriracha and ginger
+  boil_noodles:
+    duration: [8, 12]
+    class: stove
+    burner: large
+    chef: start_end
+    text: Boil the noodles until just tender, then drain and rinse in cold water
+  cook_chicken:
+    duration: [6, 10]
+    class: stove
+    burner: large
+    chef: active
+    after: [cut_veg]
+    text: Stir-fry the chicken in hot oil in a wok until cooked through, then set aside
+  stir_fry_veg:
+    duration: [5, 8]
+    class: stove
+    burner: large
+    chef: active
+    after: [cook_chicken]
+    text: Stir-fry the vegetables until crisp-tender
+  combine:
+    duration: [5, 8]
+    class: stove
+    burner: large
+    chef: active
+    after: [stir_fry_veg, boil_noodles, make_sauce]
+    text: Add noodles, chicken and sauce, and toss over high heat until coated
+  serve:
+    duration: [3, 5]
+    class: serving
+    after: [combine]
+    text: Serve hot, topped with sesame seeds and chili flakes
+  reheat:
+    duration: [10, 15]
+    class: stove
+    chef: start_end
+    burner: small
+    optional: true
+    after: [combine]
+hot_hold: 30

@@ -1,0 +1,69 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.dinneratthezoo.com/potstickers-recipe/
+  retrieved_at: '2026-11-22T20:26:27+00:00'
+  site: Dinner at the Zoo
+  author: Sara Welch
+  original_title: Potstickers
+  source_sha256: 69d2e8419ebe482249fe7ae36c89adbd9f87ef7c9bf967b4eee380586e56daf2
+  generated_sha256: 53c096940a47ef7e23f3a1b454e3f353c42d771d258920fa8012b00550aab6ed
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: starter
+  role: [protein]
+  cuisine: [chinese]
+  kind: dumpling
+  main: [pork]
+  vibes: [savory, crispy]
+# --- end tags -----------------------------------------------------------------------
+steps:
+  $replace: true
+  make_filling:
+    duration: [8, 12]
+    class: mixing
+    text: Salt and squeeze the cabbage, then mix it with ground pork, mushroom, ginger, garlic, scallion, soy, sesame oil and cornstarch
+  make_dip:
+    duration: [5, 8]
+    class: mixing
+    text: Stir together soy, vinegar and chili oil for dipping
+  fold:
+    duration: [15, 20]
+    class: gathering
+    after: [make_filling]
+    text: Fill and pleat the wrappers, keeping them on a floured tray
+  sear_bottoms:
+    duration: [5, 8]
+    class: stove
+    burner: large
+    chef: active
+    after: [fold]
+    text: Brown the dumpling bottoms in hot oil in a large skillet
+  steam:
+    duration: [6, 8]
+    class: stove
+    burner: large
+    chef: start_end
+    after: [sear_bottoms]
+    text: Add water, cover and steam until the filling is cooked through
+  crisp:
+    duration: [5, 8]
+    class: stove
+    burner: medium
+    chef: start_end
+    after: [steam]
+    text: Uncover and let the water cook off so the bottoms crisp up
+  serve:
+    duration: [3, 5]
+    class: serving
+    after: [crisp, make_dip]
+    text: Serve hot with the dipping sauce
+  reheat:
+    duration: [10, 15]
+    class: stove
+    chef: start_end
+    burner: small
+    optional: true
+    after: [crisp]
+hot_hold: 30

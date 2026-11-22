@@ -1,0 +1,68 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.recipetineats.com/green-bean-casserole/
+  retrieved_at: '2026-11-22T20:25:42+00:00'
+  site: RecipeTin Eats
+  author: Nagi
+  original_title: Green Bean Casserole
+  source_sha256: d3420a7039512bae0d8f732e3df327c41f7cf04fe967e8a6663c91f3cb54105d
+  generated_sha256: bd331b7473c9e23e5c5a4602a4c0d11134c7b209739a84f29210a7ea2e2f3449
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: side
+  role: [vegetable]
+  cuisine: [american]
+  kind: casserole
+  main: [green-beans]
+  vibes: [savory, comforting, crispy, festive]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  prep_onions:
+    duration: [8, 12]
+    class: chopping
+    text: Slice the onion thinly and toss the rings with flour
+  blanch_beans:
+    duration: [8, 12]
+    class: stove
+    chef: start_end
+    burner: large
+    text: Blanch trimmed green beans in boiling salted water, then drain and pat dry
+  make_sauce:
+    duration: [8, 12]
+    class: stove
+    burner: medium
+    text: Cook the mushrooms in butter, then stir in cream and broth until thickened
+  fry_onions:
+    duration: [8, 12]
+    class: stove
+    burner: medium
+    after: [prep_onions]
+    text: Fry the floured onion rings in shallow oil until golden and crisp, then drain
+  assemble:
+    duration: [5, 8]
+    class: mixing
+    after: [blanch_beans, make_sauce]
+    text: Fold the beans into the sauce and spread in a baking dish
+  bake:
+    duration: [25, 30]
+    class: baking
+    chef: start_end
+    oven:
+      temp: [325, 375]
+    after: [assemble]
+    text: Bake until bubbling, then scatter the crispy onions on top for the last few minutes
+  reheat:
+    duration: [10, 15]
+    class: baking
+    chef: start_end
+    optional: true
+    oven:
+      temp: [300, 350]
+    after: [bake]
+    text: Rewarm covered in a moderate oven until hot through

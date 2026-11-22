@@ -1,0 +1,79 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.feastingathome.com/jasmine-rice/
+  retrieved_at: '2026-11-22T20:25:19+00:00'
+  site: Feasting At Home
+  author: Tonia | Feasting at Home
+  original_title: How to Cook Jasmine Rice
+  source_sha256: d358dd79e054876633424eec073acbe280b4807a6e8baabb91d5614aa7cd8458
+  generated_sha256: 79f9667c4c36fd6ca928e7e6be945cf58cf5efbb55f6cc5864605eec5e9197d2
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: side
+  role: [carb]
+  cuisine: [chinese]
+  kind: rice-dish
+  main: [rice]
+  diet: [vegan]
+  vibes: [comforting, warm]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  rinse:
+    duration:
+    - 3
+    - 5
+    class: gathering
+    text: Rinse the rice in a fine sieve under cold water until the water runs mostly clear
+  boil:
+    duration:
+    - 5
+    - 8
+    class: stove
+    chef: start_end
+    burner: medium
+    text: Bring water with a pinch of salt and a little oil to a boil in a lidded pot
+  simmer:
+    duration:
+    - 12
+    - 14
+    class: stove
+    chef: start_end
+    burner: medium
+    after:
+    - rinse
+    - boil
+    text: Stir in the rice, cover, and simmer on low until the water is absorbed
+  rest:
+    duration:
+    - 5
+    - 10
+    class: stove
+    chef: none
+    after:
+    - simmer
+    text: Leave off the heat, covered, so the grains finish steaming
+  fluff:
+    duration:
+    - 5
+    - 5
+    class: serving
+    after:
+    - rest
+    text: Fluff the rice with a fork and serve
+  reheat:
+    duration:
+    - 10
+    - 15
+    class: stove
+    chef: start_end
+    optional: true
+    after:
+    - simmer
+    burner: small
+    text: Warm the rice gently in a covered pan with a splash of water

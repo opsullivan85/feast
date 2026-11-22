@@ -1,0 +1,63 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.foodiecrush.com/sausage-stuffing/
+  retrieved_at: '2026-11-22T20:25:48+00:00'
+  site: foodiecrush
+  author: Heidi Larsen
+  original_title: Sausage Stuffing Recipe
+  source_sha256: 33c5e301e0084648cfac88e9aa8700b96bcf35927ac3e7ec0f5fa10b426cc5af
+  generated_sha256: add80042a50e6ce006589bc50da540334593afec7b69cfbb449263c8bf61fa56
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: side
+  role: [carb]
+  cuisine: [american]
+  kind: stuffing
+  main: [bread, sausage]
+  vibes: [savory, comforting, festive]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  toast_bread:
+    duration: [10, 15]
+    class: baking
+    chef: start_end
+    oven:
+      temp: [325, 375]
+    text: Dry the bread cubes in the oven until lightly crisp
+  brown_sausage:
+    duration: [8, 12]
+    class: stove
+    burner: medium
+    text: Brown the sausage, breaking it up, and drain off the extra fat
+  prep_veg:
+    duration: [5, 8]
+    class: chopping
+    text: Chop the onion, celery and fresh sage
+  mix:
+    duration: [5, 8]
+    class: mixing
+    after: [toast_bread, brown_sausage, prep_veg]
+    text: Combine the bread, sausage, vegetables and sage, then add warm broth until moistened
+  bake:
+    duration: [35, 45]
+    class: baking
+    chef: start_end
+    oven:
+      temp: [350, 400]
+    after: [mix]
+    text: Bake covered until hot through, then uncover to crisp the top
+  reheat:
+    duration: [10, 15]
+    class: baking
+    chef: start_end
+    optional: true
+    oven:
+      temp: [300, 350]
+    after: [bake]
+    text: Rewarm covered in a moderate oven until steaming

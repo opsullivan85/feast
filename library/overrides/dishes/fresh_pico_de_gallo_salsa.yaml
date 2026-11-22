@@ -1,0 +1,56 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.loveandlemons.com/pico-de-gallo/
+  retrieved_at: '2026-11-22T20:27:28+00:00'
+  site: Love and Lemons
+  author: Jeanine Donofrio
+  original_title: Pico De Gallo
+  source_sha256: ace5a54ad464f2f3efa87a4e1e428e816c7616e5b4e023aa81b6af005aa72882
+  generated_sha256: edc91ea71195ec3ec9e5147a3a8be26f2e77e452a0549afb01f5356023d9c9b7
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: sauce
+  role: [vegetable]
+  cuisine: [mexican]
+  kind: salsa
+  main: [tomato]
+  diet: [vegan, gluten-free, dairy-free, nut-free]
+  vibes: [fresh, cold, tangy]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+steps:
+  $replace: true
+  chop:
+    duration:
+    - 10
+    - 15
+    class: chopping
+    text: Dice the tomatoes, onion, jalapeno and cilantro
+  combine:
+    duration:
+    - 5
+    - 5
+    class: mixing
+    after:
+    - chop
+    text: Toss everything with lime juice and salt
+  rest:
+    duration:
+    - 10
+    - 15
+    class: general
+    chef: none
+    after:
+    - combine
+    text: Let it rest so the flavors meld
+  serve:
+    duration:
+    - 5
+    - 5
+    class: serving
+    after:
+    - rest
+    text: Taste, adjust salt and lime, and serve

@@ -1,0 +1,50 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://spicysouthernkitchen.com/creamy-dill-potato-salad/
+  retrieved_at: '2026-11-22T20:27:38+00:00'
+  site: Spicy Southern Kitchen
+  author: Christin Mahrlig
+  original_title: Creamy Dill Potato Salad
+  source_sha256: 54268d56f113a0696101244fc30cfc2fddce5f7d955b81c65c4c5757c2c598c6
+  generated_sha256: 4d3a324fc49f2d7f32928333cddc21a2f526c2ecb208a20812c03e2b813d47c4
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: side
+  role: [vegetable]
+  cuisine: [american]
+  kind: salad
+  main: [potato]
+  diet: [vegetarian]
+  vibes: [creamy, fresh, cold]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+steps:
+  $replace: true
+  boil_potatoes:
+    duration: [12, 18]
+    class: stove
+    burner: large
+    chef: start_end
+    text: Boil the potatoes in salted water until just tender, then drain.
+  cool_potatoes:
+    duration: [10, 15]
+    class: general
+    chef: none
+    after: [boil_potatoes]
+    text: Let the potatoes cool until warm, then cut into chunks.
+  chop_mixins:
+    duration: [5, 8]
+    class: chopping
+    text: Finely chop the celery, red onion and fresh dill.
+  make_dressing:
+    duration: [5, 8]
+    class: mixing
+    text: Whisk mayonnaise, sour cream, Dijon, vinegar and seasoning.
+  combine_salad:
+    duration: [5, 8]
+    class: serving
+    after: [cool_potatoes, chop_mixins, make_dressing]
+    text: Fold everything together gently, then chill covered for at least an hour so the flavors meld.

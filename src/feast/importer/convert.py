@@ -91,7 +91,7 @@ def recipe_to_dish(raw: RawRecipe) -> dict[str, Any]:
     )
     if tags:
         dish["tags"] = tags
-    if heats:
+    if heats and tags.get("course") not in ("dessert", "salad"):  # those are not served hot
         dish["hot_hold"] = 30
     dish["ingredients"] = [
         {k: v for k, v in parse_ingredient(line).items() if v is not None}

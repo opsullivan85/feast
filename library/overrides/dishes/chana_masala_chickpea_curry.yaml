@@ -1,0 +1,89 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.loveandlemons.com/chana-masala/
+  retrieved_at: '2026-11-22T20:28:51+00:00'
+  site: Love and Lemons
+  author: Jeanine Donofrio
+  original_title: Chana Masala
+  source_sha256: 126c4a94ae9a479acbff232e671c20ad63d8c95b58532e5951bffabe55280463
+  generated_sha256: 6e5ea733186153d78563c8abbd8224c363d257c6db3efddef8847b590ef1ccfc
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: main
+  role: [protein]
+  cuisine: [indian]
+  kind: curry
+  main: [chickpea, tomato]
+  diet: [vegan]
+  vibes: [hearty, savory, spicy]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  chop:
+    duration:
+    - 8
+    - 12
+    class: chopping
+    text: Dice the onion, mince the garlic and ginger, and chop the tomatoes
+  soften_onion:
+    duration:
+    - 8
+    - 10
+    class: stove
+    chef: active
+    burner: medium
+    after:
+    - chop
+    text: Cook the onion in oil until soft and golden
+  simmer_tomato:
+    duration:
+    - 10
+    - 15
+    class: stove
+    chef: start_end
+    burner: medium
+    after:
+    - soften_onion
+    text: Add the ginger, garlic, tomatoes and chana masala spices, and simmer until thickened
+  add_chickpeas:
+    duration:
+    - 10
+    - 12
+    class: stove
+    chef: start_end
+    burner: medium
+    after:
+    - simmer_tomato
+    text: Add the chickpeas with a splash of water and simmer until the sauce coats them
+  finish:
+    duration:
+    - 5
+    - 6
+    class: mixing
+    after:
+    - add_chickpeas
+    text: Mash a few chickpeas into the sauce, then stir in lemon juice and cilantro and adjust salt
+  serve:
+    duration:
+    - 3
+    - 5
+    class: serving
+    after:
+    - finish
+    text: Serve hot with basmati rice or naan
+  reheat:
+    duration:
+    - 10
+    - 15
+    class: stove
+    chef: start_end
+    optional: true
+    after:
+    - add_chickpeas
+    burner: small
+    text: Re-warm the curry in a small pot with a splash of water

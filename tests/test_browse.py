@@ -247,3 +247,32 @@ def test_import_rejects_generic_and_duplicate_names(tmp_path):
     assert runner.invoke(app, [*args, "--name", "roasted_potatoes"]).exit_code == 0
     again = runner.invoke(app, [*args, "--name", "roasted_potatoes"])
     assert again.exit_code == 1 and "choose a more specific name" in again.output
+
+
+def test_tag_with_an_empty_value_clears_the_facet(tmp_path):
+    lib = tmp_path / "library"
+    (lib / "kitchens").mkdir(parents=True)
+    (lib / "chefs").mkdir()
+    import_dish("https://example.com/p", lib, name="roasted_potatoes", html=SAMPLE)
+    base = ["tag", "roasted_potatoes", "--library", str(lib)]
+    assert runner.invoke(app, [*base, "diet=vegan,gluten-free", "vibes=savory"]).exit_code == 0
+    r = runner.invoke(app, [*base, "diet="])
+    assert r.exit_code == 0 and "diet" not in r.output
+    assert "vibes: [savory]" in runner.invoke(app, base).output
+    assert runner.invoke(app, [*base, "diet"]).exit_code == 2  # no '=': a mistake, not a clear
+
+
+def test_imported_desserts_and_salads_get_no_hot_hold():
+    from feast.importer.convert import RawRecipe, recipe_to_dish
+
+    def dish(title, category):
+        raw = RawRecipe(
+            title=title,
+            ingredients=["2 cups flour", "1 cup sugar"],
+            instructions=["Mix the batter.", "Bake at 350°F for 30 minutes."],
+            category=category,
+        )
+        return recipe_to_dish(raw)
+
+    assert "hot_hold" not in dish("Vanilla Cake", "Dessert")
+    assert dish("Dinner Rolls", "Side Dish")["hot_hold"] == 30

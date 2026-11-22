@@ -1,0 +1,70 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.food.com/recipe/egg-scallion-fried-rice-475698
+  retrieved_at: '2026-11-22T20:25:52+00:00'
+  site: Food.com
+  author: Elmotoo
+  original_title: Egg & Scallion Fried Rice
+  source_sha256: ed6f0032eb54376fc257926b4ed3c5e4c1c5cdeb17ad82636f5a3eb38a4a9b9c
+  generated_sha256: 9a4a5c599afe118d4987f7eafa002896069763bc2e2222d2b723a35ae9154ecb
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: side
+  role: [carb]
+  cuisine: [chinese]
+  kind: fried-rice
+  main: [egg, rice]
+  diet: [vegetarian]
+  vibes: [savory, quick]
+# --- end tags -----------------------------------------------------------------------
+steps:
+  $replace: true
+  cook_rice:
+    duration: [15, 20]
+    class: stove
+    burner: large
+    chef: start_end
+    text: Cook the rice in a covered pot until tender
+  cool_rice:
+    duration: [10, 15]
+    class: gathering
+    chef: none
+    after: [cook_rice]
+    text: Spread the rice out to cool; day-old rice fries best
+  chop_scallion:
+    duration: [5, 8]
+    class: chopping
+    text: Slice the scallions, keeping whites and greens separate
+  beat_eggs:
+    duration: [3, 5]
+    class: mixing
+    text: Beat the eggs with a pinch of salt
+  scramble:
+    duration: [5, 8]
+    class: stove
+    burner: large
+    chef: active
+    after: [beat_eggs]
+    text: Scramble the eggs in hot oil in a wok until just set, then set aside
+  fry_rice:
+    duration: [6, 10]
+    class: stove
+    burner: large
+    chef: active
+    after: [scramble, cool_rice, chop_scallion]
+    text: Fry the rice in hot oil until the grains separate, then add soy, eggs and scallion whites
+  finish:
+    duration: [3, 5]
+    class: serving
+    after: [fry_rice]
+    text: Splash on sesame oil, toss in the scallion greens and plate
+  reheat:
+    duration: [10, 15]
+    class: stove
+    chef: start_end
+    burner: small
+    optional: true
+    after: [fry_rice]
+hot_hold: 30

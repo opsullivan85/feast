@@ -1,0 +1,57 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.tasteofhome.com/recipes/southern-peach-cobbler/
+  retrieved_at: '2026-11-22T20:27:20+00:00'
+  site: Taste of Home
+  author: Amanda Kippert
+  original_title: Peach Cobbler
+  source_sha256: 527112c98305415f18bd425b688ac097534b278ca152cc3b8decbcbf2e78b9dc
+  generated_sha256: bbcdd5ba2ede8fdbf238e0208f51029bc68af90e674c731308929c81643b5423
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: dessert
+  role: [fruit]
+  cuisine: [american]
+  kind: cobbler
+  main: [peach]
+  diet: [vegetarian]
+  vibes: [sweet, warm, comforting]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+steps:
+  $replace: true
+  slice_peaches:
+    duration: [8, 12]
+    class: chopping
+    text: Peel and slice the peaches and place them in a bowl.
+  sweeten_peaches:
+    duration: [5, 8]
+    class: mixing
+    after: [slice_peaches]
+    text: Toss the peaches with sugar, cornstarch, lemon juice and a pinch of cinnamon so they release juice.
+  make_batter:
+    duration: [5, 8]
+    class: mixing
+    text: Whisk flour, sugar, baking powder, salt and milk into a thin batter.
+  assemble_cobbler:
+    duration: [5, 8]
+    class: gathering
+    after: [sweeten_peaches, make_batter]
+    text: Melt butter in the baking dish, pour the batter over it, then spoon the peaches and their juice over the top without stirring.
+  bake_cobbler:
+    duration: [35, 45]
+    class: baking
+    chef: start_end
+    oven:
+      temp: [350, 375]
+    after: [assemble_cobbler]
+    text: Bake until the topping is golden and the fruit bubbles at the edges.
+  cool_cobbler:
+    duration: [20, 30]
+    class: general
+    chef: none
+    after: [bake_cobbler]
+    text: Let the cobbler rest so the juices thicken before scooping.

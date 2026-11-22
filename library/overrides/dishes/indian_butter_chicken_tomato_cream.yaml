@@ -1,0 +1,103 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://norecipes.com/butter-chicken-recipe/
+  retrieved_at: '2026-11-22T20:28:45+00:00'
+  site: Norecipes - Elevating Everyday Meals
+  author: Marc Matsumoto
+  original_title: Butter Chicken (Murgh Makhani)
+  source_sha256: e1343aed60a0bc024d89c0a577247eb8f9aad99673a1cb7dd0d73af5a810c26f
+  generated_sha256: 1d6021bcce539cbad33097a3f631fae0b1481d85e7b036b57e019b4773e12c7e
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: main
+  role: [protein]
+  cuisine: [indian]
+  kind: curry
+  main: [chicken, tomato]
+  vibes: [rich, creamy, savory]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  cut_chicken:
+    duration:
+    - 8
+    - 12
+    class: chopping
+    text: Cut the boneless chicken into bite-sized pieces
+  mix_marinade:
+    duration:
+    - 5
+    - 8
+    class: mixing
+    text: Stir yogurt with grated ginger, garlic, lemon and spices for the marinade
+  marinate:
+    duration:
+    - 180
+    - 240
+    class: gathering
+    chef: none
+    after:
+    - cut_chicken
+    - mix_marinade
+    text: Coat the chicken in the marinade and refrigerate for several hours
+  sear:
+    duration:
+    - 8
+    - 10
+    class: stove
+    burner: medium
+    after:
+    - marinate
+    text: Fry the marinated chicken in butter or oil until lightly browned, set aside
+  build_sauce:
+    duration:
+    - 12
+    - 15
+    class: stove
+    chef: start_end
+    burner: medium
+    text: Cook onion, garlic and ginger, then add tomato, tomato paste and spices and simmer until thick
+  combine:
+    duration:
+    - 12
+    - 15
+    class: stove
+    chef: start_end
+    burner: medium
+    after:
+    - sear
+    - build_sauce
+    text: Add the chicken to the sauce and simmer until cooked through, then blend smooth if you like
+  finish_cream:
+    duration:
+    - 5
+    - 6
+    class: stove
+    burner: medium
+    after:
+    - combine
+    text: Stir in cream, butter and garam masala, and fenugreek leaves, and warm through
+  serve:
+    duration:
+    - 3
+    - 5
+    class: serving
+    after:
+    - finish_cream
+    text: Garnish with cilantro and serve with rice or naan
+  reheat:
+    duration:
+    - 10
+    - 15
+    class: stove
+    chef: start_end
+    optional: true
+    after:
+    - finish_cream
+    burner: small
+    text: Re-warm the curry gently in a small pot without boiling

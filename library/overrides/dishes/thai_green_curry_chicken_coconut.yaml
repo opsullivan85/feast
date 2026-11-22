@@ -1,0 +1,94 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://hot-thai-kitchen.com/green-curry-new-2
+  retrieved_at: '2026-11-22T20:27:46+00:00'
+  site: Hot Thai Kitchen
+  author: Pailin Chongchitnant
+  original_title: Authentic Thai Green Curry Chicken
+  source_sha256: 355da533bade7275a8440a51c5bef72d875f96562c40f695670203ac6635707b
+  generated_sha256: 94ca4bbeaa3371dde9b0a8b72d26e73bd2df8d3dbab2755d29cf178d5b835300
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: main
+  role: [protein]
+  cuisine: [thai]
+  kind: curry
+  main: [chicken]
+  vibes: [savory, creamy, spicy]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  prep:
+    duration:
+    - 10
+    - 15
+    class: chopping
+    text: Slice the chicken, cut the eggplant and bell pepper, and pick the basil leaves
+  make_rice:
+    duration:
+    - 15
+    - 20
+    class: stove
+    chef: start_end
+    burner: large
+    text: Cook the jasmine rice in a covered pot
+  reduce_cream:
+    duration:
+    - 6
+    - 10
+    class: stove
+    burner: large
+    after:
+    - prep
+    text: Simmer the thick top layer of coconut milk until it looks oily and starts to split
+  fry_paste:
+    duration:
+    - 4
+    - 6
+    class: stove
+    burner: medium
+    after:
+    - reduce_cream
+    text: Stir in the green curry paste and fry until fragrant
+  simmer_curry:
+    duration:
+    - 12
+    - 18
+    class: stove
+    chef: start_end
+    burner: large
+    after:
+    - fry_paste
+    text: Add the chicken, remaining coconut milk, stock, fish sauce and palm sugar, then simmer gently with the vegetables until the chicken is tender
+  finish:
+    duration:
+    - 3
+    - 5
+    class: mixing
+    after:
+    - simmer_curry
+    text: Stir in the basil and adjust the seasoning
+  serve:
+    duration:
+    - 5
+    - 8
+    class: serving
+    after:
+    - finish
+    - make_rice
+    text: Spoon the curry over jasmine rice and serve
+  reheat:
+    duration:
+    - 10
+    - 15
+    class: stove
+    chef: start_end
+    optional: true
+    after:
+    - serve
+    burner: small

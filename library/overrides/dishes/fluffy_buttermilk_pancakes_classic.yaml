@@ -1,0 +1,59 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://sallysbakingaddiction.com/buttermilk-pancakes-recipe/
+  retrieved_at: '2026-11-22T20:26:08+00:00'
+  site: Sally's Baking
+  author: Sally
+  original_title: Buttermilk Pancakes
+  source_sha256: ba21fdc642f422a4570ccbdf7a13e7aa666b3676a83929a2335790dd30d3a82d
+  generated_sha256: d9e6f786f5f4101e51596dbacdb6b040527542c90feab9d0d5adda2186610723
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: breakfast
+  role: [carb]
+  cuisine: [american]
+  kind: pancake
+  main: [buttermilk]
+  diet: [vegetarian]
+  vibes: [sweet, comforting, crowd-pleaser]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  mix_dry:
+    duration: [3, 5]
+    class: gathering
+    text: Whisk flour, sugar, baking powder, baking soda and salt together
+  prep_wet:
+    duration: [3, 5]
+    class: gathering
+    text: Whisk buttermilk, egg and cooled melted butter
+  mix_batter:
+    duration: [3, 5]
+    class: mixing
+    after: [mix_dry, prep_wet]
+    text: Fold the wet ingredients into the dry just until combined, leaving a few lumps
+  rest:
+    duration: [5, 10]
+    class: general
+    chef: none
+    after: [mix_batter]
+    text: Let the batter rest while the griddle heats
+  cook:
+    duration: [12, 18]
+    class: stove
+    burner: medium
+    after: [rest]
+    text: Cook on a buttered griddle until bubbles set on top, flip once and cook through
+  reheat:
+    duration: [5, 10]
+    class: stove
+    chef: start_end
+    burner: small
+    optional: true
+    after: [cook]
+    text: Warm finished pancakes in a low covered pan

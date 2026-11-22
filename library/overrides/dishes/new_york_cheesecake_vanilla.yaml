@@ -1,0 +1,50 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://onceuponachef.com/recipes/new-york-style-cheesecake.html
+  retrieved_at: '2026-11-22T20:27:16+00:00'
+  site: Once Upon a Chef
+  original_title: Cheesecake Recipe (New York Style)
+  source_sha256: 7802227bd799276b4a2a351f2f959c272533eb36bcd0c457adaa43edc2f13dab
+  generated_sha256: fcae9a429aa2fce8544009a5ab4bc13ff31bd7ba93b08f2b52422cfd791b9c2d
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: dessert
+  role: [treat]
+  cuisine: [american]
+  kind: cheesecake
+  main: [cream-cheese]
+  diet: [vegetarian]
+  vibes: [sweet, rich, creamy, make-ahead]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+steps:
+  $replace: true
+  make_crust:
+    duration: [8, 12]
+    class: mixing
+    text: Mix crushed graham crackers with melted butter and sugar and press the mixture into the bottom of a springform pan.
+  beat_filling:
+    duration: [10, 14]
+    class: mixing
+    text: Beat softened cream cheese with sugar until smooth, then add flour, vanilla and lemon, and mix in the eggs one at a time.
+  prep_water_bath:
+    duration: [5, 8]
+    class: gathering
+    text: Wrap the springform pan in foil and set it in a roasting pan ready for a water bath.
+  bake_cheesecake:
+    duration: [55, 70]
+    class: baking
+    chef: start_end
+    oven:
+      temp: [250, 325]
+    after: [make_crust, beat_filling, prep_water_bath]
+    text: Pour the filling over the crust, set the pan in the water bath and bake until the edges are set and the center barely jiggles.
+  chill_cheesecake:
+    duration: [30, 45]
+    class: general
+    chef: none
+    after: [bake_cheesecake]
+    text: Cool on a rack, then chill until firm before removing the ring and slicing.

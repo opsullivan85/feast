@@ -1,0 +1,76 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://cafedelites.com/oven-barbecue-ribs
+  retrieved_at: '2026-11-22T20:25:17+00:00'
+  site: Cafe Delites
+  author: Karina Carrel
+  original_title: Sticky Oven Barbecue Ribs
+  source_sha256: 1beb2538245748883df8eddf1e032275b1caf236a245c2eda8fdd67d859b8864
+  generated_sha256: f0977d68f7cd8e7dfe47714365cc290b36a0ad2212c19ea60079edc08b922a4c
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: main
+  role: [protein]
+  cuisine: [american]
+  kind: barbecue
+  main: [pork]
+  vibes: [smoky, savory, sweet]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  peel:
+    duration: [8, 12]
+    class: chopping
+    text: Pull the thin membrane off the bone side of the ribs
+  rub:
+    duration: [6, 10]
+    class: gathering
+    after: [peel]
+    text: Mix the dry spices, rub them over both sides and drizzle with oil
+  bake:
+    duration: [120, 135]
+    class: baking
+    chef: start_end
+    oven: {temp: [275, 325]}
+    after: [rub]
+    text: Wrap the ribs in foil on a tray and bake low until tender
+  sauce:
+    duration: [5, 8]
+    class: mixing
+    text: Stir together the barbecue sauce while the ribs bake
+  glaze:
+    duration: [5, 8]
+    class: gathering
+    after: [bake, sauce]
+    text: Unwrap the ribs and brush sauce over both sides
+  finish:
+    duration: [10, 15]
+    class: baking
+    chef: start_end
+    oven: {temp: [375, 425]}
+    after: [glaze]
+    text: Roast uncovered at high heat until the sauce turns sticky
+  rest:
+    duration: [10, 12]
+    class: general
+    chef: none
+    after: [finish]
+    text: Rest the rack briefly before cutting between the bones
+  serve:
+    duration: [3, 5]
+    class: serving
+    after: [rest]
+    text: Cut into single ribs and serve
+  reheat:
+    duration: [10, 15]
+    class: baking
+    chef: start_end
+    optional: true
+    oven: {temp: [300, 375]}
+    after: [finish]
+    text: Rewarm the ribs in the oven before serving

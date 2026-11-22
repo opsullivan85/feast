@@ -1,0 +1,57 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://sallysbakingaddiction.com/candied-sweet-potatoes/
+  retrieved_at: '2026-11-22T20:25:45+00:00'
+  site: Sally's Baking
+  author: Sally
+  original_title: Candied Sweet Potatoes
+  source_sha256: 98b8d4cd57217b6689bfa0f721c8acdc96acce3401c1edd7282acd6f032a76a9
+  generated_sha256: 8067b4b0744f5d363baad5067bfdcd6ebd40c72b54ab63c374c441cda681a1a2
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: side
+  role: [vegetable]
+  cuisine: [american]
+  kind: baked
+  main: [sweet-potato]
+  diet: [vegetarian]
+  vibes: [sweet, festive, warm]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  peel_slice:
+    duration: [10, 15]
+    class: chopping
+    text: Peel the sweet potatoes and slice them into even rounds
+  make_syrup:
+    duration: [5, 8]
+    class: stove
+    burner: medium
+    text: Melt butter with brown sugar, spices and a splash of water until smooth and syrupy
+  layer:
+    duration: [3, 5]
+    class: mixing
+    after: [peel_slice, make_syrup]
+    text: Arrange the potatoes in a buttered dish and pour the syrup over them
+  bake:
+    duration: [35, 45]
+    class: baking
+    chef: start_end
+    oven:
+      temp: [350, 400]
+    after: [layer]
+    text: Cover with foil and bake until tender, then uncover and bake until the syrup thickens
+  reheat:
+    duration: [10, 15]
+    class: baking
+    chef: start_end
+    optional: true
+    oven:
+      temp: [300, 350]
+    after: [bake]
+    text: Rewarm covered in a moderate oven until bubbling

@@ -1,0 +1,86 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://hot-thai-kitchen.com/mango-sticky-rice
+  retrieved_at: '2026-11-22T20:28:42+00:00'
+  site: Hot Thai Kitchen
+  author: Pailin Chongchitnant
+  original_title: Thai Mango and Sticky Rice
+  source_sha256: 546a85c32105460d5b935823b798fa74dfdbc24b5ced0a06c5afc0a97087d885
+  generated_sha256: a9d829222c20ed350c3aee60f13cc70414e6990cac047a80383613ddf53cb9d6
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: dessert
+  role: [treat]
+  cuisine: [thai]
+  kind: dessert
+  main: [mango, rice]
+  diet: [vegan]
+  vibes: [sweet, creamy, fresh]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  soak_rice:
+    duration:
+    - 60
+    - 90
+    class: general
+    chef: none
+    text: Soak the glutinous rice in water until fully hydrated
+  slice_mango:
+    duration:
+    - 5
+    - 8
+    class: chopping
+    text: Peel the ripe mangoes and slice them
+  warm_sauce:
+    duration:
+    - 5
+    - 8
+    class: stove
+    chef: start_end
+    burner: small
+    text: Warm the coconut milk with sugar and a pinch of salt over low heat without boiling
+  steam_rice:
+    duration:
+    - 15
+    - 20
+    class: stove
+    chef: start_end
+    burner: medium
+    after:
+    - soak_rice
+    text: Drain the rice and steam it until soft and translucent
+  mix_rice:
+    duration:
+    - 5
+    - 5
+    class: mixing
+    after:
+    - steam_rice
+    - warm_sauce
+    text: Fold the warm sweet coconut sauce into the hot rice and let it soak in
+  serve:
+    duration:
+    - 3
+    - 5
+    class: serving
+    after:
+    - mix_rice
+    - slice_mango
+    text: Plate the rice beside the mango slices and drizzle with extra coconut sauce
+  reheat:
+    duration:
+    - 10
+    - 15
+    class: stove
+    chef: start_end
+    optional: true
+    after:
+    - mix_rice
+    burner: small
+    text: Re-steam the rice briefly until warm

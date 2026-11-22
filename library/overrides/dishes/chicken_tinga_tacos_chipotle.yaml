@@ -1,0 +1,84 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.chilipeppermadness.com/recipes/chicken-tinga-tacos
+  retrieved_at: '2026-11-22T20:25:12+00:00'
+  site: Chili Pepper Madness
+  author: Mike Hultquist
+  original_title: Chicken Tinga Tacos Recipe
+  source_sha256: 98e9dc3d4fbf32fac905010eb92486ff1a3c3758cda7448ab65f31f3383c585d
+  generated_sha256: 51736c72cbd43a517a821f3f7830e6a60cb4192c60d9da7e5726645bb4a54572
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: main
+  role: [protein]
+  cuisine: [mexican]
+  kind: braise
+  main: [chicken]
+  vibes: [savory, smoky, comforting]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  chop:
+    duration:
+    - 8
+    - 12
+    class: chopping
+    text: Slice the onion and jalapenos, and mince the garlic
+  sear:
+    duration:
+    - 8
+    - 12
+    class: stove
+    burner: medium
+    after:
+    - chop
+    text: Season the chicken thighs and brown them in oil in a large pan
+  sauce:
+    duration:
+    - 5
+    - 8
+    class: mixing
+    text: Blend the tomato sauce with chipotles in adobo into a smooth sauce
+  simmer:
+    duration:
+    - 25
+    - 35
+    class: stove
+    chef: start_end
+    burner: large
+    after:
+    - sear
+    - sauce
+    text: Add the onion, jalapeno, garlic and sauce, then simmer until the chicken is tender and pulls apart
+  shred:
+    duration:
+    - 8
+    - 12
+    class: mixing
+    after:
+    - simmer
+    text: Shred the chicken with two forks and stir it back into the sauce to thicken
+  serve:
+    duration:
+    - 3
+    - 5
+    class: serving
+    after:
+    - shred
+    text: Warm the tortillas and spoon the tinga into them, topped with onion and cilantro
+  reheat:
+    duration:
+    - 10
+    - 15
+    class: stove
+    chef: start_end
+    optional: true
+    burner: small
+    after:
+    - shred
+    text: Rewarm the shredded chicken in the sauce over low heat before serving

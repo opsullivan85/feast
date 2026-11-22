@@ -1,0 +1,52 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.onceuponachef.com/recipes/cobb-salad.html
+  retrieved_at: '2026-11-22T20:27:36+00:00'
+  site: Once Upon a Chef
+  original_title: Classic Cobb
+  source_sha256: 774ecd963274cbcb98e11aba8ba9f2ed3366deff01946183e2cc1ae7c3ccf04d
+  generated_sha256: 27e0278d4ebc64d31731db7591a9087821e055a4c7dce03b0568dd7e8503efd0
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: salad
+  role: [protein]
+  cuisine: [american]
+  kind: salad
+  main: [chicken, bacon, egg]
+  vibes: [hearty, fresh, tangy]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+steps:
+  $replace: true
+  boil_eggs:
+    duration: [12, 15]
+    class: stove
+    burner: medium
+    chef: start_end
+    text: Boil the eggs until hard, then cool them in ice water.
+  cook_bacon:
+    duration: [10, 12]
+    class: stove
+    burner: medium
+    text: Cook the bacon in a skillet until crisp, then drain and chop.
+  cook_chicken:
+    duration: [12, 15]
+    class: stove
+    burner: medium
+    text: Cook the chicken breasts in a skillet until cooked through, then slice.
+  prep_toppings:
+    duration: [12, 15]
+    class: chopping
+    text: Chop the lettuce, tomatoes, avocado and eggs, and crumble the blue cheese.
+  make_dressing:
+    duration: [5, 8]
+    class: mixing
+    text: Whisk red wine vinegar, Dijon, mustard, olive oil and seasoning into a tangy vinaigrette.
+  arrange_salad:
+    duration: [8, 12]
+    class: serving
+    after: [boil_eggs, cook_bacon, cook_chicken, prep_toppings, make_dressing]
+    text: Arrange the toppings in rows over the greens, drizzle with the dressing and serve.

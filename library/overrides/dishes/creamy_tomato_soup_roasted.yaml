@@ -1,0 +1,58 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.aspicyperspective.com/creamy-roasted-tomato-soup-with-basil/
+  retrieved_at: '2026-11-22T20:27:26+00:00'
+  site: A Spicy Perspective
+  author: Sommer Collier
+  original_title: Creamy Roasted Tomato Soup
+  source_sha256: 90a7808c3c87dbb9817855eb7f85b0ee2a6014c944fce73c04b102878aa98408
+  generated_sha256: a9017ec1d987b856f0ba998666dc939d5669e016b05b6956ff42b8671ed48ca4
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: soup
+  role: [vegetable]
+  cuisine: [american]
+  kind: soup
+  main: [tomato]
+  diet: [vegetarian]
+  vibes: [creamy, comforting, warm]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  prep_tomatoes:
+    duration: [10, 15]
+    class: chopping
+    text: Halve the tomatoes and quarter the onion, then toss them with garlic, oil and salt on a sheet pan.
+  roast_tomatoes:
+    duration: [30, 40]
+    class: baking
+    chef: start_end
+    oven:
+      temp: [400, 425]
+    after: [prep_tomatoes]
+    text: Roast until the tomatoes collapse and their edges char slightly.
+  simmer_soup:
+    duration: [15, 20]
+    class: stove
+    burner: large
+    chef: start_end
+    after: [roast_tomatoes]
+    text: Scrape the roasted vegetables into a pot with broth and basil, and simmer briefly.
+  blend_soup:
+    duration: [5, 8]
+    class: mixing
+    after: [simmer_soup]
+    text: Blend until smooth, then stir in the cream and adjust the seasoning.
+  reheat_soup:
+    duration: [8, 12]
+    class: stove
+    burner: small
+    chef: start_end
+    optional: true
+    after: [blend_soup]
+    text: Warm the soup gently back to serving heat.

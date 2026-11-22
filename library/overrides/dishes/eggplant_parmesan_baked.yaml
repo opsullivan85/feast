@@ -1,0 +1,120 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://theforkedspoon.com/baked-eggplant-parmesan-recipe/
+  retrieved_at: '2026-11-22T20:26:00+00:00'
+  site: The Forked Spoon
+  author: Jessica Randhawa
+  original_title: Crispy Baked Eggplant Parmesan Recipe
+  source_sha256: 5b6f85299c664f365411a73116357cbde7ca5b3c501b19cbfd22a2cef32e2b69
+  generated_sha256: f0f14d70e343573dd72346e141bf8b1bf9f0172eb0b91246104f758eaf30d6fa
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: main
+  role: [vegetable]
+  cuisine: [italian]
+  kind: casserole
+  main: [eggplant]
+  diet: [vegetarian]
+  vibes: [comforting, crispy]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  slice_salt:
+    duration:
+    - 8
+    - 12
+    class: chopping
+    text: Slice the eggplant into rounds and salt both sides
+  drain:
+    duration:
+    - 25
+    - 30
+    class: general
+    chef: none
+    after:
+    - slice_salt
+    text: Let the eggplant drain on towels to pull out moisture and bitterness
+  bread_station:
+    duration:
+    - 8
+    - 12
+    class: gathering
+    text: Set up beaten egg and a panko and Parmesan crumb mixture
+  bread:
+    duration:
+    - 10
+    - 16
+    class: gathering
+    after:
+    - drain
+    - bread_station
+    text: Pat the rounds dry, dip in egg, then press into the crumbs on both sides
+  bake_eggplant:
+    duration:
+    - 18
+    - 24
+    class: baking
+    chef: start_end
+    oven:
+      temp:
+      - 400
+      - 450
+    after:
+    - bread
+    text: Bake the breaded rounds on sheets, flipping halfway, until crisp and golden
+  warm_sauce:
+    duration:
+    - 5
+    - 8
+    class: stove
+    chef: start_end
+    burner: small
+    text: Warm the marinara in a small pan
+  assemble:
+    duration:
+    - 6
+    - 10
+    class: gathering
+    after:
+    - bake_eggplant
+    - warm_sauce
+    text: Layer sauce, eggplant rounds and mozzarella in a baking dish, repeating once
+  bake_top:
+    duration:
+    - 15
+    - 20
+    class: baking
+    chef: start_end
+    oven:
+      temp:
+      - 350
+      - 400
+    after:
+    - assemble
+    text: Bake until the cheese melts and the sauce is hot and bubbling
+  serve:
+    duration:
+    - 3
+    - 5
+    class: serving
+    after:
+    - bake_top
+    text: Sprinkle with chopped basil or parsley and serve
+  reheat:
+    duration:
+    - 10
+    - 15
+    class: baking
+    chef: start_end
+    optional: true
+    after:
+    - bake_top
+    oven:
+      temp:
+      - 300
+      - 375

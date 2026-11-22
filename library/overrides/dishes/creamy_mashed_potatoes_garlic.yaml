@@ -1,0 +1,65 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.wellplated.com/garlic-mashed-potatoes/
+  retrieved_at: '2026-11-22T20:25:32+00:00'
+  site: Well Plated
+  author: Erin Clarke
+  original_title: Garlic Mashed Potatoes Recipe
+  source_sha256: 7d637e9912a0ac8c1b3cc3fe403afaf2c2e4370138c72a9cf273173c5b5f76c6
+  generated_sha256: 59804a2b22410b939b812140c75644bd873aadea57ffc39cf54be02c3cb19234
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: side
+  role: [carb]
+  cuisine: [american]
+  kind: mash
+  main: [potato]
+  diet: [vegetarian]
+  vibes: [creamy, comforting]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  prep_potatoes:
+    duration: [10, 15]
+    class: chopping
+    text: Peel the potatoes and cut them into even chunks
+  prep_garlic:
+    duration: [5, 8]
+    class: gathering
+    text: Peel the garlic and measure the butter, sour cream and milk
+  boil:
+    duration: [15, 25]
+    class: stove
+    chef: start_end
+    burner: large
+    after: [prep_potatoes, prep_garlic]
+    text: Simmer potatoes with the garlic in well salted water until fork tender
+  warm_milk:
+    duration: [3, 5]
+    class: stove
+    burner: small
+    after: [prep_garlic]
+    text: Warm the milk until steamy but not boiling
+  mash:
+    duration: [5, 8]
+    class: mixing
+    after: [boil, warm_milk]
+    text: Drain, return to the pot, and mash with butter, warm milk and sour cream until smooth
+  season:
+    duration: [3, 5]
+    class: serving
+    after: [mash]
+    text: Season to taste and move to a serving bowl
+  reheat:
+    duration: [10, 15]
+    class: stove
+    chef: start_end
+    burner: small
+    optional: true
+    after: [mash]
+    text: Rewarm gently over low heat with a splash of milk, stirring often

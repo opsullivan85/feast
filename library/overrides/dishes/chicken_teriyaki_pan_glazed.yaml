@@ -1,0 +1,82 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.justonecookbook.com/recipes/chicken-teriyaki/
+  retrieved_at: '2026-11-22T20:25:11+00:00'
+  site: Just One Cookbook
+  author: Namiko Hirasawa Chen
+  original_title: Chicken Teriyaki
+  source_sha256: 498e4a240bced6a9f75b368c2c8f28c9ef4ca9f73c4adac418ade8fd3be42c42
+  generated_sha256: 00ea62808b88a669ab164d834c2cea4b6865f6fa18ce26b2762177d4ef5603bd
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: main
+  role: [protein]
+  cuisine: [japanese]
+  kind: pan-fried
+  main: [chicken]
+  vibes: [savory, crispy]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  make_sauce:
+    duration:
+    - 5
+    - 8
+    class: mixing
+    text: Stir soy sauce, mirin, sake and sugar together in a small bowl until the sugar dissolves
+  prep_chicken:
+    duration:
+    - 5
+    - 8
+    class: chopping
+    text: Pat the thighs dry, score the thick parts for even thickness, and season both sides with salt and pepper
+  sear_chicken:
+    duration:
+    - 8
+    - 12
+    class: stove
+    burner: medium
+    after:
+    - prep_chicken
+    text: Oil a large pan and cook the thighs skin side down over medium heat until golden and crisp, then flip and cook through
+  glaze:
+    duration:
+    - 4
+    - 6
+    class: stove
+    burner: medium
+    after:
+    - sear_chicken
+    - make_sauce
+    text: Pour the sauce into the pan and spoon it over the chicken until it thickens and turns glossy
+  slice:
+    duration:
+    - 5
+    - 8
+    class: chopping
+    after:
+    - glaze
+    text: Rest briefly, then slice the chicken into bite-sized pieces
+  serve:
+    duration:
+    - 5
+    - 8
+    class: serving
+    after:
+    - slice
+    text: Plate the chicken and drizzle the leftover pan sauce over the top
+  reheat:
+    duration:
+    - 10
+    - 15
+    class: stove
+    chef: start_end
+    optional: true
+    after:
+    - serve
+    burner: small

@@ -1,0 +1,74 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.onceuponachef.com/recipes/pulled-pork-with-tangy-barbecue-sauce.html
+  retrieved_at: '2026-11-22T20:26:32+00:00'
+  site: Once Upon a Chef
+  original_title: Oven Pulled Pork
+  source_sha256: d10b99c08356d70fb3916fd1939421bb371ab0daa19df4f8ad9d61f0afa394c4
+  generated_sha256: 97d2131e2cddb361946fa33dcb32e414c0efe6e6fb6cf43c09aebc567edda62d
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: main
+  role: [protein]
+  cuisine: [american]
+  kind: braise
+  main: [pork]
+  vibes: [smoky, savory, crowd-pleaser]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  rub:
+    duration: [10, 15]
+    class: gathering
+    text: Rub the pork shoulder with the dry spices
+  sear:
+    duration: [12, 18]
+    class: stove
+    burner: large
+    after: [rub]
+    text: Sear the pork on all sides in a Dutch oven
+  braise:
+    duration: [150, 180]
+    class: baking
+    chef: start_end
+    oven: {temp: [275, 325]}
+    after: [sear]
+    text: Cover and braise low until the meat falls apart
+  sauce:
+    duration: [10, 15]
+    class: mixing
+    text: Whisk together the tangy barbecue sauce
+  rest:
+    duration: [20, 30]
+    class: general
+    chef: none
+    after: [braise]
+    text: Let the pork rest until cool enough to handle
+  shred:
+    duration: [8, 12]
+    class: gathering
+    after: [rest]
+    text: Pull the meat into shreds and discard excess fat
+  combine:
+    duration: [5, 8]
+    class: mixing
+    after: [shred, sauce]
+    text: Toss the shredded pork with the sauce
+  serve:
+    duration: [3, 5]
+    class: serving
+    after: [combine]
+    text: Pile onto buns and serve
+  reheat:
+    duration: [10, 15]
+    class: baking
+    chef: start_end
+    optional: true
+    oven: {temp: [300, 350]}
+    after: [combine]
+    text: Rewarm the pork in the oven

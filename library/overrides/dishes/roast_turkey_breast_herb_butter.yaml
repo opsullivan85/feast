@@ -1,0 +1,64 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.recipetineats.com/garlic-herb-butter-roasted-turkey-breast/
+  retrieved_at: '2026-11-22T20:26:04+00:00'
+  site: RecipeTin Eats
+  author: Nagi
+  original_title: Garlic Herb Butter Roasted Turkey Breast
+  source_sha256: 991d52b1ce0ec114539d111443c240ad339c0e7b69e91cd858afa24c7cf7f06e
+  generated_sha256: 6baebceb0c6d385973d85959368fa2e08589b6156300225f6bb2c5a5d2fe272e
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: main
+  role: [protein]
+  cuisine: [american]
+  kind: roast
+  main: [turkey]
+  vibes: [savory, festive, rich]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  butter:
+    duration: [8, 12]
+    class: mixing
+    text: Mix softened butter with garlic, herbs, lemon zest and mustard
+  dry_loosen:
+    duration: [10, 15]
+    class: gathering
+    text: Pat the breast dry and loosen the skin with your fingers
+  roast:
+    duration: [120, 150]
+    class: baking
+    chef: start_end
+    oven: {temp: [300, 350]}
+    after: [butter, dry_loosen]
+    text: Spread the herb butter under and over the skin and roast until 165F inside, basting once or twice
+  rest:
+    duration: [15, 20]
+    class: general
+    chef: none
+    after: [roast]
+    text: Rest the breast under loose foil before carving
+  carve:
+    duration: [8, 12]
+    class: chopping
+    after: [rest]
+    text: Slice the breast and spoon pan juices over it
+  serve:
+    duration: [3, 5]
+    class: serving
+    after: [carve]
+    text: Arrange the slices on a platter
+  reheat:
+    duration: [10, 15]
+    class: baking
+    chef: start_end
+    optional: true
+    oven: {temp: [300, 350]}
+    after: [carve]
+    text: Warm the slices in the oven before serving

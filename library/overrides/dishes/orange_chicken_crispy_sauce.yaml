@@ -1,0 +1,68 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.recipetineats.com/orange-chicken/
+  retrieved_at: '2026-11-22T20:25:16+00:00'
+  site: RecipeTin Eats
+  author: Nagi
+  original_title: Chinese Orange Chicken
+  source_sha256: a30d2bfc3708a030402e74fb8433fe895643820ab0d667168883b5de3771c2b9
+  generated_sha256: 7020a7f560d0f39d6f23155660b6585cf9a3dc9d063b855985299f1501efd20a
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: main
+  role: [protein]
+  cuisine: [chinese]
+  kind: stir-fry
+  main: [chicken]
+  vibes: [sweet, crispy, tangy]
+# --- end tags -----------------------------------------------------------------------
+steps:
+  $replace: true
+  make_sauce:
+    duration: [5, 8]
+    class: mixing
+    text: Whisk orange juice, zest, sugar, vinegar, soy sauce and a little cornstarch together
+  marinate:
+    duration: [15, 20]
+    class: gathering
+    chef: none
+    text: Cut chicken into bite-sized pieces and marinate with soy sauce and white pepper
+  coat:
+    duration: [5, 8]
+    class: gathering
+    after: [marinate]
+    text: Dredge the chicken in cornstarch, shaking off the extra
+  fry_chicken:
+    duration: [10, 14]
+    class: stove
+    burner: large
+    chef: active
+    after: [coat]
+    text: Fry the chicken in batches in hot oil until golden and crisp, draining as you go
+  simmer_sauce:
+    duration: [5, 8]
+    class: stove
+    burner: medium
+    chef: start_end
+    after: [make_sauce]
+    text: Simmer the sauce with garlic and ginger until it turns glossy and thick
+  toss:
+    duration: [3, 5]
+    class: gathering
+    after: [fry_chicken, simmer_sauce]
+    text: Toss the crispy chicken in the sauce just before serving
+  serve:
+    duration: [3, 5]
+    class: serving
+    after: [toss]
+    text: Garnish with scallion and sesame and serve right away
+  reheat:
+    duration: [10, 15]
+    class: stove
+    chef: start_end
+    burner: small
+    optional: true
+    after: [toss]
+hot_hold: 30

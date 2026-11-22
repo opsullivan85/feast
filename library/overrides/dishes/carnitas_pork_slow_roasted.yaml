@@ -1,0 +1,72 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://whatsgabycooking.com/carnitas/
+  retrieved_at: '2026-11-22T20:25:17+00:00'
+  site: What's Gaby Cooking
+  author: Gaby Dalkin
+  original_title: Slow Roasted Pork Carnitas
+  source_sha256: ade08e323ecc52100014b1c282b0dbd4407bec89abec56a221cac26ce999e024
+  generated_sha256: da79668e40d81d60e022c996bcdfb52506ffe80d9bac08b0c4747d4ceefde118
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: main
+  role: [protein]
+  cuisine: [mexican]
+  kind: braise
+  main: [pork]
+  vibes: [savory, crispy, crowd-pleaser]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  season:
+    duration:
+    - 10
+    - 15
+    class: gathering
+    text: Cut the pork into large chunks and rub with the spice, citrus and garlic mix
+  roast:
+    duration:
+    - 180
+    - 220
+    class: baking
+    chef: start_end
+    oven:
+      temp:
+      - 250
+      - 300
+    after:
+    - season
+    text: Cover tightly and roast low and slow until the pork is fall-apart tender
+  crisp:
+    duration:
+    - 15
+    - 20
+    class: stove
+    burner: medium
+    after:
+    - roast
+    text: Shred the pork and crisp the pieces in the rendered fat in a skillet until golden at the edges
+  serve:
+    duration:
+    - 3
+    - 5
+    class: serving
+    after:
+    - crisp
+    text: Pile the carnitas into warm tortillas with salsa and garnishes
+  reheat:
+    duration:
+    - 10
+    - 15
+    class: stove
+    chef: start_end
+    optional: true
+    burner: small
+    after:
+    - crisp
+    text: Rewarm the carnitas in a skillet with a splash of water before serving

@@ -1,0 +1,77 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.food.com/recipe/green-beans-with-sesame-garlic-46989
+  retrieved_at: '2026-11-22T20:28:38+00:00'
+  site: Food.com
+  author: Linorama
+  original_title: Green Beans with Sesame & Garlic
+  source_sha256: 07b3e2bc048f87bb8ab3b6915d282f15a03ab096d5b9f8a94b73d575c7d7f0b5
+  generated_sha256: afb0c7b4d9ca0cdf33a22d0c39dadf50349cac20fadd39092fae83c8179370ac
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: side
+  role: [vegetable]
+  cuisine: [chinese]
+  kind: stir-fry
+  main: [green-beans]
+  diet: [vegan]
+  vibes: [savory, fresh, quick]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  trim:
+    duration:
+    - 5
+    - 8
+    class: chopping
+    text: Trim the ends off the green beans and pat them dry
+  fry_garlic:
+    duration:
+    - 4
+    - 6
+    class: stove
+    burner: small
+    text: Fry the sliced garlic in peanut oil until golden, then drain it on paper
+  stir_fry:
+    duration:
+    - 5
+    - 7
+    class: stove
+    burner: large
+    after:
+    - trim
+    text: Stir-fry the beans in a hot wok, pressing them against the pan so they char in spots, with a pinch of salt
+  finish:
+    duration:
+    - 5
+    - 6
+    class: stove
+    burner: large
+    after:
+    - stir_fry
+    - fry_garlic
+    text: Toss in the garlic, sesame oil, soy sauce and sesame seeds, then take off the heat
+  serve:
+    duration:
+    - 3
+    - 5
+    class: serving
+    after:
+    - finish
+    text: Serve hot or at room temperature
+  reheat:
+    duration:
+    - 10
+    - 12
+    class: stove
+    chef: start_end
+    optional: true
+    after:
+    - finish
+    burner: small
+    text: Quickly re-warm the beans in a small pan

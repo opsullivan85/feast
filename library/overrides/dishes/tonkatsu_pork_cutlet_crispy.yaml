@@ -1,0 +1,84 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.justonecookbook.com/recipes/tonkatsu/
+  retrieved_at: '2026-11-22T20:28:24+00:00'
+  site: Just One Cookbook
+  author: Namiko Hirasawa Chen
+  original_title: Tonkatsu (Japanese Pork Cutlet)
+  source_sha256: 10410dd6d331fd3f6c029a4cee108b9007f68d2c3c6c7faa8944bb40748b422f
+  generated_sha256: 2e0bd46a13e01505c844dc9ed7fea7601894756d8046b2a8407516a698edf916
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: main
+  role: [protein]
+  cuisine: [japanese]
+  kind: fried
+  main: [pork]
+  vibes: [crispy, savory]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  prep_pork:
+    duration:
+    - 8
+    - 10
+    class: chopping
+    text: Trim the pork loin chops and season both sides with salt and pepper
+  bread_cutlets:
+    duration:
+    - 10
+    - 15
+    class: gathering
+    after:
+    - prep_pork
+    text: Dredge the pork in flour, dip in beaten egg, then press in panko until evenly coated
+  prep_sides:
+    duration:
+    - 10
+    - 15
+    class: chopping
+    text: Shred the cabbage and slice the cucumber, and toss with sesame dressing
+  fry_pork:
+    duration:
+    - 8
+    - 12
+    class: stove
+    burner: large
+    after:
+    - bread_cutlets
+    text: Fry the cutlets in about half an inch of hot oil, turning once, until deep golden and cooked through
+  rest_slice:
+    duration:
+    - 6
+    - 8
+    class: chopping
+    after:
+    - fry_pork
+    text: Drain on a rack for a few minutes, then slice into strips
+  serve:
+    duration:
+    - 4
+    - 6
+    class: serving
+    after:
+    - rest_slice
+    - prep_sides
+    text: Plate with cabbage, mustard and tonkatsu sauce
+  reheat:
+    duration:
+    - 10
+    - 15
+    class: baking
+    chef: start_end
+    optional: true
+    after:
+    - serve
+    oven:
+      temp:
+      - 300
+      - 375

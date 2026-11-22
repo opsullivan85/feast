@@ -1,0 +1,98 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.wellplated.com/baked-teriyaki-salmon/
+  retrieved_at: '2026-11-22T20:27:31+00:00'
+  site: Well Plated
+  author: Erin Clarke
+  original_title: Baked Teriyaki Salmon
+  source_sha256: 084cca8ccbb855ef344a1223e135140f285cdd2402c9158f2fe14c871c48a6b7
+  generated_sha256: 13b7ff362f4098446d9f253716fc9ff7c2800064de4b3dcc8e0a155303f6e19f
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: main
+  role: [protein]
+  cuisine: [japanese]
+  kind: roast
+  main: [salmon]
+  diet: [gluten-free]
+  vibes: [savory, sweet, warm]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  pat_arrange:
+    duration:
+    - 3
+    - 5
+    class: gathering
+    text: Pat the salmon dry and place the pieces on a lined baking dish, spaced apart
+  make_glaze:
+    duration:
+    - 5
+    - 8
+    class: mixing
+    text: Whisk maple syrup, soy sauce, oil, grated ginger and black pepper into a glaze
+  glaze:
+    duration:
+    - 3
+    - 5
+    class: gathering
+    after:
+    - pat_arrange
+    - make_glaze
+    text: Brush about three quarters of the glaze over the salmon, keeping the rest aside
+  bake:
+    duration:
+    - 12
+    - 15
+    class: baking
+    chef: start_end
+    oven:
+      temp:
+      - 375
+      - 425
+    after:
+    - glaze
+    text: Bake until the salmon is nearly cooked through, basting once with the pan juices
+  finish_glaze:
+    duration:
+    - 5
+    - 8
+    class: gathering
+    after:
+    - bake
+    text: Brush the reserved glaze over the salmon and check it reaches about 140 to 145 F
+  rest:
+    duration:
+    - 5
+    - 8
+    class: general
+    chef: none
+    after:
+    - finish_glaze
+    text: Let the salmon rest a few minutes while the center finishes cooking
+  garnish:
+    duration:
+    - 5
+    - 5
+    class: serving
+    after:
+    - rest
+    text: Sprinkle with green onions and sesame seeds, then serve over rice
+  reheat:
+    duration:
+    - 10
+    - 15
+    class: baking
+    chef: start_end
+    optional: true
+    after:
+    - bake
+    oven:
+      temp:
+      - 300
+      - 375

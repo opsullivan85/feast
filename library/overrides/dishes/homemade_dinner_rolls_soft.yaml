@@ -1,0 +1,64 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://sallysbakingaddiction.com/soft-dinner-rolls/
+  retrieved_at: '2026-11-22T20:26:00+00:00'
+  site: Sally's Baking
+  author: Sally
+  original_title: Soft Dinner Rolls Recipe
+  source_sha256: 18ab400ccf2635a7b76d78ef91b5f133e7e4fc70089abcf44363e6a4701a0be8
+  generated_sha256: 6963311e1cbbf0bee37ecff2c888012be931f736c5dbb936d175a02700b1ba34
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: bread
+  role: [carb]
+  cuisine: [american]
+  kind: bread
+  main: [flour]
+  diet: [vegetarian]
+  vibes: [warm, comforting, crowd-pleaser]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  mix_dough:
+    duration: [10, 15]
+    class: mixing
+    text: Warm the milk, dissolve the yeast and sugar, add egg, butter and flour, then knead until smooth
+  first_rise:
+    duration: [60, 90]
+    class: general
+    chef: none
+    after: [mix_dough]
+    text: Let the dough rise in a covered bowl until doubled
+  shape:
+    duration: [8, 12]
+    class: gathering
+    after: [first_rise]
+    text: Divide into 14 to 16 pieces, shape into balls and space them in a greased pan
+  second_rise:
+    duration: [45, 60]
+    class: general
+    chef: none
+    after: [shape]
+    text: Let the shaped rolls rise until puffy
+  bake:
+    duration: [20, 25]
+    class: baking
+    chef: start_end
+    oven:
+      temp: [350, 400]
+    after: [second_rise]
+    text: Bake until golden, then brush the tops with melted butter
+  reheat:
+    duration: [8, 12]
+    class: baking
+    chef: start_end
+    optional: true
+    oven:
+      temp: [300, 350]
+    after: [bake]
+    text: Rewarm wrapped in foil until warm through

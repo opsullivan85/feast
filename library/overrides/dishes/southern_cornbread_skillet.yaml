@@ -1,0 +1,60 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.cookingclassy.com/southern-skillet-cornbread/comment-page-1/
+  retrieved_at: '2026-11-22T20:25:36+00:00'
+  site: Cooking Classy
+  author: Jaclyn Bell
+  original_title: Southern Skillet Cornbread
+  source_sha256: cf4a51dd6fb56e87733187e0b4dcd7a12670638f115808ae56f50f98c04e7a12
+  generated_sha256: 57be815d6238903594a4b406eb7e2abc282e25a0cd9fa5b54e10b61fa6026882
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: bread
+  role: [carb]
+  cuisine: [american]
+  kind: bread
+  main: [cornmeal]
+  diet: [vegetarian]
+  vibes: [warm, comforting]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  preheat_skillet:
+    duration: [10, 15]
+    class: baking
+    chef: start_end
+    oven:
+      temp: [375, 425]
+    text: Heat the oven with a cast iron skillet and a little fat inside so it gets very hot
+  mix_batter:
+    duration: [5, 8]
+    class: mixing
+    text: Whisk the dry ingredients, then stir in the wet ingredients until just combined
+  bake:
+    duration: [20, 25]
+    class: baking
+    chef: start_end
+    oven:
+      temp: [375, 425]
+    after: [preheat_skillet, mix_batter]
+    text: Pour the batter into the hot skillet and bake until golden and a tester comes out clean
+  rest:
+    duration: [5, 10]
+    class: general
+    chef: none
+    after: [bake]
+    text: Rest a few minutes, then cut into wedges in the pan
+  reheat:
+    duration: [8, 12]
+    class: baking
+    chef: start_end
+    optional: true
+    oven:
+      temp: [300, 350]
+    after: [bake]
+    text: Warm wedges in a low oven, loosely covered

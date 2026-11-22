@@ -1,0 +1,51 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://inspiredtaste.net/24412/cocoa-brownies-recipe/
+  retrieved_at: '2026-11-22T20:25:18+00:00'
+  site: Inspired Taste - Easy Recipes for Home Cooks
+  author: Joanne Gallagher
+  original_title: The Best Fudgy Brownies
+  source_sha256: 5be3c96da3ea4e4865cb91c556068d3c37e16fec4b1c94ca7ca52e3e04a3988f
+  generated_sha256: 20729589f66c264a432b79c9102f191699a584f6e32d9284a45ef24149940054
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: dessert
+  role: [treat]
+  cuisine: [american]
+  kind: brownies
+  main: [chocolate]
+  diet: [vegetarian]
+  vibes: [sweet, rich, crowd-pleaser]
+# --- end tags -----------------------------------------------------------------------
+steps:
+  $replace: true
+  prep_pan:
+    duration: [5, 8]
+    class: gathering
+    text: Grease an 8-inch square pan, line it with parchment and measure out the flour, cocoa, salt and eggs.
+  melt_butter:
+    duration: [4, 6]
+    class: stove
+    burner: small
+    text: Melt the butter in a saucepan over low heat until it is hot and liquid.
+  mix_batter:
+    duration: [8, 10]
+    class: mixing
+    after: [melt_butter, prep_pan]
+    text: Whisk the sugar and cocoa into the hot butter, add eggs and vanilla, then fold in the flour and salt until just combined.
+  bake_brownies:
+    duration: [25, 35]
+    class: baking
+    chef: start_end
+    oven:
+      temp: [325, 350]
+    after: [mix_batter]
+    text: Spread into the pan and bake until the top is set and a toothpick shows moist crumbs.
+  cool_brownies:
+    duration: [30, 60]
+    class: general
+    chef: none
+    after: [bake_brownies]
+    text: Cool completely in the pan before lifting out and cutting into squares.

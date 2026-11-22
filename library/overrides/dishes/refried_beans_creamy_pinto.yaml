@@ -1,0 +1,70 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.eatingbyelaine.com/easy-creamy-refried-beans/
+  retrieved_at: '2026-11-22T20:27:21+00:00'
+  site: Eating by Elaine
+  author: Elaine Gordon
+  original_title: Easy Creamy Refried Beans with Canned Pinto Beans
+  source_sha256: 318dda7786dd8f99c3d048391238b7ce8bfeef6a119e58436e4a1c110649662b
+  generated_sha256: 5b2ec6f3bff20145aa49e64d0e60af672e216ee3c184547ca1a152dcd2e8cad2
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: side
+  role: [protein]
+  cuisine: [mexican]
+  kind: beans
+  main: [pinto-beans]
+  diet: [vegan]
+  vibes: [creamy, savory, comforting]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  drain:
+    duration:
+    - 3
+    - 5
+    class: gathering
+    text: Drain and rinse the pinto beans, and chop the onion and garlic
+  saute:
+    duration:
+    - 6
+    - 8
+    class: stove
+    burner: medium
+    after:
+    - drain
+    text: Soften the onion in oil in a skillet, then add the garlic for a minute
+  simmer:
+    duration:
+    - 10
+    - 15
+    class: stove
+    chef: start_end
+    burner: medium
+    after:
+    - saute
+    text: Add the beans with a splash of their liquid or water and simmer until very soft
+  mash:
+    duration:
+    - 5
+    - 8
+    class: mixing
+    after:
+    - simmer
+    text: Mash the beans, adding liquid until they are creamy, then stir in salt and lime
+  reheat:
+    duration:
+    - 5
+    - 8
+    class: stove
+    chef: start_end
+    optional: true
+    burner: small
+    after:
+    - mash
+    text: Rewarm the beans in a small pan with a splash of water

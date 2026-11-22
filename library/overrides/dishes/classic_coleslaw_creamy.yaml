@@ -1,0 +1,49 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.rachelcooks.com/creamy-coleslaw
+  retrieved_at: '2026-11-22T20:25:39+00:00'
+  site: "Rachel Cooks\xAE"
+  author: Rachel Gurk
+  original_title: Creamy Coleslaw Recipe
+  source_sha256: 44f8773c1b9727d3a0e1483136d3592cf44ff27acc0136c6974c728527c27323
+  generated_sha256: 295d946855587860afe149c136cca5a28008871686b2e66908678286d7693ca4
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: side
+  role: [vegetable]
+  cuisine: [american]
+  kind: salad
+  main: [cabbage]
+  diet: [vegetarian]
+  vibes: [creamy, tangy, fresh, cold]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+steps:
+  $replace: true
+  shred:
+    duration: [10, 15]
+    class: chopping
+    text: Shred the cabbage and carrots finely, by hand or with a food processor
+  make_dressing:
+    duration: [5, 8]
+    class: gathering
+    text: Whisk mayonnaise, vinegar, a little sugar, celery seed, salt and pepper
+  toss:
+    duration: [3, 5]
+    class: mixing
+    after: [shred, make_dressing]
+    text: Toss the vegetables with the dressing until coated
+  chill:
+    duration: [45, 60]
+    class: general
+    chef: none
+    after: [toss]
+    text: Chill until cold, stirring once partway through
+  serve:
+    duration: [5, 8]
+    class: serving
+    after: [chill]
+    text: Taste, adjust seasoning and serve cold

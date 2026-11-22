@@ -1,0 +1,83 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://athletelunchbox.com/lemongrass-chicken-rice-bowl/
+  retrieved_at: '2026-11-22T20:30:16+00:00'
+  site: Athlete Lunchbox
+  author: Lauren Sampson
+  original_title: Vietnamese Lemongrass Chicken Rice Bowl
+  source_sha256: 5b3e786c61e6bb56ff704056b16e6e211820084409295fb27e049b553fd5a155
+  generated_sha256: 84001d4e1f41a3018b11d0e00297df4fd7b59303c6ead21bc935ff5a8aea5222
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: main
+  role: [protein]
+  cuisine: [vietnamese]
+  kind: rice-bowl
+  main: [chicken]
+  vibes: [fresh, savory, tangy]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  prep_marinade:
+    duration:
+    - 10
+    - 15
+    class: chopping
+    text: Mince the lemongrass, garlic and chili, then stir them with fish sauce, soy, sugar and lime juice
+  marinate_chicken:
+    duration:
+    - 60
+    - 120
+    class: gathering
+    chef: none
+    after:
+    - prep_marinade
+    text: Coat the chicken thighs in the marinade and refrigerate until well flavored
+  cook_rice:
+    duration:
+    - 15
+    - 20
+    class: stove
+    chef: start_end
+    burner: large
+    text: Cook the rice in a covered pot
+  prep_veg:
+    duration:
+    - 10
+    - 12
+    class: chopping
+    text: Shred the carrot, slice the cucumber and bell pepper, and make a quick nuoc cham dressing with fish sauce, lime, sugar and water
+  cook_chicken:
+    duration:
+    - 10
+    - 14
+    class: stove
+    burner: large
+    after:
+    - marinate_chicken
+    text: Cook the chicken in a hot pan, turning until charred at the edges and cooked through, then slice
+  assemble:
+    duration:
+    - 5
+    - 8
+    class: serving
+    after:
+    - cook_chicken
+    - cook_rice
+    - prep_veg
+    text: Fill bowls with rice, chicken and vegetables, and spoon nuoc cham over the top
+  reheat:
+    duration:
+    - 10
+    - 15
+    class: stove
+    chef: start_end
+    optional: true
+    after:
+    - assemble
+    burner: small

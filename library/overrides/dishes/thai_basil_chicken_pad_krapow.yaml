@@ -1,0 +1,83 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://thewoksoflife.com/thai-basil-chicken-pad-krapow/
+  retrieved_at: '2026-11-22T20:28:35+00:00'
+  site: The Woks of Life
+  author: Sarah
+  original_title: Thai Basil Chicken (Easy Gai Pad Krapow)
+  source_sha256: 921250c2e04e587387030699b1a81a277d471b525b875df79f4bb65eec227647
+  generated_sha256: c5e3c45d6342052e6ad67aa80c3179923ff32ed52ca3cc38f1427d42a2390ecc
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: main
+  role: [protein]
+  cuisine: [thai]
+  kind: stir-fry
+  main: [chicken, basil]
+  vibes: [spicy, savory, warm]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  chop:
+    duration:
+    - 5
+    - 8
+    class: chopping
+    text: Mince the garlic and chilies, slice the shallot, and pick the basil leaves
+  mix_sauce:
+    duration:
+    - 3
+    - 5
+    class: gathering
+    text: Stir fish sauce, soy sauce, oyster sauce and sugar together in a bowl
+  fry_egg:
+    duration:
+    - 5
+    - 6
+    class: stove
+    burner: medium
+    text: Fry an egg in a little oil with crisp lacy edges for serving on top
+  stir_fry:
+    duration:
+    - 6
+    - 8
+    class: stove
+    burner: large
+    after:
+    - chop
+    text: Stir-fry the garlic, chilies and shallot in oil, then add the ground chicken and break it up until cooked
+  finish:
+    duration:
+    - 5
+    - 6
+    class: stove
+    burner: large
+    after:
+    - stir_fry
+    - mix_sauce
+    text: Pour in the sauce, toss with the basil until it wilts, and take off the heat
+  serve:
+    duration:
+    - 3
+    - 5
+    class: serving
+    after:
+    - finish
+    - fry_egg
+    text: Serve over steamed rice with the fried egg on top
+  reheat:
+    duration:
+    - 10
+    - 15
+    class: stove
+    chef: start_end
+    optional: true
+    after:
+    - finish
+    burner: small
+    text: Re-warm the chicken in a small pan with a splash of water

@@ -1,0 +1,90 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://theforkedspoon.com/baked-chicken-parmesan/
+  retrieved_at: '2026-11-22T20:25:15+00:00'
+  site: The Forked Spoon
+  author: Jessica Randhawa
+  original_title: Chicken Parmesan Recipe
+  source_sha256: efa40bb21c0a8b9ef2f0723c70f3d9546ad196b6638211d71595ee6e3d253a97
+  generated_sha256: e5e935bba6b91fd5532e244a92b7518f4f11879ffb271577bb609451b110860c
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: main
+  role: [protein]
+  cuisine: [italian]
+  kind: casserole
+  main: [chicken]
+  vibes: [crispy, comforting, crowd-pleaser]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  make_sauce:
+    duration:
+    - 15
+    - 25
+    class: stove
+    chef: start_end
+    burner: medium
+    text: Simmer canned tomatoes with garlic, olive oil and basil into a quick marinara
+  slice:
+    duration:
+    - 6
+    - 10
+    class: chopping
+    text: Halve the chicken breasts horizontally into thin cutlets
+  bread_station:
+    duration:
+    - 6
+    - 10
+    class: gathering
+    text: Set up flour, beaten egg, and a breadcrumb and Parmesan mix in three shallow dishes
+  coat_fry:
+    duration:
+    - 10
+    - 14
+    class: stove
+    burner: medium
+    after:
+    - slice
+    - bread_station
+    text: Dredge each cutlet, dip in egg, coat in crumbs, then pan-fry in oil in batches until golden
+  bake:
+    duration:
+    - 12
+    - 18
+    class: baking
+    chef: start_end
+    oven:
+      temp:
+      - 375
+      - 425
+    after:
+    - coat_fry
+    - make_sauce
+    text: Top each cutlet with sauce and mozzarella, then bake until the cheese melts and the chicken is cooked through
+  serve:
+    duration:
+    - 3
+    - 5
+    class: serving
+    after:
+    - bake
+    text: Serve with extra sauce and torn basil
+  reheat:
+    duration:
+    - 10
+    - 15
+    class: baking
+    chef: start_end
+    optional: true
+    after:
+    - bake
+    oven:
+      temp:
+      - 300
+      - 375

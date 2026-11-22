@@ -1,0 +1,82 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://onceuponachef.com/recipes/beef-bulgogi.html
+  retrieved_at: '2026-11-22T20:25:15+00:00'
+  site: Once Upon a Chef
+  original_title: Beef Bulgogi
+  source_sha256: e4bdf30b4f3af24c26616ac9b5d4e41ec3925a0fc5e26dcac8aa3b35da907009
+  generated_sha256: 2d0a13f91adf93fc5b4781ab38794342af91a256b6b627c9da0b793256b909f1
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: main
+  role: [protein]
+  cuisine: [korean]
+  kind: stir-fry
+  main: [beef]
+  vibes: [savory, sweet]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  freeze_beef:
+    duration:
+    - 20
+    - 30
+    class: general
+    chef: none
+    text: Freeze the ribeye or sirloin until semi-firm so it slices thinly
+  slice_beef:
+    duration:
+    - 15
+    - 20
+    class: chopping
+    after:
+    - freeze_beef
+    text: Slice the beef very thinly across the grain
+  make_marinade:
+    duration:
+    - 6
+    - 10
+    class: mixing
+    text: Blend soy sauce, sugar, sesame oil, oil, garlic, shallot, grated ginger and pepper flakes until smooth
+  marinate_beef:
+    duration:
+    - 60
+    - 120
+    class: gathering
+    chef: none
+    after:
+    - slice_beef
+    - make_marinade
+    text: Toss the beef with the marinade and refrigerate until well flavored
+  cook_beef:
+    duration:
+    - 8
+    - 12
+    class: stove
+    burner: large
+    after:
+    - marinate_beef
+    text: Stir-fry the beef in a very hot large skillet in two batches until just cooked through, keeping the first batch warm
+  garnish:
+    duration:
+    - 3
+    - 5
+    class: serving
+    after:
+    - cook_beef
+    text: Scatter scallion greens and sesame seeds over the beef and serve right away
+  reheat:
+    duration:
+    - 10
+    - 15
+    class: stove
+    chef: start_end
+    optional: true
+    after:
+    - garnish
+    burner: small

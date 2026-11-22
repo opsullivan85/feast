@@ -1,0 +1,100 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.recipetineats.com/bibimbap/
+  retrieved_at: '2026-11-22T20:26:32+00:00'
+  site: RecipeTin Eats
+  author: Nagi
+  original_title: Bibimbap
+  source_sha256: cd012933e28ecc10e216007509e0799e257529675f2a8ae9b7b838b73d15743e
+  generated_sha256: 5c4401bcf445c43f5fb3624e44ef9de75e04157e4f9860e154898dbbc55c049c
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: main
+  role: [protein]
+  cuisine: [korean]
+  kind: rice-bowl
+  main: [beef]
+  vibes: [hearty, savory]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  slice_beef:
+    duration:
+    - 10
+    - 15
+    class: chopping
+    text: Slice the beef very thinly, then toss it with soy sauce, sugar, sesame oil, garlic and pepper
+  marinate_beef:
+    duration:
+    - 30
+    - 60
+    class: gathering
+    chef: none
+    after:
+    - slice_beef
+    text: Let the beef rest in its marinade
+  prep_veg:
+    duration:
+    - 20
+    - 30
+    class: chopping
+    text: Julienne the carrot and zucchini, trim the spinach, and soak and slice the shiitake while the beef marinates; stir together a gochujang sauce with sesame oil and vinegar
+  cook_rice:
+    duration:
+    - 15
+    - 20
+    class: stove
+    chef: start_end
+    burner: large
+    text: Cook the white rice in a covered pot
+  cook_beef:
+    duration:
+    - 6
+    - 10
+    class: stove
+    burner: large
+    after:
+    - marinate_beef
+    text: Stir-fry the beef in a very hot pan until just cooked
+  cook_veg:
+    duration:
+    - 10
+    - 15
+    class: stove
+    burner: medium
+    after:
+    - prep_veg
+    text: Blanch the spinach and sprouts briefly, then saute each vegetable separately with a little salt and sesame oil
+  fry_egg:
+    duration:
+    - 4
+    - 6
+    class: stove
+    burner: small
+    text: Fry an egg sunny side up
+  assemble:
+    duration:
+    - 5
+    - 8
+    class: serving
+    after:
+    - cook_rice
+    - cook_beef
+    - cook_veg
+    - fry_egg
+    text: Arrange rice in bowls with vegetables, beef and egg, and serve with the gochujang sauce
+  reheat:
+    duration:
+    - 10
+    - 15
+    class: stove
+    chef: start_end
+    optional: true
+    after:
+    - assemble
+    burner: small

@@ -1,0 +1,85 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://thewoksoflife.com/gyoza/
+  retrieved_at: '2026-11-22T20:27:25+00:00'
+  site: The Woks of Life
+  author: Sarah
+  original_title: Japanese Gyoza Dumplings
+  source_sha256: a703773487bf6d7331e3d31a012d3e01879eb388f63a6e03eef65759a2c8704a
+  generated_sha256: e6583c7faa8d709386093ad6fc37825ca75a58a7227676d514d82e6c062753f6
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: starter
+  role: [protein]
+  cuisine: [japanese]
+  kind: dumpling
+  main: [pork, cabbage]
+  vibes: [savory, crispy, warm]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  make_filling:
+    duration:
+    - 10
+    - 15
+    class: mixing
+    text: Blanch and finely chop the cabbage, then mix it with the ground meat, garlic, ginger, scallion and seasonings
+  make_sauce:
+    duration:
+    - 3
+    - 5
+    class: gathering
+    text: Whisk the dipping sauce of soy sauce, rice vinegar, sugar and hot water
+  wrap:
+    duration:
+    - 15
+    - 20
+    class: mixing
+    after:
+    - make_filling
+    text: Fill the wrappers and fold or pleat them closed
+  sear:
+    duration:
+    - 5
+    - 7
+    class: stove
+    chef: start_end
+    burner: medium
+    after:
+    - wrap
+    text: Fry the gyoza in an oiled skillet until the bottoms are golden
+  steam:
+    duration:
+    - 10
+    - 12
+    class: stove
+    chef: start_end
+    burner: medium
+    after:
+    - sear
+    text: Add a splash of water, cover to steam until it evaporates, then uncover and crisp the bottoms again
+  serve:
+    duration:
+    - 3
+    - 5
+    class: serving
+    after:
+    - steam
+    - make_sauce
+    text: Serve right away with the dipping sauce
+  reheat:
+    duration:
+    - 10
+    - 15
+    class: stove
+    chef: start_end
+    optional: true
+    after:
+    - steam
+    burner: small
+    text: Re-crisp leftover gyoza in a small skillet with a splash of water

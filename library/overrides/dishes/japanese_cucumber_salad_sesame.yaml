@@ -1,0 +1,72 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.food.com/recipe/japanese-cucumber-sesame-salad-473122
+  retrieved_at: '2026-11-22T20:26:25+00:00'
+  site: Food.com
+  author: '*Parsley*'
+  original_title: Japanese Cucumber Sesame Salad
+  source_sha256: 36ef77aec0cc9b683addfa6bd13aee3bf74052a293a23e18af42dfc10f3e4d10
+  generated_sha256: da1e9179620f3ac61f719eb2c7d542360be34726ba97f85816df8c9a3f7c479e
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: side
+  role: [vegetable]
+  cuisine: [japanese]
+  kind: salad
+  main: [cucumber]
+  diet: [vegan]
+  vibes: [fresh, light, cold]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+steps:
+  $replace: true
+  slice_cucumber:
+    duration:
+    - 5
+    - 8
+    class: chopping
+    text: Slice the cucumbers thinly
+  salt_drain:
+    duration:
+    - 15
+    - 30
+    class: gathering
+    chef: none
+    after:
+    - slice_cucumber
+    text: Toss the slices with a little salt and let them drain in a colander
+  make_dressing:
+    duration:
+    - 5
+    - 5
+    class: gathering
+    text: Whisk rice vinegar, sugar, sesame oil and soy sauce together
+  toss:
+    duration:
+    - 5
+    - 5
+    class: mixing
+    after:
+    - salt_drain
+    - make_dressing
+    text: Squeeze out excess water, toss with the dressing, and scatter toasted sesame seeds
+  chill:
+    duration:
+    - 20
+    - 30
+    class: general
+    chef: none
+    after:
+    - toss
+    text: Chill the salad until cold
+  serve:
+    duration:
+    - 5
+    - 5
+    class: serving
+    after:
+    - chill
+    text: Serve chilled, topped with scallions

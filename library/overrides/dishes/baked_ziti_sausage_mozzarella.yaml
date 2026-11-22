@@ -1,0 +1,101 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.onceuponachef.com/recipes/baked-ziti-with-sausage.html
+  retrieved_at: '2026-11-22T20:26:31+00:00'
+  site: Once Upon a Chef
+  original_title: Baked Ziti Recipe (Never Dry)
+  source_sha256: f395006766990cea29d3fa53104689e317b1bd058b593cb8f47565152463d050
+  generated_sha256: 3927819b2aebce0951a296058c42ba87ffc4ef8ce2f6db9578495158e8bb643d
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: main
+  role: [protein]
+  cuisine: [italian]
+  kind: casserole
+  main: [sausage, pasta]
+  vibes: [hearty, comforting, crowd-pleaser]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  boil_pasta:
+    duration:
+    - 10
+    - 12
+    class: stove
+    chef: start_end
+    burner: large
+    text: Boil salted water and cook the ziti until just shy of al dente
+  brown_sausage:
+    duration:
+    - 8
+    - 12
+    class: stove
+    burner: medium
+    text: Brown the Italian sausage in a large skillet, breaking it up, then drain the fat
+  sauce:
+    duration:
+    - 10
+    - 15
+    class: stove
+    chef: start_end
+    burner: medium
+    after:
+    - brown_sausage
+    text: Add crushed tomatoes, cream, basil and seasoning to the skillet and simmer briefly
+  combine:
+    duration:
+    - 5
+    - 8
+    class: mixing
+    after:
+    - boil_pasta
+    - sauce
+    text: Drain the ziti and stir it through the sauce with half the mozzarella and Pecorino
+  layer:
+    duration:
+    - 5
+    - 8
+    class: gathering
+    after:
+    - combine
+    text: Spread into a 9 by 13 dish and top with the remaining mozzarella and cheese
+  bake:
+    duration:
+    - 20
+    - 25
+    class: baking
+    chef: start_end
+    oven:
+      temp:
+      - 350
+      - 400
+    after:
+    - layer
+    text: Bake uncovered until bubbling and the cheese is browned
+  rest:
+    duration:
+    - 5
+    - 8
+    class: general
+    chef: none
+    after:
+    - bake
+    text: Let it rest briefly before serving
+  reheat:
+    duration:
+    - 10
+    - 15
+    class: baking
+    chef: start_end
+    optional: true
+    after:
+    - bake
+    oven:
+      temp:
+      - 300
+      - 375

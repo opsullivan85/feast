@@ -1,0 +1,76 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://preppykitchen.com/ground-beef-tacos/
+  retrieved_at: '2026-11-22T20:26:29+00:00'
+  site: Preppy Kitchen
+  author: John Kanell
+  original_title: Ground Beef Tacos Recipe
+  source_sha256: 8a71f8e0236c663bc3089317087cfdf20db6e00d536e010849e13ba6ce119e45
+  generated_sha256: 7478edbbfe6b69c6715cf845297b626023b7fe36918f0bb6c186d97ef4ac830e
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: main
+  role: [protein]
+  cuisine: [mexican]
+  kind: taco
+  main: [beef]
+  vibes: [savory, quick, crowd-pleaser]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  mix_spices:
+    duration:
+    - 3
+    - 5
+    class: gathering
+    text: Stir the chili powder, cumin, garlic and onion powders, oregano, salt and paprika together
+  brown:
+    duration:
+    - 8
+    - 10
+    class: stove
+    burner: medium
+    text: Brown the ground beef in a skillet and drain the fat
+  simmer:
+    duration:
+    - 8
+    - 10
+    class: stove
+    chef: start_end
+    burner: medium
+    after:
+    - brown
+    - mix_spices
+    text: Stir in the spice mix and a splash of water, then simmer until thick
+  warm_shells:
+    duration:
+    - 3
+    - 5
+    class: stove
+    burner: small
+    text: Warm the tortillas in a dry pan
+  serve:
+    duration:
+    - 3
+    - 5
+    class: serving
+    after:
+    - simmer
+    - warm_shells
+    text: Spoon the beef into the tortillas and top with cheese, lettuce, tomato and lime
+  reheat:
+    duration:
+    - 5
+    - 8
+    class: stove
+    chef: start_end
+    optional: true
+    burner: small
+    after:
+    - simmer
+    text: Rewarm the seasoned beef in a small pan with a splash of water

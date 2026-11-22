@@ -1,0 +1,87 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.food.com/recipe/chicken-tortilla-and-lime-soup-103581
+  retrieved_at: '2026-11-22T20:27:31+00:00'
+  site: Food.com
+  author: Kim Porter
+  original_title: Chicken, Tortilla and Lime Soup
+  source_sha256: 5b5a5a86a2b7d5794f700cfbb4f1d741a468b63e7f5ec509195b6f4e938c9cfd
+  generated_sha256: f99427b36be3937c8c03219500a326588498d2998f7cb7e31c86e63ecd837deb
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: soup
+  role: [protein]
+  cuisine: [mexican]
+  kind: soup
+  main: [chicken, lime]
+  vibes: [tangy, comforting, warm]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  chop:
+    duration:
+    - 10
+    - 15
+    class: chopping
+    text: Dice the onion, mince the garlic, chop the tomatoes and cilantro, and cut the tortillas into strips
+  aromatics:
+    duration:
+    - 5
+    - 8
+    class: stove
+    burner: large
+    after:
+    - chop
+    text: Soften the onion and garlic in oil in a large pot
+  simmer:
+    duration:
+    - 20
+    - 25
+    class: stove
+    chef: start_end
+    burner: large
+    after:
+    - aromatics
+    text: Add the broth, chicken and tomatoes and simmer until the chicken is cooked through
+  fry_strips:
+    duration:
+    - 5
+    - 8
+    class: stove
+    burner: medium
+    after:
+    - chop
+    text: Fry the tortilla strips in a skillet until crisp, then drain them
+  shred:
+    duration:
+    - 5
+    - 8
+    class: mixing
+    after:
+    - simmer
+    text: Shred the chicken, then stir in the lime juice, cilantro and salt
+  serve:
+    duration:
+    - 3
+    - 5
+    class: serving
+    after:
+    - shred
+    - fry_strips
+    text: Ladle into bowls and top with tortilla strips, lime wedges and cilantro
+  reheat:
+    duration:
+    - 8
+    - 12
+    class: stove
+    chef: start_end
+    optional: true
+    burner: small
+    after:
+    - shred
+    text: Rewarm leftover soup gently over a small burner

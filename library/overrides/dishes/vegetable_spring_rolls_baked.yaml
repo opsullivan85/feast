@@ -1,0 +1,98 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.food.com/recipe/baked-veggie-spring-rolls-256867
+  retrieved_at: '2026-11-22T20:27:34+00:00'
+  site: Food.com
+  author: Julesong
+  original_title: Baked Veggie Spring Rolls
+  source_sha256: 02dd47d92e6c26fc7208e3ad9ea7e9ecb6c9580b30ddaa56142bf87d420aca4c
+  generated_sha256: 0e75bc7ab66f3aa5c6d5f720c21771f67050cf09b4eeaaed93c417388d4df039
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: starter
+  role: [vegetable]
+  cuisine: [asian]
+  kind: fried-roll
+  main: [cabbage, carrot, rice-noodles]
+  diet: [vegetarian]
+  vibes: [crispy, savory, warm]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  prep_veg:
+    duration:
+    - 12
+    - 18
+    class: chopping
+    text: Shred the cabbage and carrot and thinly slice the peppers, snow peas, water chestnuts and green onion
+  soak_noodles:
+    duration:
+    - 5
+    - 8
+    class: gathering
+    chef: none
+    text: Soak the rice noodles in warm water until pliable, then drain
+  season_filling:
+    duration:
+    - 5
+    - 8
+    class: mixing
+    after:
+    - prep_veg
+    - soak_noodles
+    text: Toss the noodles and vegetables with soy sauce, ginger, garlic, brown sugar and salt
+  roll:
+    duration:
+    - 12
+    - 18
+    class: mixing
+    after:
+    - season_filling
+    text: Divide the filling among the wrappers, fold the ends and roll them up tightly
+  brush:
+    duration:
+    - 5
+    - 6
+    class: gathering
+    after:
+    - roll
+    text: Brush each roll with the oil mixture and set them on a lined baking sheet
+  bake:
+    duration:
+    - 18
+    - 22
+    class: baking
+    chef: start_end
+    oven:
+      temp:
+      - 350
+      - 400
+    after:
+    - brush
+    text: Bake at about 375 F, turning once, until the rolls are crisp and golden all over
+  serve:
+    duration:
+    - 3
+    - 5
+    class: serving
+    after:
+    - bake
+    text: Serve hot with mustard or plum sauce
+  reheat:
+    duration:
+    - 10
+    - 15
+    class: baking
+    chef: start_end
+    optional: true
+    after:
+    - bake
+    oven:
+      temp:
+      - 300
+      - 375

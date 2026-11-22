@@ -1,0 +1,55 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://christieathome.com/blog/recipe-steamed-bok-choy-with-garlic/
+  retrieved_at: '2026-11-22T20:26:38+00:00'
+  site: Christie at Home
+  author: Christie Lai
+  original_title: 10-Minute Easy Steamed Garlic Bok Choy
+  source_sha256: 17b7197541e8b90f8f8e2708cd367ce7ab79e9cb8bfb7c080ecf905a7e687abe
+  generated_sha256: 971e138091be1d4052c3f63d2b509247229a69a0279700e0602b15ff19279115
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: side
+  role: [vegetable]
+  cuisine: [chinese]
+  kind: steamed
+  main: [bok-choy]
+  vibes: [fresh, light]
+# --- end tags -----------------------------------------------------------------------
+steps:
+  $replace: true
+  trim:
+    duration: [5, 8]
+    class: chopping
+    text: Trim the bok choy and cut it into bite-size pieces, keeping stems and leaves apart
+  make_sauce:
+    duration: [5, 8]
+    class: mixing
+    text: Mince the garlic and stir it into oyster sauce, soy, sesame oil and a pinch of salt
+  steam:
+    duration: [5, 8]
+    class: stove
+    burner: large
+    chef: start_end
+    after: [trim]
+    text: Steam the stems first in a basket over boiling water, then add the leaves for the last minute
+  drizzle:
+    duration: [5, 8]
+    class: gathering
+    after: [steam, make_sauce]
+    text: Drizzle the garlic sauce over the hot greens and toss gently
+  serve:
+    duration: [3, 5]
+    class: serving
+    after: [drizzle]
+    text: Serve right away
+  reheat:
+    duration: [10, 15]
+    class: stove
+    chef: start_end
+    burner: small
+    optional: true
+    after: [steam]
+hot_hold: 30

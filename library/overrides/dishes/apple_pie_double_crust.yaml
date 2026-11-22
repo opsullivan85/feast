@@ -1,0 +1,58 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.recipegirl.com/classic-double-crust-apple-pie/
+  retrieved_at: '2026-11-22T20:25:09+00:00'
+  site: "Recipe Girl\xAE"
+  author: Lori Lange
+  original_title: Classic Double Crust Apple Pie
+  source_sha256: a9ed697022e2b11942af76b48b4a93c7990cc698986a7cec4dd6c969eed7b4aa
+  generated_sha256: a8ebeef3ea80b00cfef2c053d5bb1fbd56acd5e6b15d097f0ec4719f785159e7
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: dessert
+  role: [treat]
+  cuisine: [american]
+  kind: pie
+  main: [apple]
+  diet: [vegetarian]
+  vibes: [sweet, comforting, festive]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+steps:
+  $replace: true
+  make_dough:
+    duration: [12, 18]
+    class: mixing
+    text: Pulse flour, salt, cold butter and shortening until crumbly, add ice water until the dough holds, then split into two discs.
+  chill_dough:
+    duration: [30, 60]
+    class: general
+    chef: none
+    after: [make_dough]
+    text: Wrap the discs and chill until firm.
+  slice_apples:
+    duration: [15, 20]
+    class: chopping
+    text: Peel, core and slice the apples. Toss them with sugar, flour, cinnamon, nutmeg and a little lemon juice.
+  assemble:
+    duration: [15, 20]
+    class: mixing
+    after: [chill_dough, slice_apples]
+    text: Roll out one disc into the pie plate, fill with the apples, cover with the second round (vented or lattice), crimp the edges and brush with egg wash.
+  bake_pie:
+    duration: [60, 75]
+    class: baking
+    chef: start_end
+    oven:
+      temp: [350, 400]
+    after: [assemble]
+    text: Bake until the crust is deep golden and the juices bubble through the vents.
+  cool_pie:
+    duration: [30, 60]
+    class: general
+    chef: none
+    after: [bake_pie]
+    text: Cool on a rack so the filling can set before slicing.

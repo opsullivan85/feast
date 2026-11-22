@@ -1,0 +1,59 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.budgetbytes.com/hot-sour-vegetable-soup-with-tofu/
+  retrieved_at: '2026-11-22T20:26:33+00:00'
+  site: Budget Bytes
+  author: Beth Moncel
+  original_title: Easy Hot and Sour Soup with Vegetables and Tofu
+  source_sha256: 5ff08b245d8a27a468350efd3c7695280020aef9a53f1b5b2b75ee17421eff68
+  generated_sha256: 9f2b93ad876649ad6ccb8645a6cd87042b806024d740c004bd961c8d7c53c536
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: soup
+  role: [protein]
+  cuisine: [chinese]
+  kind: soup
+  main: [tofu]
+  diet: [vegetarian]
+  vibes: [tangy, spicy, warm]
+# --- end tags -----------------------------------------------------------------------
+steps:
+  $replace: true
+  slice:
+    duration: [10, 15]
+    class: chopping
+    text: Slice the mushrooms, cabbage, carrot and green onions, and cube the tofu
+  saute_aromatics:
+    duration: [5, 8]
+    class: stove
+    burner: large
+    chef: active
+    after: [slice]
+    text: Sauté ginger and the white parts of the green onion in oil in a soup pot
+  simmer_soup:
+    duration: [12, 15]
+    class: stove
+    burner: large
+    chef: start_end
+    after: [saute_aromatics]
+    text: Add broth, mushrooms, carrot and cabbage and simmer until tender
+  season:
+    duration: [5, 8]
+    class: mixing
+    after: [simmer_soup]
+    text: Stir in soy, rice vinegar and chili garlic sauce, then add the tofu to warm through
+  serve:
+    duration: [3, 5]
+    class: serving
+    after: [season]
+    text: Ladle into bowls and garnish with green onion greens
+  reheat:
+    duration: [10, 15]
+    class: stove
+    chef: start_end
+    burner: small
+    optional: true
+    after: [simmer_soup]
+hot_hold: 30

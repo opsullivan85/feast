@@ -1,0 +1,92 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.recipetineats.com/vietnamese-pho/
+  retrieved_at: '2026-11-22T20:28:20+00:00'
+  site: RecipeTin Eats
+  author: Nagi
+  original_title: Vietnamese Pho recipe
+  source_sha256: ba250b5de19aee0daa3c57944392fd1d7110481044a621b4d624cc18d558f216
+  generated_sha256: 2384aed944eb0bc72a840b8f115795bdf1cad33300537171326d86a1a1faa6c5
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: soup
+  role: [protein]
+  cuisine: [vietnamese]
+  kind: noodle-soup
+  main: [beef]
+  vibes: [hearty, savory, warm]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  char_aromatics:
+    duration:
+    - 8
+    - 10
+    class: stove
+    burner: medium
+    text: Char the onion and ginger in a dry pan until blackened in spots, then set aside
+  parboil_bones:
+    duration:
+    - 15
+    - 20
+    class: stove
+    burner: large
+    text: Boil the beef bones and brisket briefly, then drain and rinse off the scum
+  simmer_broth:
+    duration:
+    - 180
+    - 240
+    class: stove
+    chef: start_end
+    burner: large
+    after:
+    - char_aromatics
+    - parboil_bones
+    text: Simmer the bones, brisket, charred aromatics and toasted spices in fresh water for hours, skimming now and then
+  strain_season:
+    duration:
+    - 15
+    - 20
+    class: chopping
+    after:
+    - simmer_broth
+    text: Lift out the brisket, strain the broth, and season it with fish sauce, sugar and salt; slice the brisket thinly
+  prep_garnish:
+    duration:
+    - 10
+    - 15
+    class: chopping
+    text: Slice the raw beef thinly, and set out bean sprouts, basil, cilantro, lime, chilies and sauces
+  cook_noodles:
+    duration:
+    - 6
+    - 8
+    class: stove
+    chef: start_end
+    burner: large
+    text: Cook the rice noodles in boiling water until just tender, then rinse
+  assemble:
+    duration:
+    - 5
+    - 8
+    class: serving
+    after:
+    - strain_season
+    - prep_garnish
+    - cook_noodles
+    text: Pile noodles and sliced brisket into bowls, ladder on the raw beef, pour boiling broth over, and serve with the garnishes
+  reheat:
+    duration:
+    - 10
+    - 15
+    class: stove
+    chef: start_end
+    optional: true
+    after:
+    - assemble
+    burner: small

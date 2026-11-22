@@ -1,0 +1,52 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://sallysbakingaddiction.com/chewy-chocolate-chip-cookies/
+  retrieved_at: '2026-11-22T20:25:14+00:00'
+  site: Sally's Baking
+  author: Sally
+  original_title: Chewy Chocolate Chip Cookies
+  source_sha256: 8dc99487da1c58f90e5f0855ccc7a1310a810ddc9a44e0655a891574031c6dbc
+  generated_sha256: d18d8f50799343dafae5df2cbefca4547071113234b0c830e811aa01555bf7aa
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: dessert
+  role: [treat]
+  cuisine: [american]
+  kind: cookie
+  main: [chocolate]
+  diet: [vegetarian]
+  vibes: [sweet, crowd-pleaser, kid-friendly]
+# --- end tags -----------------------------------------------------------------------
+steps:
+  $replace: true
+  mix_dough:
+    duration: [10, 14]
+    class: mixing
+    text: Whisk melted butter with brown and white sugar, then add egg, extra yolk and vanilla. Stir in the flour mixed with cornstarch, baking soda and salt, then fold in chocolate chips.
+  chill_dough:
+    duration: [30, 60]
+    class: general
+    chef: none
+    after: [mix_dough]
+    text: Chill the dough so the cookies hold their shape and get thick and chewy.
+  scoop_dough:
+    duration: [8, 12]
+    class: gathering
+    after: [chill_dough]
+    text: Scoop rounded portions onto lined sheets with room between them.
+  bake_cookies:
+    duration: [20, 26]
+    class: baking
+    chef: start_end
+    oven:
+      temp: [350, 375]
+    after: [scoop_dough]
+    text: Bake in two batches until the edges are set and the centers look slightly underdone.
+  cool_cookies:
+    duration: [10, 15]
+    class: general
+    chef: none
+    after: [bake_cookies]
+    text: Rest the cookies on the sheet, then move them to a rack.

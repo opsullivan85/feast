@@ -1,0 +1,72 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.cookingclassy.com/pot-roast-with-potatoes-and-carrots/
+  retrieved_at: '2026-11-22T20:25:29+00:00'
+  site: Cooking Classy
+  author: Jaclyn Bell
+  original_title: Pot Roast with Potatoes and Carrots
+  source_sha256: 780cfa5b4f6e55aa128fa79a02fdfe7a197072092fb7b948b41c28f5d8682bd2
+  generated_sha256: c21fcf76577e4662362bb60c5b39d410574d90a0fab0157486a5b63f08faaa40
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: main
+  role: [protein]
+  cuisine: [american]
+  kind: braise
+  main: [beef, carrot, potato]
+  vibes: [comforting, hearty, savory]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  chop:
+    duration: [12, 18]
+    class: chopping
+    text: Peel and cut the carrots, potatoes and onion into large chunks
+  season:
+    duration: [5, 8]
+    class: gathering
+    text: Pat the chuck roast dry and season it with salt and pepper
+  sear:
+    duration: [10, 15]
+    class: stove
+    burner: large
+    after: [season]
+    text: Brown the roast on all sides in a Dutch oven
+  braise:
+    duration: [115, 130]
+    class: baking
+    chef: start_end
+    oven: {temp: [300, 325]}
+    after: [sear]
+    text: Add broth and herbs, cover and braise until the meat is nearly tender
+  add_veg:
+    duration: [60, 75]
+    class: baking
+    chef: start_end
+    oven: {temp: [300, 325]}
+    after: [braise, chop]
+    text: Tuck the vegetables around the roast and braise covered until fork tender
+  rest:
+    duration: [10, 15]
+    class: general
+    chef: none
+    after: [add_veg]
+    text: Let the roast rest before slicing
+  serve:
+    duration: [5, 8]
+    class: serving
+    after: [rest]
+    text: Slice the meat and serve with the vegetables and pan juices
+  reheat:
+    duration: [10, 15]
+    class: baking
+    chef: start_end
+    optional: true
+    oven: {temp: [300, 350]}
+    after: [add_veg]
+    text: Rewarm the roast and vegetables in the oven

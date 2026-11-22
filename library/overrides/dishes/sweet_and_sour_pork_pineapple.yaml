@@ -1,0 +1,78 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.wellplated.com/sweet-and-sour-pork/
+  retrieved_at: '2026-11-22T20:25:56+00:00'
+  site: Well Plated
+  author: Erin Clarke
+  original_title: Sweet and Sour Pork
+  source_sha256: c17bdb33c53f87e4957c5fea526a826d8d3ccd588422e2c8910dc69aab5fd13a
+  generated_sha256: d750105418276d424f5f4d90e5acade8c68d154a91cde8ec55897f765c55c1cd
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: main
+  role: [protein]
+  cuisine: [chinese]
+  kind: stir-fry
+  main: [pork, pineapple]
+  vibes: [sweet, tangy, crispy]
+# --- end tags -----------------------------------------------------------------------
+steps:
+  $replace: true
+  make_sauce:
+    duration: [5, 8]
+    class: mixing
+    text: Whisk pineapple juice, ketchup, vinegar, soy, honey and sesame oil together
+  cut_pork:
+    duration: [5, 8]
+    class: chopping
+    text: Cut the pork into bite-size pieces
+  coat_pork:
+    duration: [5, 8]
+    class: gathering
+    after: [cut_pork]
+    text: Toss the pork in cornstarch and salt
+  chop_veg:
+    duration: [8, 12]
+    class: chopping
+    text: Cut peppers and onion into chunks, dice the pineapple, and mince garlic and ginger
+  fry_pork:
+    duration: [8, 12]
+    class: stove
+    burner: large
+    chef: active
+    after: [coat_pork]
+    text: Fry the pork in hot oil until crisp, then set it aside
+  stir_fry_veg:
+    duration: [5, 8]
+    class: stove
+    burner: large
+    chef: active
+    after: [chop_veg]
+    text: Stir-fry the peppers, onion, garlic and ginger until just tender
+  simmer_sauce:
+    duration: [5, 8]
+    class: stove
+    burner: medium
+    chef: start_end
+    after: [make_sauce, stir_fry_veg]
+    text: Add the sauce and pineapple and simmer until thickened
+  toss:
+    duration: [3, 5]
+    class: gathering
+    after: [fry_pork, simmer_sauce]
+    text: Toss the pork in the sauce just before serving
+  serve:
+    duration: [3, 5]
+    class: serving
+    after: [toss]
+    text: Serve hot with rice
+  reheat:
+    duration: [10, 15]
+    class: stove
+    chef: start_end
+    burner: small
+    optional: true
+    after: [toss]
+hot_hold: 30

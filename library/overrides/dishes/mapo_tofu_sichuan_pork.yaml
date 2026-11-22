@@ -1,0 +1,62 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://rasamalaysia.com/?p=190
+  retrieved_at: '2026-11-22T20:25:35+00:00'
+  site: Rasa Malaysia
+  author: Bee Yinn Low
+  original_title: Mapo Tofu
+  source_sha256: 2176c33051ed50b420133a95216b14d7ca66276462b4fa1ac36d451d9efa51c6
+  generated_sha256: 954f737fc6da36d60721839129ab75d32ce0e761f30d771f692c504b2285dd46
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: main
+  role: [protein]
+  cuisine: [chinese]
+  kind: braise
+  main: [pork, tofu]
+  vibes: [spicy, savory, hearty]
+# --- end tags -----------------------------------------------------------------------
+steps:
+  $replace: true
+  chop:
+    duration: [8, 12]
+    class: chopping
+    text: Mince garlic and ginger, slice scallions, and cube the silken tofu
+  mix_sauce:
+    duration: [5, 8]
+    class: mixing
+    text: Stir chili bean paste, chili powder, soy sauce, fermented black beans and water together
+  brown_pork:
+    duration: [5, 8]
+    class: stove
+    burner: large
+    chef: active
+    after: [chop]
+    text: Brown the ground pork in hot oil until crisp at the edges
+  simmer_tofu:
+    duration: [8, 12]
+    class: stove
+    burner: medium
+    chef: start_end
+    after: [brown_pork, mix_sauce]
+    text: Add the sauce and tofu, then simmer gently without breaking the tofu
+  finish:
+    duration: [5, 8]
+    class: mixing
+    after: [simmer_tofu]
+    text: Stir in a cornstarch slurry to thicken, then add ground Sichuan peppercorn and scallion
+  serve:
+    duration: [3, 5]
+    class: serving
+    after: [finish]
+    text: Serve hot over steamed rice
+  reheat:
+    duration: [10, 15]
+    class: stove
+    chef: start_end
+    burner: small
+    optional: true
+    after: [simmer_tofu]
+hot_hold: 30

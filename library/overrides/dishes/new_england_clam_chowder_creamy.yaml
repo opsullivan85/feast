@@ -1,0 +1,56 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://natashaskitchen.com/creamy-clam-chowder-recipe/
+  retrieved_at: '2026-11-22T20:27:30+00:00'
+  site: NatashasKitchen.com
+  author: Natasha Kravchuk
+  original_title: Clam Chowder Recipe
+  source_sha256: 0082c1d7b5292e4b48ec3417d8456d06118a77ac76e9013df9ae69677ff7f963
+  generated_sha256: 22219d01cf7ef846e47e69654719c01d47702b0145659aeb0abdcb401a233460
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: soup
+  role: [protein]
+  cuisine: [american]
+  kind: soup
+  main: [clam]
+  vibes: [creamy, hearty, comforting]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  chop_base:
+    duration: [15, 20]
+    class: chopping
+    text: Dice the bacon, onion, celery and potatoes, and drain the clams, keeping the juice.
+  render_bacon:
+    duration: [6, 8]
+    class: stove
+    burner: medium
+    text: Cook the bacon until crisp, then soften the onion and celery in the fat.
+  simmer_potatoes:
+    duration: [15, 20]
+    class: stove
+    burner: large
+    chef: start_end
+    after: [render_bacon, chop_base]
+    text: Add the potatoes and clam juice with some broth, and simmer until the potatoes are tender.
+  finish_chowder:
+    duration: [8, 10]
+    class: stove
+    burner: medium
+    chef: start_end
+    after: [simmer_potatoes]
+    text: Stir in milk and cream with a little flour paste to thicken, then add the clams and warm gently without boiling.
+  reheat_chowder:
+    duration: [8, 12]
+    class: stove
+    burner: small
+    chef: start_end
+    optional: true
+    after: [finish_chowder]
+    text: Warm the chowder gently back to serving heat without boiling.

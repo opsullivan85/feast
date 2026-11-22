@@ -1,0 +1,74 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.recipetineats.com/general-tsos-chicken/
+  retrieved_at: '2026-11-22T20:25:47+00:00'
+  site: RecipeTin Eats
+  author: Nagi
+  original_title: General Tso's Chicken
+  source_sha256: b7f915c88fa39ed625dfeab4aaba3230f93691a22d3ad1bd2ef5d1e2846aab10
+  generated_sha256: 38d113ef2bbebb226c18ec6476656a1b2c4369620069f09f1fe07c68fbca0a26
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: main
+  role: [protein]
+  cuisine: [chinese]
+  kind: fried
+  main: [chicken]
+  vibes: [sweet, spicy, crispy, crowd-pleaser]
+# --- end tags -----------------------------------------------------------------------
+steps:
+  $replace: true
+  make_sauce:
+    duration: [5, 8]
+    class: mixing
+    text: Whisk soy, hoisin, vinegar, chili paste, sugar, broth and cornstarch into a sauce
+  cut_marinate:
+    duration: [15, 20]
+    class: gathering
+    chef: none
+    text: Cut chicken into bite-size pieces and marinate with soy, ginger and garlic
+  coat:
+    duration: [5, 8]
+    class: gathering
+    after: [cut_marinate]
+    text: Dredge the chicken in cornstarch, shaking off the excess
+  rest:
+    duration: [10, 15]
+    class: gathering
+    chef: none
+    after: [coat]
+    text: Let the coated chicken rest so the coating sets
+  fry_chicken:
+    duration: [10, 14]
+    class: stove
+    burner: large
+    chef: active
+    after: [rest]
+    text: Fry the chicken in batches in hot oil until deep golden and crisp
+  simmer_sauce:
+    duration: [5, 8]
+    class: stove
+    burner: medium
+    chef: start_end
+    after: [make_sauce]
+    text: Simmer the sauce with garlic, ginger and dried chili until glossy and thick
+  toss:
+    duration: [3, 5]
+    class: gathering
+    after: [fry_chicken, simmer_sauce]
+    text: Toss the crispy chicken in the sauce just before serving
+  serve:
+    duration: [3, 5]
+    class: serving
+    after: [toss]
+    text: Sprinkle sesame and scallion and serve immediately
+  reheat:
+    duration: [10, 15]
+    class: stove
+    chef: start_end
+    burner: small
+    optional: true
+    after: [toss]
+hot_hold: 30

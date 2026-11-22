@@ -1,0 +1,77 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.recipetineats.com/mexican-red-rice/
+  retrieved_at: '2026-11-22T20:27:17+00:00'
+  site: RecipeTin Eats
+  author: Nagi
+  original_title: Mexican Red Rice
+  source_sha256: 70cace2471963a6198d7cdd231ed19891d6cc9139a7ebd9b7e0a6b6b20814f79
+  generated_sha256: 51eacdad2579d1163d4df197ceb138cd51cc58fefa94efc31a261e6bfa84a48b
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: side
+  role: [carb]
+  cuisine: [mexican]
+  kind: rice
+  main: [tomato, cilantro]
+  vibes: [savory, warm, comforting]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  blend:
+    duration:
+    - 6
+    - 10
+    class: mixing
+    text: Blend the tomatoes, onion and garlic with a little broth until smooth
+  toast:
+    duration:
+    - 4
+    - 6
+    class: stove
+    burner: large
+    text: Toast the rice in oil in a large pot until it turns golden
+  simmer:
+    duration:
+    - 20
+    - 25
+    class: stove
+    chef: start_end
+    burner: large
+    after:
+    - blend
+    - toast
+    text: Add the blended tomato mixture and broth, cover and simmer until the liquid is absorbed
+  rest:
+    duration:
+    - 5
+    - 10
+    class: general
+    chef: none
+    after:
+    - simmer
+    text: Let the rice rest covered off the heat
+  finish:
+    duration:
+    - 3
+    - 5
+    class: serving
+    after:
+    - rest
+    text: Fluff with a fork, stir in chopped cilantro and lime, and serve
+  reheat:
+    duration:
+    - 8
+    - 12
+    class: stove
+    chef: start_end
+    optional: true
+    burner: small
+    after:
+    - rest
+    text: Rewarm the rice in a small covered pan with a splash of water

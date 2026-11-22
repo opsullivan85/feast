@@ -1,0 +1,47 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.loveandlemons.com/caprese-salad
+  retrieved_at: '2026-11-22T20:26:16+00:00'
+  site: Love and Lemons
+  author: Jeanine Donofrio
+  original_title: Caprese Salad Recipe
+  source_sha256: f589389bba22555a84dd62648d0d3f62dda6a034ff1e51ef54adc16d3f484f50
+  generated_sha256: 967f2488fa5a82f25027b49bb2944c90f17de814c9c90c764d1605c31a4e6c12
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: salad
+  role: [vegetable]
+  cuisine: [italian]
+  kind: salad
+  main: [tomato, mozzarella]
+  diet: [vegetarian]
+  vibes: [fresh, light, cold]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+steps:
+  $replace: true
+  slice:
+    duration:
+    - 8
+    - 12
+    class: chopping
+    text: Slice the ripe tomatoes and fresh mozzarella into even rounds
+  arrange:
+    duration:
+    - 5
+    - 8
+    class: serving
+    after:
+    - slice
+    text: Alternate tomato and mozzarella on a platter, tuck in basil leaves, and season with salt and pepper
+  dress:
+    duration:
+    - 5
+    - 6
+    class: serving
+    after:
+    - arrange
+    text: Drizzle with olive oil and balsamic and serve right away

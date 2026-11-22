@@ -1,0 +1,51 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.acouplecooks.com/easy-banana-nut-bread/
+  retrieved_at: '2026-11-22T20:25:31+00:00'
+  site: A Couple Cooks
+  author: Sonja Overhiser
+  original_title: Easy Banana Nut Bread
+  source_sha256: 4aa0a63ee5ebd810a5922251b08ab913d72ad4dbbf114fbfd74b70f9393b600a
+  generated_sha256: 23be95e5877bdbdfbed17ca3040e122cdb6fc3c9b850f6b8863d6e6791018c99
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: bread
+  role: [carb]
+  cuisine: [american]
+  kind: quick-bread
+  main: [banana, walnut]
+  diet: [vegetarian]
+  vibes: [sweet, warm, comforting]
+# --- end tags -----------------------------------------------------------------------
+steps:
+  $replace: true
+  toast_walnuts:
+    duration: [5, 7]
+    class: stove
+    burner: small
+    text: Toast the chopped walnuts in a dry pan until fragrant, then set aside.
+  mash_bananas:
+    duration: [5, 8]
+    class: mixing
+    text: Mash the ripe bananas in a bowl and grease a loaf pan.
+  mix_batter:
+    duration: [8, 12]
+    class: mixing
+    after: [toast_walnuts, mash_bananas]
+    text: Beat in melted butter, sugar, egg and vanilla, then fold in the flour, baking soda, salt and cinnamon, and stir in most of the walnuts.
+  bake_loaf:
+    duration: [55, 70]
+    class: baking
+    chef: start_end
+    oven:
+      temp: [325, 350]
+    after: [mix_batter]
+    text: Pour into the pan, scatter the remaining walnuts on top and bake until a skewer comes out clean.
+  cool_loaf:
+    duration: [30, 60]
+    class: general
+    chef: none
+    after: [bake_loaf]
+    text: Cool in the pan for 10 minutes, then move to a rack.

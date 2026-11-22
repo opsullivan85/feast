@@ -1,0 +1,71 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.wellplated.com/sheet-pan-chicken-fajitas
+  retrieved_at: '2026-11-22T20:26:26+00:00'
+  site: Well Plated
+  author: Erin Clarke
+  original_title: Sheet Pan Chicken Fajitas
+  source_sha256: 6779fbaceba73493a1e43218bd189291f5845b6e84dd48f8c99f68c930c5dbbc
+  generated_sha256: e9ec89513e178dc7cc228f67f5da5631d3eb617638d71500ee66fb8091fa6997
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: main
+  role: [protein]
+  cuisine: [mexican]
+  kind: sheet-pan
+  main: [chicken, bell-pepper]
+  vibes: [savory, smoky, quick]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  slice:
+    duration:
+    - 10
+    - 15
+    class: chopping
+    text: Slice the chicken, bell peppers and onion into thin strips
+  season:
+    duration:
+    - 5
+    - 8
+    class: gathering
+    after:
+    - slice
+    text: Toss everything with oil and fajita seasoning, then spread it on sheet pans in one layer
+  roast:
+    duration:
+    - 18
+    - 25
+    class: baking
+    chef: start_end
+    oven:
+      temp:
+      - 400
+      - 450
+    after:
+    - season
+    text: Roast until the chicken is cooked through and the vegetables are charred at the edges
+  serve:
+    duration:
+    - 3
+    - 5
+    class: serving
+    after:
+    - roast
+    text: Serve in warm tortillas with sour cream, salsa, guacamole and lime
+  reheat:
+    duration:
+    - 10
+    - 15
+    class: stove
+    chef: start_end
+    optional: true
+    burner: small
+    after:
+    - roast
+    text: Rewarm leftover fajita filling in a small skillet

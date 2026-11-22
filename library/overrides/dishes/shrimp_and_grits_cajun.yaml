@@ -1,0 +1,62 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.wellplated.com/cajun-shrimp-and-grits
+  retrieved_at: '2026-11-22T20:26:24+00:00'
+  site: Well Plated
+  author: Erin Clarke
+  original_title: Shrimp and Grits Recipe
+  source_sha256: 009bd7a33f64d2e6bbafbf05c9d721f68b860e874b2e3f75f15311cf025cafbb
+  generated_sha256: 2364f58cd6a0451a5c3600e612778a6342a6fc25af7cde931f6f56898a3362c6
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: main
+  role: [protein]
+  cuisine: [southern]
+  kind: grits
+  main: [shrimp, corn]
+  vibes: [savory, spicy, creamy]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  grits:
+    duration: [25, 35]
+    class: stove
+    burner: large
+    text: Simmer the grits in water and milk, stirring often
+  chop:
+    duration: [10, 15]
+    class: chopping
+    text: Dice the onion, pepper, celery and garlic and slice the sausage
+  season_shrimp:
+    duration: [5, 8]
+    class: gathering
+    text: Toss the peeled shrimp with the cajun seasoning
+  saute:
+    duration: [10, 14]
+    class: stove
+    burner: medium
+    after: [chop, season_shrimp]
+    text: Brown the sausage, cook the vegetables, then sear the shrimp until just pink
+  finish:
+    duration: [3, 5]
+    class: mixing
+    after: [grits, saute]
+    text: Stir butter and cheese into the grits
+  serve:
+    duration: [3, 5]
+    class: serving
+    after: [finish]
+    text: Spoon the grits into bowls and top with the shrimp and sauce
+  reheat:
+    duration: [5, 8]
+    class: stove
+    chef: start_end
+    optional: true
+    burner: small
+    after: [saute]
+    text: Warm the shrimp mixture on a small burner before serving

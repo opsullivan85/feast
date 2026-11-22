@@ -1,0 +1,95 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.justonecookbook.com/japanese-beef-curry/
+  retrieved_at: '2026-11-22T20:29:22+00:00'
+  site: Just One Cookbook
+  author: Namiko Hirasawa Chen
+  original_title: Japanese Beef Curry
+  source_sha256: ae6c57031962956e73604e0b5b62674d12af76e4cffcff6f06a66b8800c47f69
+  generated_sha256: 761ec5ae00395a459acdd4d379b5faa1452f2b13cd823025d4aec74eaa2323c3
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: main
+  role: [protein]
+  cuisine: [japanese]
+  kind: curry
+  main: [beef]
+  vibes: [comforting, hearty, warm]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  prep:
+    duration:
+    - 20
+    - 25
+    class: chopping
+    text: Cut the beef into chunks and dice the onion, carrot, potato and mushrooms; grate the garlic, ginger and apple
+  sear_beef:
+    duration:
+    - 10
+    - 12
+    class: stove
+    burner: large
+    after:
+    - prep
+    text: Brown the beef in batches in a heavy pot with oil and butter, then set aside
+  saute_aromatics:
+    duration:
+    - 10
+    - 12
+    class: stove
+    burner: large
+    after:
+    - sear_beef
+    text: Soften the onion, garlic and ginger, then stir in flour, curry powder and tomato paste
+  braise:
+    duration:
+    - 90
+    - 120
+    class: stove
+    chef: start_end
+    burner: large
+    after:
+    - saute_aromatics
+    text: Deglaze with red wine, add stock, apple, bay leaf and the beef, and simmer gently, adding potatoes and carrots for the last part, until the beef is tender
+  finish_roux:
+    duration:
+    - 6
+    - 8
+    class: stove
+    burner: medium
+    after:
+    - braise
+    text: Stir in the curry roux, milk and Worcestershire until thick and glossy, then season
+  cook_rice:
+    duration:
+    - 15
+    - 20
+    class: stove
+    chef: start_end
+    burner: large
+    text: Cook the Japanese short grain rice in a covered pot
+  serve:
+    duration:
+    - 5
+    - 8
+    class: serving
+    after:
+    - finish_roux
+    - cook_rice
+    text: Spoon the curry over rice and serve with fukujinzuke and rakkyo
+  reheat:
+    duration:
+    - 10
+    - 15
+    class: stove
+    chef: start_end
+    optional: true
+    after:
+    - serve
+    burner: small

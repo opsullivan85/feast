@@ -1,0 +1,70 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.food.com/recipe/buttermilk-southern-fried-chicken-3294
+  retrieved_at: '2026-11-22T20:25:21+00:00'
+  site: Food.com
+  author: Dine  Dish
+  original_title: Buttermilk Southern Fried Chicken
+  source_sha256: bd1998792fa8f71ad5a3d59e27fc893c11def5f04dc2310ee4b5fe4b295b25f1
+  generated_sha256: ea48e360c2f9cd83d4f398a86055ae4a7713ac5984ae9bcc5b564fa127fc0a2b
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: main
+  role: [protein]
+  cuisine: [southern]
+  kind: fried
+  main: [chicken]
+  vibes: [crispy, comforting, crowd-pleaser]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  soak:
+    duration: [120, 180]
+    class: gathering
+    chef: none
+    text: Submerge the chicken pieces in seasoned buttermilk and refrigerate
+  flour:
+    duration: [5, 8]
+    class: gathering
+    text: Season the flour in a shallow dish
+  heat_oil:
+    duration: [10, 15]
+    class: stove
+    chef: start_end
+    burner: large
+    text: Heat the frying oil to about 350F in a deep heavy pot
+  dredge:
+    duration: [8, 12]
+    class: gathering
+    after: [soak, flour]
+    text: Lift the chicken from the buttermilk and coat it well in seasoned flour
+  fry:
+    duration: [25, 35]
+    class: stove
+    burner: large
+    after: [dredge, heat_oil]
+    text: Fry in batches, turning until deep golden and cooked through
+  drain:
+    duration: [5, 8]
+    class: general
+    chef: none
+    after: [fry]
+    text: Drain on a rack so the coating stays crisp
+  serve:
+    duration: [3, 5]
+    class: serving
+    after: [drain]
+    text: Arrange on a platter and serve
+  reheat:
+    duration: [10, 15]
+    class: baking
+    chef: start_end
+    optional: true
+    oven: {temp: [300, 350]}
+    after: [fry]
+    text: Crisp the pieces again in a hot oven if they have cooled

@@ -1,0 +1,85 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.recipetineats.com/mushroom-risotto/
+  retrieved_at: '2026-11-22T20:25:56+00:00'
+  site: RecipeTin Eats
+  author: Nagi
+  original_title: Mushroom Risotto
+  source_sha256: 2747ff9a8da67667c6c4758fb16077a271c599c20b2e8e4b21e79f6041b9332e
+  generated_sha256: 3db4b6b46183a39c8a184bf2f010ab830625aed85c5b99d5c3f1d3f7abe0d0d4
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: side
+  role: [carb]
+  cuisine: [italian]
+  kind: rice-dish
+  main: [mushroom, rice]
+  vibes: [creamy, comforting]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  prep:
+    duration:
+    - 6
+    - 10
+    class: chopping
+    text: Slice the mushrooms and finely chop the onion and garlic
+  sear_mushrooms:
+    duration:
+    - 6
+    - 10
+    class: stove
+    burner: medium
+    after:
+    - prep
+    text: Brown half the mushrooms in butter and oil in a pan, then set them aside
+  warm_stock:
+    duration:
+    - 5
+    - 8
+    class: stove
+    chef: start_end
+    burner: small
+    text: Keep the stock simmering gently in a small pot beside the risotto
+  cook_rice:
+    duration:
+    - 22
+    - 30
+    class: stove
+    burner: large
+    after:
+    - prep
+    - warm_stock
+    text: Toast the rice with onion and garlic, add white wine, then ladle in warm stock a little at a time, stirring until creamy
+  finish:
+    duration:
+    - 3
+    - 5
+    class: mixing
+    after:
+    - cook_rice
+    - sear_mushrooms
+    text: Off the heat, beat in butter and Parmesan, fold through the mushrooms, and season
+  serve:
+    duration:
+    - 3
+    - 5
+    class: serving
+    after:
+    - finish
+    text: Serve at once topped with parsley and extra Parmesan
+  reheat:
+    duration:
+    - 8
+    - 12
+    class: stove
+    chef: start_end
+    optional: true
+    after:
+    - finish
+    burner: small

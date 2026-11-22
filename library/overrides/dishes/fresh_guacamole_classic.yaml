@@ -1,0 +1,54 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.americastestkitchen.com/recipes/302-fresh-guacamole
+  retrieved_at: '2026-11-22T20:27:25+00:00'
+  site: America's Test Kitchen
+  author: Lan Lam
+  original_title: Classic Guacamole
+  source_sha256: 9df572c0f30f03b60851234f0b13bba98669a1ee7c7e1806934d547130e4bae2
+  generated_sha256: 2253a3a789ffa0438919ab9766daf1a01f4b6806f003d8623d10071d5ada2226
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: starter
+  role: [vegetable]
+  cuisine: [mexican]
+  kind: dip
+  main: [avocado]
+  diet: [vegan, gluten-free, dairy-free, nut-free]
+  vibes: [fresh, cold, crowd-pleaser]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+steps:
+  $replace: true
+  chop:
+    duration:
+    - 8
+    - 12
+    class: chopping
+    text: Dice the tomato and onion and chop the cilantro and jalapeno
+  mash:
+    duration:
+    - 5
+    - 8
+    class: mixing
+    text: Halve and mash the avocados with lime juice and salt, leaving some chunks
+  combine:
+    duration:
+    - 5
+    - 5
+    class: mixing
+    after:
+    - chop
+    - mash
+    text: Fold the vegetables into the avocado, then taste and adjust salt and lime
+  serve:
+    duration:
+    - 5
+    - 5
+    class: serving
+    after:
+    - combine
+    text: Serve right away with chips, or press plastic onto the surface to keep it green

@@ -1,0 +1,64 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.lecremedelacrumb.com/baked-sesame-chicken
+  retrieved_at: '2026-11-22T20:26:42+00:00'
+  site: Creme De La Crumb
+  author: Tiffany Azure
+  original_title: Baked Sesame Chicken
+  source_sha256: 361f5b5084d685b1d1dad4f8ba029b368580efa148fc8f3600d87f1f8127b649
+  generated_sha256: 41f3e1d595f5390f0696a87053dab1ca4db1a89c92bc18f370f22418799a7397
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: main
+  role: [protein]
+  cuisine: [chinese]
+  kind: baked
+  main: [chicken]
+  vibes: [sweet, crispy, crowd-pleaser]
+# --- end tags -----------------------------------------------------------------------
+steps:
+  $replace: true
+  whisk_sauce:
+    duration: [10, 15]
+    class: mixing
+    text: Whisk honey, sugar, ketchup, vinegar, soy, garlic powder and cornstarch with water into a sauce
+  cut_coat:
+    duration: [5, 8]
+    class: gathering
+    text: Cut the chicken into bite-size pieces and toss with cornstarch
+  simmer_sauce:
+    duration: [5, 8]
+    class: stove
+    burner: medium
+    chef: start_end
+    after: [whisk_sauce]
+    text: Simmer the sauce until it turns thick and glossy
+  bake:
+    duration: [20, 25]
+    class: baking
+    chef: start_end
+    oven:
+      temp: [350, 375]
+    after: [cut_coat]
+    text: Spread the chicken on a lined tray and bake until golden and cooked through
+  toss:
+    duration: [3, 5]
+    class: gathering
+    after: [bake, simmer_sauce]
+    text: Toss the baked chicken in the warm sauce
+  serve:
+    duration: [3, 5]
+    class: serving
+    after: [toss]
+    text: Sprinkle with sesame seeds and serve
+  reheat:
+    duration: [10, 15]
+    class: baking
+    chef: start_end
+    oven:
+      temp: [300, 375]
+    optional: true
+    after: [toss]
+hot_hold: 30

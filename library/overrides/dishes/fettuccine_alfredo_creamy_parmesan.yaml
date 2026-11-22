@@ -1,0 +1,67 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.recipetineats.com/fettuccine-alfredo/
+  retrieved_at: '2026-11-22T20:25:20+00:00'
+  site: RecipeTin Eats
+  author: Nagi | RecipeTin Eats
+  original_title: Fettuccine Alfredo
+  source_sha256: 54d3183a4403d8a99e3ca797814f48811dd9578adf82368001aa76d692fed3b8
+  generated_sha256: 605fd9919df4de09393d5df8804491f9260c39362e9d494edb69cc445e36361b
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: side
+  role: [carb]
+  cuisine: [italian]
+  kind: pasta
+  main: [fettuccine]
+  vibes: [creamy, rich, comforting]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  boil_pasta:
+    duration:
+    - 12
+    - 16
+    class: stove
+    chef: start_end
+    burner: large
+    text: Boil salted water and cook the fettuccine until al dente, reserving a cup of the cooking water
+  make_sauce:
+    duration:
+    - 8
+    - 12
+    class: stove
+    burner: medium
+    text: Melt butter, soften the shallots and garlic, then add cream and simmer gently until slightly thickened
+  finish:
+    duration:
+    - 4
+    - 6
+    class: mixing
+    after:
+    - boil_pasta
+    - make_sauce
+    text: Off the heat, stir in grated Parmesan and seasoning, then toss the drained pasta with the sauce, loosening with pasta water
+  serve:
+    duration:
+    - 3
+    - 5
+    class: serving
+    after:
+    - finish
+    text: Plate immediately with more Parmesan and parsley
+  reheat:
+    duration:
+    - 8
+    - 12
+    class: stove
+    chef: start_end
+    optional: true
+    after:
+    - finish
+    burner: small

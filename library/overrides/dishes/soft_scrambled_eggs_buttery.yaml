@@ -1,0 +1,49 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://pinchofyum.com/soft-scrambled-eggs/
+  retrieved_at: '2026-11-22T20:26:27+00:00'
+  site: Pinch of Yum
+  author: Lindsay Ostrom
+  original_title: Life Changing Soft Scrambled Eggs
+  source_sha256: f937257b2d20050c6589bf3fea5fcf5b1a55969c29250d034865a175b1983ffe
+  generated_sha256: 7265ca9c802901c2a51941ac2e6e33e13fd3d404c62fb9e8fe6ca34c6bed7b5b
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: breakfast
+  role: [protein]
+  cuisine: [american]
+  kind: scramble
+  main: [egg]
+  diet: [vegetarian]
+  vibes: [creamy, savory, warm]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  whisk:
+    duration: [5, 8]
+    class: mixing
+    text: Whisk the eggs with salt and a splash of cream if using
+  cook:
+    duration: [5, 8]
+    class: stove
+    burner: small
+    after: [whisk]
+    text: Cook in melted butter over low heat, gently folding until soft curds form
+  serve:
+    duration: [5, 6]
+    class: serving
+    after: [cook]
+    text: Pull from the heat while still glossy and plate right away
+  reheat:
+    duration: [5, 8]
+    class: stove
+    chef: start_end
+    burner: small
+    optional: true
+    after: [cook]
+    text: Gently warm over low heat with a little butter

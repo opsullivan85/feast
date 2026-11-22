@@ -1,0 +1,102 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.cookingclassy.com/cheesy-garlic-bread/
+  retrieved_at: '2026-11-22T20:26:07+00:00'
+  site: Cooking Classy
+  author: Jaclyn Bell
+  original_title: Cheesy Garlic Bread
+  source_sha256: 1a1869a4dd6d35da8f1229ba320bc46da030f4521db47809b673a67cffbedbe5
+  generated_sha256: 643c9f46f6e063286c9326a5e8e017f2d24e50ab6f0e276aa94a1f4217af6dfe
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: bread
+  role: [carb]
+  cuisine: [italian]
+  kind: bread
+  main: [bread, garlic]
+  diet: [vegetarian]
+  vibes: [savory, crowd-pleaser, warm]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  mix_butter:
+    duration:
+    - 4
+    - 6
+    class: mixing
+    text: Stir softened butter with olive oil, minced garlic, salt and pepper
+  split_bread:
+    duration:
+    - 5
+    - 8
+    class: chopping
+    text: Slice the baguette in half lengthwise and set on a sheet pan
+  spread:
+    duration:
+    - 5
+    - 8
+    class: gathering
+    after:
+    - mix_butter
+    - split_bread
+    text: Spread the garlic butter over the cut sides, edges included
+  toast:
+    duration:
+    - 9
+    - 11
+    class: baking
+    chef: start_end
+    oven:
+      temp:
+      - 375
+      - 425
+    after:
+    - spread
+    text: Bake until the bread is warm and the butter is sizzling
+  cheese:
+    duration:
+    - 3
+    - 5
+    class: gathering
+    after:
+    - toast
+    text: Scatter the mozzarella and Parmesan over the bread
+  melt:
+    duration:
+    - 5
+    - 7
+    class: baking
+    chef: start_end
+    oven:
+      temp:
+      - 375
+      - 425
+    after:
+    - cheese
+    text: Return to the oven until the cheese melts and browns at the edges
+  serve:
+    duration:
+    - 3
+    - 5
+    class: serving
+    after:
+    - melt
+    text: Slice, sprinkle parsley and serve warm
+  reheat:
+    duration:
+    - 10
+    - 15
+    class: baking
+    chef: start_end
+    optional: true
+    after:
+    - melt
+    oven:
+      temp:
+      - 300
+      - 375

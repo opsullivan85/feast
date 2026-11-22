@@ -1,0 +1,51 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.wellplated.com/baked-bacon/
+  retrieved_at: '2026-11-22T20:26:16+00:00'
+  site: Well Plated
+  author: Erin Clarke
+  original_title: Baked Bacon
+  source_sha256: 1d9b232936b94ab60daee3ef3caf1fdbb0ecd8f255ec16aebbc919791f517ed7
+  generated_sha256: 00b979c0ebe727618e225ff983e3857f5af1db32fefc316d0b954eb5d011e3c1
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: breakfast
+  role: [protein]
+  cuisine: [american]
+  kind: bake
+  main: [pork]
+  vibes: [savory, crispy, smoky]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  arrange:
+    duration: [3, 5]
+    class: gathering
+    text: Line a rimmed sheet and lay the bacon strips flat without overlapping
+  bake:
+    duration: [15, 20]
+    class: baking
+    chef: start_end
+    oven:
+      temp: [375, 425]
+    after: [arrange]
+    text: Bake until crisp to your liking, checking near the end
+  drain:
+    duration: [3, 5]
+    class: general
+    after: [bake]
+    text: Move the strips to paper towels to drain for a minute
+  reheat:
+    duration: [5, 8]
+    class: baking
+    chef: start_end
+    optional: true
+    oven:
+      temp: [300, 350]
+    after: [bake]
+    text: Rewarm briefly in a low oven to crisp again

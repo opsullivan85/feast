@@ -1,0 +1,102 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://sallysbakingaddiction.com/tiramisu/
+  retrieved_at: '2026-11-22T20:26:22+00:00'
+  site: Sally's Baking
+  author: Sally
+  original_title: Tiramisu
+  source_sha256: 5bb0e040c48ddbe4d72ccbeb4473cce5c7d8294aa150122f2bab839a40e7b428
+  generated_sha256: a92736d756ffd266b551c7b02bd524227f04cc01d367e51bd855b43cf9b15d35
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: dessert
+  role: [treat]
+  cuisine: [italian]
+  kind: no-bake
+  main: [mascarpone, coffee]
+  diet: [vegetarian]
+  vibes: [sweet, rich, make-ahead]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+steps:
+  $replace: true
+  brew_soak_prep:
+    duration:
+    - 8
+    - 12
+    class: gathering
+    chef: none
+    text: Brew and cool the espresso, stir in coffee liqueur, and set the soaking dish ready
+  whisk_yolks:
+    duration:
+    - 5
+    - 8
+    class: mixing
+    text: Whisk egg yolks with sugar over a bowl until pale and thick
+  mascarpone_cream:
+    duration:
+    - 5
+    - 8
+    class: mixing
+    after:
+    - whisk_yolks
+    text: Beat mascarpone into the yolk mixture until smooth
+  whip_cream:
+    duration:
+    - 4
+    - 6
+    class: mixing
+    text: Whip cold heavy cream with vanilla to soft peaks
+  whip_whites:
+    duration:
+    - 5
+    - 8
+    class: mixing
+    text: Beat egg whites with a pinch of sugar to stiff peaks
+  fold:
+    duration:
+    - 4
+    - 6
+    class: mixing
+    after:
+    - mascarpone_cream
+    - whip_cream
+    - whip_whites
+    text: Fold the whipped cream and egg whites into the mascarpone mixture
+  dip_layer:
+    duration:
+    - 6
+    - 10
+    class: gathering
+    after:
+    - brew_soak_prep
+    text: Quickly dip ladyfingers in espresso and lay a single layer in the dish
+  spread:
+    duration:
+    - 5
+    - 8
+    class: gathering
+    after:
+    - dip_layer
+    - fold
+    text: Spread half the cream over the ladyfingers, add a second dipped layer, then finish with cream
+  chill:
+    duration:
+    - 240
+    - 360
+    class: general
+    chef: none
+    after:
+    - spread
+    text: Refrigerate until fully set
+  dust:
+    duration:
+    - 3
+    - 5
+    class: serving
+    after:
+    - chill
+    text: Dust the top generously with cocoa and serve cold

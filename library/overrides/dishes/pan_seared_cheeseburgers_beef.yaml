@@ -1,0 +1,64 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.tasteofhome.com/article/pan-fried-burgers/
+  retrieved_at: '2026-11-22T20:26:07+00:00'
+  site: Taste of Home
+  author: Lindsay D. Mattison
+  original_title: Stovetop Burgers
+  source_sha256: 7f613607bdb1ee91c076ed092770e685bdd0b29eb45e2c9f6c03d671bc995d5a
+  generated_sha256: b7d8524f7b4d8a2898689d5c5d452974da47cb24356f381ba95f20f14ccb1df8
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: main
+  role: [protein]
+  cuisine: [american]
+  kind: pan-fried
+  main: [beef]
+  vibes: [savory, comforting, quick]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  form:
+    duration: [8, 12]
+    class: gathering
+    text: Shape the beef into patties, season them and press a shallow dimple in each
+  prep_toppings:
+    duration: [8, 12]
+    class: chopping
+    text: Slice the onion, tomato and lettuce and set out the buns
+  sear:
+    duration: [10, 14]
+    class: stove
+    burner: large
+    after: [form]
+    text: Sear the patties in a hot cast iron pan three to four minutes a side and add cheese at the end
+  toast:
+    duration: [3, 5]
+    class: stove
+    burner: small
+    after: [sear]
+    text: Toast the buns in the pan drippings
+  rest:
+    duration: [3, 5]
+    class: general
+    chef: none
+    after: [sear]
+    text: Let the patties rest briefly
+  serve:
+    duration: [5, 8]
+    class: serving
+    after: [rest, toast, prep_toppings]
+    text: Build the burgers with toppings and serve
+  reheat:
+    duration: [5, 8]
+    class: stove
+    chef: start_end
+    optional: true
+    burner: small
+    after: [sear]
+    text: Rewarm the patties in a small pan if they cool

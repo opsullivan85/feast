@@ -1,0 +1,72 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.justonecookbook.com/yakitori/
+  retrieved_at: '2026-11-22T20:29:18+00:00'
+  site: Just One Cookbook
+  author: Namiko Hirasawa Chen
+  original_title: Yakitori Recipe with Homemade Sauce
+  source_sha256: 50b7041fb251318cc909a3ccbb56750296b673a72617df83a73b8cf7079ba731
+  generated_sha256: 7853211822032b2179636afc8799ec893c705ebd08c4e1708b9393601ab45f35
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: main
+  role: [protein]
+  cuisine: [japanese]
+  kind: skewers
+  main: [chicken]
+  vibes: [savory, sweet, crispy]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  make_tare:
+    duration:
+    - 8
+    - 12
+    class: stove
+    burner: small
+    text: Simmer soy sauce, mirin, sake, water and brown sugar in a small pan until slightly thickened
+  skewer:
+    duration:
+    - 10
+    - 15
+    class: chopping
+    text: Cut the chicken into bite-sized pieces, cut the scallions into chunks, and thread alternately onto skewers
+  broil:
+    duration:
+    - 10
+    - 14
+    class: baking
+    after:
+    - skewer
+    - make_tare
+    oven:
+      temp:
+      - 450
+      - 500
+    text: Broil the skewers, turning and brushing with tare every couple of minutes, until charred and cooked through
+  serve:
+    duration:
+    - 3
+    - 5
+    class: serving
+    after:
+    - broil
+    text: Sprinkle with shichimi togarashi and serve hot
+  reheat:
+    duration:
+    - 10
+    - 15
+    class: baking
+    chef: start_end
+    optional: true
+    after:
+    - serve
+    oven:
+      temp:
+      - 300
+      - 375

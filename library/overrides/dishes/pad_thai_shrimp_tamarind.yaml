@@ -1,0 +1,82 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.food.com/recipe/shrimp-pad-thai-376321
+  retrieved_at: '2026-11-22T20:27:43+00:00'
+  site: Food.com
+  author: Galley Wench
+  original_title: Shrimp Pad Thai
+  source_sha256: 25a299e475fe40cf326b4a94798743822dc64efe8b0088e49eca88e9b1522ad8
+  generated_sha256: 04e716caef2e691ee24627c19dfc938b6087dff510900b3dfceab74f82c03c03
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: main
+  role: [protein]
+  cuisine: [thai]
+  kind: stir-fry
+  main: [shrimp]
+  vibes: [savory, tangy]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  make_sauce:
+    duration:
+    - 5
+    - 8
+    class: mixing
+    text: Stir tamarind paste, fish sauce and both sugars together until the sugar dissolves
+  soak_noodles:
+    duration:
+    - 20
+    - 30
+    class: general
+    chef: none
+    text: Soak the dried rice noodles in hot water until flexible, then drain
+  prep:
+    duration:
+    - 10
+    - 15
+    class: chopping
+    text: Peel and season the shrimp, cube and pat dry the tofu, mince garlic and shallot, and cut scallions
+  cook_shrimp:
+    duration:
+    - 4
+    - 6
+    class: stove
+    burner: large
+    after:
+    - prep
+    text: Sear the shrimp and tofu in hot oil in a large wok, then set aside, scrambling the egg in the same pan
+  stir_fry:
+    duration:
+    - 6
+    - 8
+    class: stove
+    burner: large
+    after:
+    - cook_shrimp
+    - soak_noodles
+    - make_sauce
+    text: Add the noodles and sauce, toss until coated and tender, then fold back the shrimp, tofu, sprouts and scallions
+  garnish:
+    duration:
+    - 3
+    - 5
+    class: serving
+    after:
+    - stir_fry
+    text: Plate and top with crushed peanuts, chili flakes and lime wedges
+  reheat:
+    duration:
+    - 10
+    - 15
+    class: stove
+    chef: start_end
+    optional: true
+    after:
+    - garnish
+    burner: small

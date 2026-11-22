@@ -1,0 +1,74 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.food.com/amp/recipe/stir-fried-beef-and-broccoli-with-oyster-sauce-130200
+  retrieved_at: '2026-11-22T20:25:27+00:00'
+  site: Food.com
+  author: GothicGranola
+  original_title: Stir-Fried Beef and Broccoli With Oyster Sauce
+  source_sha256: a176800f9f10ec683924960b77fdf1e57ca1a406416431e06755c3ad66b942b4
+  generated_sha256: 4af7d15ad4ab79142f8d95b469558157a1e53d36862711ac58585acd0c1155e2
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: main
+  role: [protein]
+  cuisine: [chinese]
+  kind: stir-fry
+  main: [beef, broccoli]
+  vibes: [savory, hearty]
+# --- end tags -----------------------------------------------------------------------
+steps:
+  $replace: true
+  slice_beef:
+    duration: [5, 8]
+    class: chopping
+    text: Slice flank steak thinly against the grain
+  marinate:
+    duration: [30, 40]
+    class: gathering
+    chef: none
+    after: [slice_beef]
+    text: Marinate beef with oyster sauce, cornstarch, water and a pinch of baking soda
+  cut_broccoli:
+    duration: [5, 8]
+    class: chopping
+    text: Cut broccoli into florets and mince garlic and ginger
+  blanch_broccoli:
+    duration: [3, 5]
+    class: stove
+    burner: large
+    chef: start_end
+    after: [cut_broccoli]
+    text: Blanch the broccoli in boiling salted water until bright, then drain
+  make_sauce:
+    duration: [3, 5]
+    class: mixing
+    text: Stir together oyster sauce, soy, sherry, sugar, broth and cornstarch
+  sear_beef:
+    duration: [5, 8]
+    class: stove
+    burner: large
+    chef: active
+    after: [marinate]
+    text: Sear the beef in a hot oiled wok in one layer, then set it aside
+  stir_fry:
+    duration: [5, 8]
+    class: stove
+    burner: large
+    chef: active
+    after: [sear_beef, blanch_broccoli, make_sauce]
+    text: Stir-fry garlic and ginger, return beef and broccoli with the sauce until thickened
+  serve:
+    duration: [3, 5]
+    class: serving
+    after: [stir_fry]
+    text: Serve hot over rice
+  reheat:
+    duration: [10, 15]
+    class: stove
+    chef: start_end
+    burner: small
+    optional: true
+    after: [stir_fry]
+hot_hold: 30

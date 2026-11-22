@@ -1,0 +1,55 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://theforkedspoon.com/baked-chicken-thighs/
+  retrieved_at: '2026-11-22T20:26:28+00:00'
+  site: The Forked Spoon
+  author: Jessica Randhawa
+  original_title: Baked Chicken Thighs Recipe
+  source_sha256: c95a2d87686f544fccb286a9635e064344ff43a5cf5ecf86808307fa47560d41
+  generated_sha256: 1125f37d526500ac557367bb75b6dbb120faa712f5e205802a49fc6ab05ba9eb
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: main
+  role: [protein]
+  cuisine: [american]
+  kind: roast
+  main: [chicken]
+  vibes: [savory, crispy]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  season:
+    duration: [8, 12]
+    class: gathering
+    text: Mix olive oil with garlic, herbs, lemon and salt and coat the thighs
+  bake:
+    duration: [35, 45]
+    class: baking
+    chef: start_end
+    oven: {temp: [375, 425]}
+    after: [season]
+    text: Roast skin side up until the skin is crisp and the meat is cooked through
+  rest:
+    duration: [5, 8]
+    class: general
+    chef: none
+    after: [bake]
+    text: Rest the thighs briefly
+  serve:
+    duration: [3, 5]
+    class: serving
+    after: [rest]
+    text: Serve with the pan juices
+  reheat:
+    duration: [8, 12]
+    class: baking
+    chef: start_end
+    optional: true
+    oven: {temp: [300, 375]}
+    after: [bake]
+    text: Rewarm the thighs in the oven

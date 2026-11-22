@@ -1,0 +1,94 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.justonecookbook.com/basic-tofu-miso-soup/
+  retrieved_at: '2026-11-22T20:26:30+00:00'
+  site: Just One Cookbook
+  author: Namiko Hirasawa Chen
+  original_title: Homemade Miso Soup with Tofu
+  source_sha256: eedd15fc305cbdf3cd31821ba2558f582eea3d93140401341676c115e71b9270
+  generated_sha256: 7fcf5edcdff5a5181b653cf5a41a6cd1b36ebd9e6f6fc8c28b5f20b662f1a1bc
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: soup
+  role: [protein]
+  cuisine: [japanese]
+  kind: soup
+  main: [tofu, miso]
+  vibes: [savory, warm, light]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  prep_tofu:
+    duration:
+    - 5
+    - 8
+    class: chopping
+    text: Cut the tofu into small cubes and slice the green onions
+  soak_wakame:
+    duration:
+    - 5
+    - 8
+    class: gathering
+    chef: none
+    text: Soak the dried wakame in warm water until soft, then drain
+  make_dashi:
+    duration:
+    - 12
+    - 15
+    class: stove
+    chef: start_end
+    burner: medium
+    text: Simmer the kombu in water over medium-low heat, then remove the kombu before it boils
+  steep_bonito:
+    duration:
+    - 8
+    - 10
+    class: general
+    chef: none
+    after:
+    - make_dashi
+    text: Off the heat, add bonito flakes, let them sink, then strain the dashi
+  dissolve_miso:
+    duration:
+    - 3
+    - 5
+    class: mixing
+    after:
+    - steep_bonito
+    text: Dissolve the miso in a ladle of warm dashi, then stir it back into the pot
+  warm_soup:
+    duration:
+    - 5
+    - 6
+    class: stove
+    chef: start_end
+    burner: medium
+    after:
+    - dissolve_miso
+    - prep_tofu
+    - soak_wakame
+    text: Add the tofu and wakame and heat gently until hot, without boiling
+  serve:
+    duration:
+    - 3
+    - 5
+    class: serving
+    after:
+    - warm_soup
+    text: Ladle into bowls, top with green onion, and serve right away
+  reheat:
+    duration:
+    - 10
+    - 15
+    class: stove
+    chef: start_end
+    optional: true
+    after:
+    - warm_soup
+    burner: small
+    text: Reheat leftover soup gently in a pot, not boiling

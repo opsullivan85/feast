@@ -1,0 +1,84 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://theforkedspoon.com/korean-fried-chicken/
+  retrieved_at: '2026-11-22T20:30:11+00:00'
+  site: The Forked Spoon
+  author: Jessica Randhawa
+  original_title: Korean Fried Chicken Recipe
+  source_sha256: 1c41755321345ddb577d34a0ff411e8d789c4d90d58f5fc8b53dd6e10548eb1d
+  generated_sha256: c69ef78d7ae90631557a3fec7bcaa98cdcec71b6a44eb986113968ffeb19af4f
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: main
+  role: [protein]
+  cuisine: [korean]
+  kind: fried
+  main: [chicken]
+  vibes: [crispy, spicy, sweet]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  prep_chicken:
+    duration:
+    - 10
+    - 15
+    class: chopping
+    text: Cut the boneless chicken into bite-sized pieces and season with garlic, ginger, salt and pepper
+  make_glaze:
+    duration:
+    - 6
+    - 8
+    class: mixing
+    text: Simmer soy sauce, ketchup, corn syrup, brown sugar, gochujang and rice vinegar until glossy and thick
+  dredge:
+    duration:
+    - 8
+    - 10
+    class: gathering
+    after:
+    - prep_chicken
+    text: Toss the chicken in potato starch mixed with garlic powder and onion powder until dry and coated
+  fry_chicken:
+    duration:
+    - 12
+    - 16
+    class: stove
+    burner: large
+    after:
+    - dredge
+    text: Fry the chicken in hot oil in batches until golden and cooked through, draining between batches
+  glaze_chicken:
+    duration:
+    - 3
+    - 5
+    class: mixing
+    after:
+    - fry_chicken
+    - make_glaze
+    text: Toss the hot fried chicken in the gochujang glaze until every piece is coated
+  serve:
+    duration:
+    - 3
+    - 5
+    class: serving
+    after:
+    - glaze_chicken
+    text: Serve right away while crisp
+  reheat:
+    duration:
+    - 10
+    - 15
+    class: baking
+    chef: start_end
+    optional: true
+    after:
+    - serve
+    oven:
+      temp:
+      - 300
+      - 375

@@ -1,0 +1,85 @@
+# --- lineage: written by `feast import`, do not edit -------------------------------
+provenance:
+  url: https://www.justonecookbook.com/kimchi-fried-rice/
+  retrieved_at: '2026-11-22T20:26:38+00:00'
+  site: Just One Cookbook
+  author: Namiko Hirasawa Chen
+  original_title: Kimchi Fried Rice
+  source_sha256: 069710f28fba6cd74f30f54579ddc1727ab8143a8c8c37f5c1a02bdf6bc25577
+  generated_sha256: 89cfd1e1f588c4966fa789441d1f55a4638a3e9d13d8bd47f03eab7f3ba4fb24
+  importer: feast 0.1.0 / recipe-scrapers 15.14.0
+# --- end lineage -------------------------------------------------------------------
+# --- tags: edit with `feast tag` ----------------------------------------------------
+tags:
+  course: main
+  role: [protein]
+  cuisine: [korean]
+  kind: stir-fry
+  main: [egg]
+  vibes: [savory, spicy, comforting]
+# --- end tags -----------------------------------------------------------------------
+# Tuned steps (edit): duration [lo, hi] minutes, `after` = predecessors, oven temp
+# window, burner size. Vocabulary: library/README.md.
+hot_hold: 30
+steps:
+  $replace: true
+  prep_kimchi:
+    duration:
+    - 8
+    - 12
+    class: chopping
+    text: Chop the kimchi and scallions, keeping a splash of the kimchi juice, and shred the seaweed
+  fry_kimchi:
+    duration:
+    - 5
+    - 8
+    class: stove
+    burner: large
+    after:
+    - prep_kimchi
+    text: Heat oil in a large pan over medium-high and fry the kimchi with the gochujang until it darkens and smells toasted
+  fry_rice:
+    duration:
+    - 6
+    - 10
+    class: stove
+    burner: large
+    after:
+    - fry_kimchi
+    text: Add the cold day-old rice, break up clumps, and stir-fry with soy sauce and kimchi juice until hot and separate
+  fry_egg:
+    duration:
+    - 4
+    - 6
+    class: stove
+    burner: small
+    after:
+    - prep_kimchi
+    text: In a separate small pan, fry an egg until the white is set and the yolk still runs
+  finish:
+    duration:
+    - 5
+    - 6
+    class: mixing
+    after:
+    - fry_rice
+    text: Toss in the scallions and sesame oil, then sprinkle sesame seeds over the rice
+  serve:
+    duration:
+    - 3
+    - 5
+    class: serving
+    after:
+    - finish
+    - fry_egg
+    text: Plate the rice, top with the egg and seaweed, and serve
+  reheat:
+    duration:
+    - 10
+    - 15
+    class: stove
+    chef: start_end
+    optional: true
+    after:
+    - serve
+    burner: small

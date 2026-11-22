@@ -200,17 +200,20 @@ def register(app: typer.Typer) -> None:
 
     @app.command("lint")
     def lint_cmd(
-        dishes: Annotated[list[str], typer.Argument(help="dish names")],
+        dishes: Annotated[
+            list[str] | None, typer.Argument(help="dish names (default: all)")
+        ] = None,
         library: Annotated[Path | None, LIBRARY_OPT] = None,
         quick: Annotated[bool, typer.Option(help="skip the scheduling check")] = False,
     ) -> None:
         """Check dishes are complete (tags, ingredients, sane steps, provenance) and can be
         scheduled alone. Exit status 1 if any dish has problems."""
         from feast.lint import lint_dish
+        from feast.spec.compose import available
 
         roots = _roots(library)
         failed = 0
-        for name in dishes:
+        for name in dishes or available(roots, "dish"):
             problems = lint_dish(name, roots, solve_alone=not quick)
             if problems:
                 failed += 1
@@ -284,13 +287,17 @@ def register(app: typer.Typer) -> None:
         for item in assignments:
             key, _, value = item.partition("=")
             key = FACET_ALIASES.get(key.strip(), key.strip())
-            if key not in Tags.model_fields or not value:
+            if key not in Tags.model_fields or "=" not in item:
                 typer.secho(
-                    f"expected key=value with key in {list(Tags.model_fields)}: {item}",
+                    "expected key=value (an empty value clears the facet) with key in "
+                    f"{list(Tags.model_fields)}: {item}",
                     fg="red",
                     err=True,
                 )
                 raise typer.Exit(2)
+            if not value:  # `diet=` clears the facet
+                mine.pop(key, None)
+                continue
             values = [v.strip() for v in value.split(",") if v.strip()]
             if key in ("course", "kind"):
                 mine[key] = values[0]

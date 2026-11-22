@@ -117,13 +117,12 @@ def _bar(
                 bbox=pal.label_box,
             )
             return
-    # too narrow even for small text: label beside the bar
-    ax.text(
-        p.start - 1.5,
-        y,
-        f"{dish}: {step}{t}",
-        ha="right",
-        va="center",
-        fontsize=FONT - 1,
-        bbox=pal.label_box,
-    )
+    # too narrow even for small text: label beside the bar, on whichever side has room
+    text = f"{dish}: {step}{t}"
+    width = len(text) * (FONT - 1) * 0.27 * span / 300  # same rough width estimate as above
+    if p.start - 1.5 - width >= s.earliest_start - 5:
+        ax.text(
+            p.start - 1.5, y, text, ha="right", va="center", fontsize=FONT - 1, bbox=pal.label_box
+        )
+    else:  # it would run into the lane names on the left
+        ax.text(p.end + 1.5, y, text, ha="left", va="center", fontsize=FONT - 1, bbox=pal.label_box)

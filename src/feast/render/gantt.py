@@ -17,7 +17,7 @@ from feast.render.common import (  # noqa: E402
     serve_line,
     style_time_axis,
 )
-from feast.schedule import Schedule  # noqa: E402
+from feast.schedule import Placement, Schedule  # noqa: E402
 
 
 def plot_gantt(schedule: Schedule, *, bw: bool = False) -> Figure:
@@ -36,12 +36,20 @@ def plot_gantt(schedule: Schedule, *, bw: bool = False) -> Figure:
     if has_oven:
         draw_oven_dial(axes[0][0], schedule)
 
-    rows = [p for d in dishes for p in schedule.by_dish(d)]
-    for i, p in enumerate(reversed(rows)):
+    # One header row per dish (its name, once), then a row per step labelled by step name.
+    entries: list[tuple[str, Placement | None]] = []
+    for d in dishes:
+        entries.append((d, None))
+        entries += [(d, p) for p in schedule.by_dish(d)]
+    entries.reverse()  # y grows upward, so the first dish ends up on top
+    for i, (_, p) in enumerate(entries):
+        if p is None:
+            continue
         ax_g.barh(i, p.end - p.start, left=p.start, height=0.9, **pal.style(p.dish))
         who = "/".join(dict.fromkeys(p.block_chefs)) or "no chef"
         label = f"{who} · {p.duration}m"
-        if p.duration >= 25:
+        span = schedule.serve_at - schedule.earliest_start + 15
+        if len(label) * 7 * 0.27 * span / 300 <= p.duration:  # text fits inside the bar
             ax_g.text(
                 (p.start + p.end) / 2,
                 i,
@@ -55,13 +63,18 @@ def plot_gantt(schedule: Schedule, *, bw: bool = False) -> Figure:
             ax_g.text(p.end + 1.5, i, label, ha="left", va="center", fontsize=7)
         else:  # too narrow for text: put it just left of the bar
             ax_g.text(p.start - 1.5, i, label, ha="right", va="center", fontsize=7)
-    shown = list(reversed(rows))
-    for i in range(1, len(shown)):  # a thin rule between one dish's rows and the next's
-        if shown[i].dish != shown[i - 1].dish:
-            ax_g.axhline(i - 0.5, color="dimgray", lw=0.6, zorder=1.5)
-    ax_g.set_yticks(range(len(rows)))
-    ax_g.set_yticklabels([p.label for p in reversed(rows)], fontsize=7)
-    ax_g.set_ylim(-0.55, len(rows) - 0.45)
+    for i, (_, p) in enumerate(entries):
+        if p is None and i < len(entries) - 1:  # a thin rule above each dish but the first
+            ax_g.axhline(i + 0.5, color="dimgray", lw=0.6, zorder=1.5)
+    ax_g.set_yticks(range(len(entries)))
+    ax_g.set_yticklabels(
+        [d.replace("_", " ").upper() if p is None else f"   {p.step}" for d, p in entries],
+        fontsize=7,
+    )
+    for tick, (_, p) in zip(ax_g.get_yticklabels(), entries, strict=True):
+        if p is None:
+            tick.set_fontweight("bold")
+    ax_g.set_ylim(-0.55, len(entries) - 0.45)
     ax_g.set_title("Cook schedule (bar label: chef · minutes)")
     style_time_axis(ax_g, schedule)
     serve_line(ax_g, schedule, pal)
